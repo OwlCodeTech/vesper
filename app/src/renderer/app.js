@@ -1845,9 +1845,22 @@ function bindSettingsControls() {
   document.getElementById("set-restore").onclick = async () => {
     const picked = await window.API.openFileSelection("vesper-backup.db");
     if (!picked || picked.canceled || !picked.filePaths?.length) return;
-    confirmModal({ title: "恢复媒体库", text: "将用所选备份替换当前媒体库。当前数据会先被备份。", ok: "恢复", danger: true, onOk: async () => {
-      try { await window.API.restoreDatabase(picked.filePaths[0]); toast("恢复完成，请重新打开媒体库"); }
-      catch (error) { toast("恢复失败：" + error.message, 4000); }
+    confirmModal({ title: "恢复媒体库", text: "将用所选备份替换当前媒体库。恢复前会校验备份并保留当前库；校验失败不会覆盖现有数据。", ok: "恢复", danger: true, onOk: async () => {
+      const status = document.getElementById("set-backup-status");
+      status.textContent = "正在校验并恢复…";
+      try {
+        const result = await window.API.restoreDatabase(picked.filePaths[0]);
+        if (result && result.error) {
+          status.textContent = "恢复失败，当前媒体库未更改：" + result.error;
+          toast("恢复失败，当前媒体库未更改：" + result.error, 5000);
+          return;
+        }
+        status.textContent = "恢复完成，请重新打开媒体库。";
+        toast("恢复完成，请重新打开媒体库");
+      } catch (error) {
+        status.textContent = "恢复失败：" + error.message;
+        toast("恢复失败：" + error.message, 4000);
+      }
     } });
   };
   document.getElementById("settings-search").addEventListener("input", filterSettings);

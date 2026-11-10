@@ -1800,7 +1800,7 @@ flowchart LR
 | 旧环境变量 | `STACHER_*` 继续兼容，同时新增 `VESPER_*` 优先 |
 | 旧配置包 | 旧 `stacher-config-bundle` 仍可导入，新导出使用 `vesper-config-bundle` |
 | 测试 | 新增旧库复用、新库命名、数据目录选择和通道一致性测试；共 83 个测试文件、296 个用例通过 |
-| 产物 | 98,256,804 字节；SHA256 `F6189446032D8F41069850A52C29BDB8A9DA185942719DF28A39D3D4FCEC8FCE` |
+| 产物 | 98,250,238 字节；SHA256 `57B4CEC65528DE5FA9F38D50CE64A2D564D7ABFD1F9C016383BC4E526E57BB7A` |
 | 实机兼容验证 | 全新目录仅放旧 `stacher.db`：启动后媒体库显示 1 条媒体，标签 `legacy-verify-tag` 保留 |
 | 截图 | `reports/assets/ui-20261109/45-vesper-brand.png` |
 
@@ -2188,6 +2188,18 @@ flowchart LR
 | 刷新 | 任务终态广播 `subscriptions:loaded`，订阅页打开时实时更新；导入导出和编辑仍保留完整记录 |
 | 实测 | 真实界面加载完成/失败两个订阅：分别显示“完成 · 已入库 2 项”和“失败 · network unavailable”；截图 `reports/assets/ui-20261110/67-subscription-run-history.png` |
 | 测试 | 新增完成、失败、广播、UI 渲染 4 个用例；测试总数增至 339 |
+
+### 15.2.78 备份恢复安全校验（追加）
+
+| 项目 | 结果 |
+|---|---|
+| 问题 | 恢复前只检查 SQLite 文件头；普通 SQLite 文件或结构损坏的库仍可能覆盖当前媒体库 |
+| 校验 | 恢复前复制到临时副本并校验必需表（playlist/tags/categories/tag_links/category_links/library_settings/meta）、playlist 关键列与 `PRAGMA integrity_check` |
+| WAL 兼容 | 校验副本同时带上 `-wal`/`-shm`，避免正在使用的 WAL 数据库被误判为缺少表 |
+| 回滚 | 覆盖前保留当前库副本；替换后打开失败会自动恢复旧库，临时文件随后清理 |
+| 界面 | 恢复确认文案说明“先校验并保留当前库”；失败时明确显示“当前媒体库未更改”及原因 |
+| 实测 | 备份 → 修改标题 → 恢复后标题回到备份值；错误 SQLite 与损坏文件均被拒绝，当前数据保持不变 |
+| 测试 | 新增 4 个恢复安全用例；测试总数增至 342 |
 
 ### 15.3 尚未完成
 

@@ -63,14 +63,31 @@ class BackupService {
     }
     if (!sourcePath) return { error: "A backup file is required." };
     this.inFlight = true;
+    const dbPath = this.database.getDatabaseFilePath();
+    const safetyCopy = dbPath + ".pre-restore";
     try {
       const staged = await stageRestore(this.database, sourcePath, { onProgress: (state) => this.throttledEmit(state) });
       if (staged.error) return staged;
-      this.database.close();
-      require("fs").copyFileSync(staged.staged, this.database.getDatabaseFilePath());
-      require("fs").unlinkSync(staged.staged);
-      this.database.open();
-      return { ok: true };
+      const fs = require("fs");
+      // 覆盖前保留当前库；替换后重新打开，失败时自动回滚，避免留下不可用的媒体库。
+      try { fs.copyFileSync(dbPath, safetyCopy); } catch {}
+      let replaced = false;
+      try {
+        this.database.close();
+        fs.copyFileSync(staged.staged, dbPath);
+        replaced = true;
+        this.database.open();
+        return { ok: true };
+      } catch (error) {
+        if (replaced) {
+          try { fs.copyFileSync(safetyCopy, dbPath); } catch {}
+          try { this.database.open(); } catch {}
+        }
+        return { error: "Restore failed and the previous library was kept: " + (error.message || error) };
+      } finally {
+        try { if (fs.existsSync(staged.staged)) fs.unlinkSync(staged.staged); } catch {}
+        try { if (fs.existsSync(safetyCopy)) fs.unlinkSync(safetyCopy); } catch {}
+      }
     } finally { this.inFlight = false; }
   }
 }
