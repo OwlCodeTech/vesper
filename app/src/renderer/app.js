@@ -12,7 +12,7 @@ const state = {
   lib: {
     items: [], page: 1, pageSize: 100, total: 0,
     search: "", type: "all", source: "all", group: "none", tag: "", category: "", favOnly: false, missingOnly: false,
-    sort: "createdAt", dir: "DESC", view: "grid", loading: false, loadError: "", groups: null, groupTotal: 0,
+    sort: "createdAt", dir: "DESC", view: "grid", loading: false, loadError: "", groups: null, groupTotal: 0, requestId: 0,
     selecting: false, selected: new Set(), censorAge: false, highlightSearch: false, cardHover: false, recentShelf: false,
   },
   detailHash: null,
@@ -121,6 +121,7 @@ async function fetchLibraryPage() {
     const groups = Array.isArray(grouped?.groups) ? grouped.groups : [];
     q.groups = groups;
     q.groupTotal = Number(grouped?.total_groups) || groups.length;
+    q.groupPages = Number(grouped?.total_pages) || Math.max(1, Math.ceil(q.groupTotal / 20));
     q.total = Number(grouped?.total_items) || groups.reduce((sum, group) => sum + (Number(group.count) || 0), 0);
     q.items = groups.flatMap((group) => Array.isArray(group.items) ? group.items : []);
     return;
@@ -187,7 +188,7 @@ function renderLibrary() {
     empty.classList.add("hidden");
     document.getElementById("lib-stats").textContent = `共 ${q.total} 项` + (groups ? ` · ${q.groupTotal || q.groups?.length || groups.length} 组` : "") + ` · 第 ${q.page} 页`;
     document.getElementById("lib-prev").disabled = q.page <= 1;
-    document.getElementById("lib-next").disabled = q.page * q.pageSize >= q.total;
+    document.getElementById("lib-next").disabled = q.group === "none" ? q.page * q.pageSize >= q.total : q.page >= (q.groupPages || 1);
   }
   for (const entry of entries) {
     if (entry.header) {
@@ -561,6 +562,7 @@ function renderRelocationResults(results) {
 }
 
 async function loadLibrary() {
+  const requestId = ++state.lib.requestId;
   state.lib.loading = true;
   state.lib.loadError = "";
   renderLibrary();
@@ -571,16 +573,23 @@ async function loadLibrary() {
       librarySetting("enableCardHoverPreviews", false),
       librarySetting("enableRecentlyAddedShelf", true),
     ]);
+    if (requestId !== state.lib.requestId) return;
     state.lib.censorAge = censorAge;
     state.lib.highlightSearch = highlightSearch;
     state.lib.cardHover = cardHover;
     state.lib.recentShelf = recentShelf;
     await fetchLibraryPage();
+    if (requestId !== state.lib.requestId) return;
   } catch (error) {
+    if (requestId !== state.lib.requestId) return;
     state.lib.loadError = String(error.message || error);
     toast("媒体库读取失败：" + state.lib.loadError, 3500);
-  } finally { state.lib.loading = false; }
-  renderLibrary();
+  } finally {
+    if (requestId === state.lib.requestId) {
+      state.lib.loading = false;
+      renderLibrary();
+    }
+  }
 }
 
 /* ---------- 详情与操作 ---------- */
@@ -1977,6 +1986,46 @@ async function submitLibraryUrl(url) {
   toast("已从媒体库搜索框加入下载队列");
 }
 
+function saveLibraryViewState() {
+  try {
+    localStorage.setItem("vesper-library-view", JSON.stringify({
+      search: state.lib.search,
+      type: state.lib.type,
+      source: state.lib.source,
+      group: state.lib.group,
+      tag: state.lib.tag,
+      category: state.lib.category,
+      favOnly: state.lib.favOnly,
+      missingOnly: state.lib.missingOnly,
+      sort: state.lib.sort,
+      dir: state.lib.dir,
+      view: state.lib.view,
+    }));
+  } catch {}
+}
+
+function restoreLibraryViewState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("vesper-library-view") || "null");
+    if (!saved || typeof saved !== "object") return;
+    for (const key of ["search", "type", "source", "group", "tag", "category", "sort", "dir", "view"]) {
+      if (typeof saved[key] === "string") state.lib[key] = saved[key];
+    }
+    for (const key of ["favOnly", "missingOnly"]) if (typeof saved[key] === "boolean") state.lib[key] = saved[key];
+    const controls = [
+      ["lib-search", state.lib.search], ["lib-type", state.lib.type], ["lib-source", state.lib.source],
+      ["lib-group", state.lib.group], ["lib-sort", state.lib.sort], ["lib-dir", state.lib.dir],
+    ];
+    for (const [id, value] of controls) { const node = document.getElementById(id); if (node) node.value = value; }
+    const fav = document.getElementById("lib-fav"); if (fav) fav.checked = state.lib.favOnly;
+    const missing = document.getElementById("lib-missing"); if (missing) missing.checked = state.lib.missingOnly;
+    if (state.lib.view === "list") {
+      document.getElementById("lib-grid")?.classList.remove("active");
+      document.getElementById("lib-list")?.classList.add("active");
+    }
+  } catch {}
+}
+
 function bindLibraryControls() {
   const q = state.lib;
   const debounced = (fn, ms) => { let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); }; };
@@ -1986,19 +2035,19 @@ function bindLibraryControls() {
       await submitLibraryUrl(text.trim());
       return;
     }
-    q.search = text; q.page = 1; loadLibrary();
+    q.search = text; q.page = 1; saveLibraryViewState(); loadLibrary();
   }, 350));
-  document.getElementById("lib-type").onchange = () => { q.type = value("lib-type"); q.page = 1; renderLibrary(); };
-  document.getElementById("lib-source").onchange = () => { q.source = value("lib-source"); q.page = 1; loadLibrary(); };
-  document.getElementById("lib-group").onchange = () => { q.group = value("lib-group"); q.page = 1; loadLibrary(); };
-  document.getElementById("lib-tag").onchange = () => { q.tag = value("lib-tag"); q.page = 1; loadLibrary(); };
-  document.getElementById("lib-cat").onchange = () => { q.category = value("lib-cat"); q.page = 1; loadLibrary(); };
-  document.getElementById("lib-sort").onchange = () => { q.sort = value("lib-sort"); loadLibrary(); };
-  document.getElementById("lib-dir").onchange = () => { q.dir = value("lib-dir"); loadLibrary(); };
-  document.getElementById("lib-fav").onchange = () => { q.favOnly = checked("lib-fav"); q.page = 1; loadLibrary(); };
-  document.getElementById("lib-missing").onchange = () => { q.missingOnly = checked("lib-missing"); q.page = 1; loadLibrary(); };
-  document.getElementById("lib-grid").onclick = () => { q.view = "grid"; setActiveSeg("lib-grid", "lib-list"); renderLibrary(); };
-  document.getElementById("lib-list").onclick = () => { q.view = "list"; setActiveSeg("lib-list", "lib-grid"); renderLibrary(); };
+  document.getElementById("lib-type").onchange = () => { q.type = value("lib-type"); q.page = 1; saveLibraryViewState(); renderLibrary(); };
+  document.getElementById("lib-source").onchange = () => { q.source = value("lib-source"); q.page = 1; saveLibraryViewState(); loadLibrary(); };
+  document.getElementById("lib-group").onchange = () => { q.group = value("lib-group"); q.page = 1; saveLibraryViewState(); loadLibrary(); };
+  document.getElementById("lib-tag").onchange = () => { q.tag = value("lib-tag"); q.page = 1; saveLibraryViewState(); loadLibrary(); };
+  document.getElementById("lib-cat").onchange = () => { q.category = value("lib-cat"); q.page = 1; saveLibraryViewState(); loadLibrary(); };
+  document.getElementById("lib-sort").onchange = () => { q.sort = value("lib-sort"); saveLibraryViewState(); loadLibrary(); };
+  document.getElementById("lib-dir").onchange = () => { q.dir = value("lib-dir"); saveLibraryViewState(); loadLibrary(); };
+  document.getElementById("lib-fav").onchange = () => { q.favOnly = checked("lib-fav"); q.page = 1; saveLibraryViewState(); loadLibrary(); };
+  document.getElementById("lib-missing").onchange = () => { q.missingOnly = checked("lib-missing"); q.page = 1; saveLibraryViewState(); loadLibrary(); };
+  document.getElementById("lib-grid").onclick = () => { q.view = "grid"; setActiveSeg("lib-grid", "lib-list"); saveLibraryViewState(); renderLibrary(); };
+  document.getElementById("lib-list").onclick = () => { q.view = "list"; setActiveSeg("lib-list", "lib-grid"); saveLibraryViewState(); renderLibrary(); };
   document.getElementById("lib-scan-missing").onclick = () => openRelocationScan();
   document.getElementById("lib-localize-thumbs").onclick = () => confirmModal({
     title: "本地化缩略图",
@@ -2051,7 +2100,10 @@ function bindLibraryControls() {
   document.getElementById("lib-refresh").onclick = () => { loadLibraryFacets(); loadLibrary(); };
   document.getElementById("lib-prev").onclick = () => { if (q.page > 1) { q.page--; loadLibrary(); } };
   document.getElementById("lib-prev").disabled = true;
-  document.getElementById("lib-next").onclick = () => { if (q.page * q.pageSize < q.total) { q.page++; loadLibrary(); } };
+  document.getElementById("lib-next").onclick = () => {
+    const canNext = q.group === "none" ? q.page * q.pageSize < q.total : q.page < (q.groupPages || 1);
+    if (canNext) { q.page++; loadLibrary(); }
+  };
   document.getElementById("lib-modal").addEventListener("click", (event) => {
     if (event.target.id === "lib-modal") event.target.classList.add("hidden");
   });
@@ -2411,6 +2463,7 @@ async function boot() {
   };
   document.getElementById("dl-preview-add").onclick = addPreviewToQueue;
 
+  restoreLibraryViewState();
   await loadLibraryFacets();
   await loadLibrary();
   try {

@@ -103,6 +103,24 @@ test("grouped IPC returns data and the renderer uses the full grouped dataset", 
   assert.match(renderer, /groupTotal/);
 });
 
+test("renderer guards stale searches and paginates grouped results by groups", () => {
+  const renderer = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
+  assert.match(renderer, /requestId: 0/);
+  assert.match(renderer, /const requestId = \+\+state\.lib\.requestId/);
+  assert.match(renderer, /if \(requestId !== state\.lib\.requestId\) return/);
+  assert.match(renderer, /q\.groupPages/);
+  assert.match(renderer, /q\.page >= \(q\.groupPages \|\| 1\)/);
+});
+
+test("media-library filters are persisted and restored", () => {
+  const renderer = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
+  assert.match(renderer, /vesper-library-view/);
+  assert.match(renderer, /function saveLibraryViewState/);
+  assert.match(renderer, /function restoreLibraryViewState/);
+  assert.match(renderer, /restoreLibraryViewState\(\);/);
+  assert.match(renderer, /saveLibraryViewState\(\);/);
+});
+
 test("library indexes exist for large filtering and sorting", { skip: !hasSqlite }, () => {
   const { dir, db } = seed(1);
   try {
