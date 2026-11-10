@@ -2093,6 +2093,17 @@ flowchart LR
 | 异常恢复 | 读取损坏 JSON 返回安全回退值，不阻塞启动 |
 | 测试 | 新增原子写入与损坏 JSON 回退测试；共 95 个测试文件、316 个用例通过 |
 
+### 15.2.70 Git 版本基线（追加）
+
+| 项目 | 结果 |
+|---|---|
+| 基线提交 | `ebc76f0 chore: establish Vesper baseline` |
+| 文档提交 | `5bac8b6 docs: record version-control baseline` |
+| 纳入 | 323 个源码、测试、文档、报告、测试媒体与工具文件 |
+| 排除 | `node_modules`、`app/dist`、旧构建、`test-data-*`、反编译原始代码、授权分析文件 |
+| 状态 | 工作区干净，可回滚 |
+| 校验 | `npm run verify:release` 通过：95 个测试文件、316 个用例 |
+
 ### 15.3 尚未完成
 
 | 项目 | 现状 | 下一步（可选） |
