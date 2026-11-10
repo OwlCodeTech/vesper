@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generatedAt": "2026-11-10T09:59:34.199Z",
+  "generatedAt": "2026-11-10T10:22:32.896Z",
   "projectRoot": "F:/Stacher-Reverse-Project",
   "deliveryType": "source-and-portable",
   "installerIncluded": true,
@@ -8,8 +8,8 @@
   "totalMB": 123.27,
   "tests": {
     "files": 99,
-    "total": 335,
-    "passed": 335,
+    "total": 339,
+    "passed": 339,
     "failed": 0,
     "command": "node --test --test-force-exit tests/*.test.js"
   },
@@ -20,8 +20,8 @@
   },
   "artifact": {
     "path": "app/Vesper-0.1.0-Portable-latest.exe",
-    "sizeBytes": 98250204,
-    "sha256": "DE1656AAE3D5DF4FC225D2AEFE738C18D8F80135618498868C334D63DC37EBAE"
+    "sizeBytes": 98256804,
+    "sha256": "F6189446032D8F41069850A52C29BDB8A9DA185942719DF28A39D3D4FCEC8FCE"
   },
   "evidence": [
     "reports/vesper-log-verify.json",

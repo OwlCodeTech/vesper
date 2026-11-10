@@ -211,6 +211,9 @@ if (singleInstance.acquired) runStartup(() => app.whenReady().then(() => {
     onError: (error, item) => {
       for (const win of BrowserWindow.getAllWindows()) win.webContents?.send?.("subscriptions:error", { id: item?.id, message: error.message });
     },
+    onOutcome: (id, outcome) => {
+      for (const win of BrowserWindow.getAllWindows()) win.webContents?.send?.("subscriptions:loaded", subscriptions.all());
+    },
   });
   subscriptions.start(async (dueItems) => {
     try {

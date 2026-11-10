@@ -11,7 +11,25 @@ class SubscriptionRunner {
     this.executor = options.executor;
     this.metadataExecutor = options.metadataExecutor;
     this.onError = options.onError || ((error, item) => console.error("Subscription error", item?.id, error));
+    this.onOutcome = options.onOutcome || null;
     this.isBusy = false;
+  }
+
+  recordOutcome(task, result) {
+    if (!task || !task.subscriptionId) return;
+    const item = this.subscriptions.all().find((entry) => entry.id === task.subscriptionId);
+    if (!item) return;
+    const imported = Array.isArray(result?.imported) ? result.imported : [];
+    const outcome = {
+      at: new Date().toISOString(),
+      state: task.state === "complete" ? "complete" : "failed",
+      title: task.metadata?.title || "",
+      filename: task.metadata?.filename || "",
+      imported: imported.length,
+      message: task.state === "complete" ? "" : String(task.activeError?.message || "Download failed"),
+    };
+    this.subscriptions.update({ ...item, lastRun: outcome, lastResult: outcome.state, lastResultAt: outcome.at });
+    this.onOutcome?.(item.id, outcome);
   }
 
   async runDue(items) {
@@ -52,8 +70,11 @@ class SubscriptionRunner {
         });
         task.subscriptionId = item.id;
         if (item.archive) task.archive = item.archive;
+        const attempt = { at: new Date().toISOString(), state: "queued", title: "", filename: "", message: "" };
+        this.subscriptions.update({ ...item, lastDownload: Date.now(), archiveInfo: nextArchive, lastRun: attempt });
+        task.on("complete", (finishedTask) => this.recordOutcome(finishedTask, finishedTask.importResult || null));
+        task.on("error", () => this.recordOutcome(task, null));
         this.queue.addDownload(task);
-        this.subscriptions.update({ ...item, lastDownload: Date.now(), archiveInfo: nextArchive });
         results.push({ id: item.id, ok: true });
       } catch (error) {
         results.push({ id: item.id, ok: false, error: error.message });

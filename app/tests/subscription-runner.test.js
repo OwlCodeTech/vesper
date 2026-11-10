@@ -69,6 +69,62 @@ test("subscription output is redirected to its archive directory", async () => {
   assert.ok(args[index + 1].endsWith("%(title)s.%(ext)s"));
 });
 
+test("subscription records a completed run with imported item count", async () => {
+  const { store, runner, queued } = makeRunner();
+  store.add({ id: "done", url: "https://example.com/done", name: "Done", interval: 1, intervalUnit: "days", lastDownload: 0, isPaused: false });
+  await runner.runDue([store.all()[0]]);
+  const task = queued[0];
+  assert.equal(store.all()[0].lastRun.state, "queued");
+  task.state = "complete";
+  task.metadata = { ...task.metadata, title: "Episode", filename: "C:/media/ep.mp4" };
+  task.importResult = { skipped: false, imported: [{ hash: "h1" }] };
+  task.emit("complete", task);
+  const item = store.all()[0];
+  assert.equal(item.lastRun.state, "complete");
+  assert.equal(item.lastRun.title, "Episode");
+  assert.equal(item.lastRun.imported, 1);
+  assert.equal(item.lastResult, "complete");
+  assert.ok(item.lastResultAt);
+});
+
+test("subscription records failed runs and keeps the error message", async () => {
+  const { store, runner, queued } = makeRunner();
+  store.add({ id: "fail", url: "https://example.com/fail", name: "Fail", interval: 1, intervalUnit: "days", lastDownload: 0, isPaused: false });
+  await runner.runDue([store.all()[0]]);
+  const task = queued[0];
+  task.state = "error";
+  task.activeError = new Error("network unavailable");
+  task.emit("error", task.activeError, task);
+  const item = store.all()[0];
+  assert.equal(item.lastRun.state, "failed");
+  assert.equal(item.lastRun.message, "network unavailable");
+  assert.equal(item.lastResult, "failed");
+});
+
+test("subscription outcome broadcast fires for live UI refresh", async () => {
+  const { store, runner, queued } = makeRunner();
+  const seen = [];
+  runner.onOutcome = (id, outcome) => seen.push({ id, state: outcome.state });
+  store.add({ id: "live", url: "https://example.com/live", name: "Live", interval: 1, intervalUnit: "days", lastDownload: 0, isPaused: false });
+  await runner.runDue([store.all()[0]]);
+  const task = queued[0];
+  task.state = "complete";
+  task.metadata = { ...task.metadata, title: "Live episode" };
+  task.importResult = { imported: [] };
+  task.emit("complete", task);
+  assert.deepEqual(seen, [{ id: "live", state: "complete" }]);
+});
+
+test("subscription UI renders queued, complete and failed run states", () => {
+  const renderer = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
+  assert.match(renderer, /sub\.lastRun/);
+  assert.match(renderer, /最近执行/);
+  assert.match(renderer, /run\.state === "complete"/);
+  assert.match(renderer, /run\.state === "failed"/);
+  assert.match(renderer, /已入库 " \+ run\.imported/);
+  assert.match(renderer, /onSubscriptionsLoaded/);
+});
+
 test("archive configuration is recorded on the subscription", async () => {
   const { store, runner } = makeRunner();
   store.add({ id: "arch2", url: "https://example.com/a", name: "A", interval: 1, intervalUnit: "days", lastDownload: 0, isPaused: false });

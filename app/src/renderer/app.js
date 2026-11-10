@@ -1522,6 +1522,15 @@ function renderSubscriptions() {
     body.append(archiveLine);
     const schedule = window.SubscriptionSchedule.describeSchedule(sub);
     body.append(el('<div class="meta">上次：' + esc(schedule.lastText) + ' · 下次：' + esc(schedule.nextText) + '</div>'));
+    if (sub.lastRun) {
+      const run = sub.lastRun;
+      const runState = run.state === "complete" ? "完成" : run.state === "failed" ? "失败" : "排队中";
+      const detail = run.state === "complete"
+        ? (run.imported ? "已入库 " + run.imported + " 项" : "下载完成")
+        : (run.message || "");
+      const runLine = el('<div class="meta' + (run.state === "failed" ? " archive-warn" : "") + '">最近执行：' + esc(runState) + (detail ? " · " + esc(detail) : "") + (run.title ? " · " + esc(run.title) : "") + '</div>');
+      body.append(runLine);
+    }
     row.append(body);
     const stateLabel = el('<span class="sub-state ' + esc(sub.state) + '">' + ({ due: "待执行", stale: "即将到期", uptodate: "正常" }[sub.state] || "") + (sub.isPaused ? "（已暂停）" : "") + "</span>");
     row.append(stateLabel);
@@ -2419,6 +2428,11 @@ async function boot() {
     if (item.state === "complete") loadLibrary();
   });
   window.API.onDownloadError((error) => toast("下载失败：" + (error?.message || error), 4000));
+  window.API.onSubscriptionsLoaded((items) => {
+    if (!Array.isArray(items)) return;
+    state.subscriptions = items;
+    if (document.querySelector(".view.active")?.id === "subscriptions") renderSubscriptions();
+  });
   window.API.onLibraryItemImported(() => loadLibrary());
   window.API.onLibraryItemUpdated((item) => {
     const index = state.lib.items.findIndex((it) => it.hash === item.hash);

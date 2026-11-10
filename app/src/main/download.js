@@ -97,7 +97,7 @@ class DownloadTask extends EventEmitter {
       this.state = "complete";
       if (this.onComplete) {
         try {
-          await this.onComplete(this);
+          this.importResult = await this.onComplete(this);
         } catch (error) {
           this.appendLog("[Library] Failed to persist library item: " + error.message);
         }
