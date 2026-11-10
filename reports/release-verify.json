@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-10T11:48:23.143Z",
+  "generatedAt": "2026-11-10T12:14:45.851Z",
   "ok": true,
   "tests": {
     "files": 99,
-    "total": 344,
-    "pass": 344,
+    "total": 346,
+    "pass": 346,
     "fail": 0
   },
   "hostScan": {
@@ -21,8 +21,8 @@
   },
   "artifact": {
     "path": "app/Vesper-0.1.0-Portable-latest.exe",
-    "sizeBytes": 98253432,
-    "sha256": "fde0e137e89ab3481adb407096807624d023a633bc2f47410706ac57dd5ca49c"
+    "sizeBytes": 98255441,
+    "sha256": "118f206c684153bfd54753fafeb93ab0108f2fcbfeffc79fe14023ba586cb7f1"
   },
   "checks": [
     {
@@ -30,11 +30,11 @@
       "ok": true,
       "detail": {
         "files": 99,
-        "total": 344,
-        "pass": 344,
+        "total": 346,
+        "pass": 346,
         "fail": 0
       },
-      "ms": 2205
+      "ms": 2054
     },
     {
       "name": "original-host-scan",
@@ -43,7 +43,7 @@
         "files": 199,
         "findings": 0
       },
-      "ms": 158
+      "ms": 146
     },
     {
       "name": "packaged-content",
@@ -53,7 +53,7 @@
         "required": 6,
         "findings": 0
       },
-      "ms": 154
+      "ms": 138
     },
     {
       "name": "packaged-source-current",
@@ -61,17 +61,17 @@
       "detail": {
         "files": 95
       },
-      "ms": 42
+      "ms": 41
     },
     {
       "name": "artifact-integrity",
       "ok": true,
       "detail": {
         "path": "app/Vesper-0.1.0-Portable-latest.exe",
-        "sizeBytes": 98253432,
-        "sha256": "fde0e137e89ab3481adb407096807624d023a633bc2f47410706ac57dd5ca49c"
+        "sizeBytes": 98255441,
+        "sha256": "118f206c684153bfd54753fafeb93ab0108f2fcbfeffc79fe14023ba586cb7f1"
       },
-      "ms": 282
+      "ms": 270
     }
   ]
 }

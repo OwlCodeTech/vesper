@@ -348,4 +348,5 @@ app.on("before-quit", () => {
   try { clipboard?.stop(); } catch (error) { console.error("clipboard stop failed:", error); }
   try { database?.close(); } catch (error) { console.error("database close failed:", error); fileLogger?.write("error", ["database close failed", error]); }
   try { fileLogger?.write("info", ["logger stopped"]); } catch {}
+  try { fileLogger?.close?.(); } catch {}
 });

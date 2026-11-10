@@ -18,7 +18,11 @@ class FileLogger {
     this.filePath = filePath;
     this.maxBytes = Number(options.maxBytes) || MAX_BYTES;
     this.disabled = !filePath;
+    this.pending = [];
+    this.waiters = [];
     this.queue = Promise.resolve();
+    this.timer = null;
+    this.flushDelayMs = Math.max(10, Number(options.flushDelayMs) || 100);
   }
 
   rotateIfNeeded() {
@@ -31,21 +35,37 @@ class FileLogger {
     } catch {}
   }
 
+  flush() {
+    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+    if (this.pending.length) {
+      const lines = this.pending.join("");
+      this.pending = [];
+      this.queue = this.queue.then(() => {
+        try {
+          fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
+          this.rotateIfNeeded();
+          fs.appendFileSync(this.filePath, lines);
+        } catch {}
+      });
+    }
+    const waiters = this.waiters;
+    this.waiters = [];
+    this.queue = this.queue.then(() => { for (const resolve of waiters) resolve(); });
+    return this.queue;
+  }
+
   write(level, values) {
     if (this.disabled) return;
     const line = "[" + new Date().toISOString() + "] [" + String(level).toUpperCase() + "] " +
       values.map(formatValue).join(" ").slice(0, MAX_ENTRY_CHARS) + "\n";
-    this.queue = this.queue.then(() => {
-      try {
-        fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
-        this.rotateIfNeeded();
-        fs.appendFileSync(this.filePath, line);
-      } catch {}
-    });
-    return this.queue;
+    this.pending.push(line);
+    // 批量落盘，避免下载高峰时每条日志都同步阻塞主进程。
+    const completion = new Promise((resolve) => this.waiters.push(resolve));
+    if (!this.timer) this.timer = setTimeout(() => { this.timer = null; this.flush(); }, this.flushDelayMs);
+    return completion;
   }
 
-  close() { return this.queue; }
+  close() { return this.flush(); }
 }
 
 function createLogger(filePath, options = {}) {
