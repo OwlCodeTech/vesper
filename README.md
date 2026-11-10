@@ -21,14 +21,14 @@ npm run dist
 
 已验证环境：Node `22.23.4`、Electron `38.7.2`。
 
-发布前统一校验（测试、域名扫描、打包内容、源码一致性与产物 SHA256）：
+发布前统一校验（自动化测试、域名扫描、打包内容、源码一致性、正式 exe 启动烟雾测试与产物 SHA256）：
 
 ```powershell
 cd F:\Stacher-Reverse-Project\app
 npm run verify:release
 ```
 
-校验报告写入 `reports/release-verify.json`。
+校验报告写入 `reports/release-verify.json`；打包版运行明细写入 `reports/packaged-smoke.json`。
 
 ## 当前验收结果
 

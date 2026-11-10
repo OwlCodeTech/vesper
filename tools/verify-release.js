@@ -115,6 +115,14 @@ const sourceCurrent = check("packaged-source-current", () => {
   return { files: files.length };
 });
 
+const packagedSmoke = check("packaged-runtime-smoke", () => {
+  const output = runNode([path.join("tools", "verify-packaged-smoke.js")], ROOT);
+  let report;
+  try { report = JSON.parse(output); } catch { throw new Error("packaged smoke did not return JSON: " + output.slice(0, 500)); }
+  if (!report.ok) throw new Error("packaged runtime checks failed: " + JSON.stringify(report.checks?.filter((item) => !item.ok)));
+  return { checks: report.checks.length, durationMs: report.durationMs, report: path.relative(ROOT, path.join(ROOT, "reports", "packaged-smoke.json")) };
+});
+
 const artifact = check("artifact-integrity", () => {
   const delivery = JSON.parse(fs.readFileSync(path.join(ROOT, "DELIVERY-CHECK.json"), "utf8"));
   const expected = delivery.artifact || {};
@@ -142,6 +150,7 @@ const report = {
   hostScan: hostScan || null,
   packaged: packaged || null,
   packagedSource: sourceCurrent || null,
+  packagedSmoke: packagedSmoke || null,
   artifact: artifact || null,
   checks,
 };

@@ -1,0 +1,56 @@
+{
+  "ok": true,
+  "generatedAt": "2026-11-10T12:36:29.544Z",
+  "exe": "app\\dist\\win-unpacked\\Vesper.exe",
+  "durationMs": 2354,
+  "checks": [
+    {
+      "name": "executable-exists",
+      "ok": true,
+      "detail": "app\\dist\\win-unpacked\\Vesper.exe"
+    },
+    {
+      "name": "renderer-title",
+      "ok": true,
+      "detail": "Vesper"
+    },
+    {
+      "name": "packaged-renderer-path",
+      "ok": true,
+      "detail": "/F:/Stacher-Reverse-Project/app/dist/win-unpacked/resources/app/src/renderer/index.html"
+    },
+    {
+      "name": "media-library-view",
+      "ok": true,
+      "detail": "library"
+    },
+    {
+      "name": "settings-query-returns-data",
+      "ok": true,
+      "detail": 18
+    },
+    {
+      "name": "setting-round-trip",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "name": "grouped-query-returns-data",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "database-created",
+      "ok": true,
+      "detail": [
+        "vesper.db",
+        "vesper.db-wal"
+      ]
+    },
+    {
+      "name": "preload-api",
+      "ok": true,
+      "detail": true
+    }
+  ]
+}\n

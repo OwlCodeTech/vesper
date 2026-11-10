@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-10T12:14:45.851Z",
+  "generatedAt": "2026-11-10T12:36:31.246Z",
   "ok": true,
   "tests": {
     "files": 99,
@@ -19,6 +19,11 @@
   "packagedSource": {
     "files": 95
   },
+  "packagedSmoke": {
+    "checks": 9,
+    "durationMs": 2354,
+    "report": "reports\\packaged-smoke.json"
+  },
   "artifact": {
     "path": "app/Vesper-0.1.0-Portable-latest.exe",
     "sizeBytes": 98255441,
@@ -34,7 +39,7 @@
         "pass": 346,
         "fail": 0
       },
-      "ms": 2054
+      "ms": 1853
     },
     {
       "name": "original-host-scan",
@@ -43,7 +48,7 @@
         "files": 199,
         "findings": 0
       },
-      "ms": 146
+      "ms": 127
     },
     {
       "name": "packaged-content",
@@ -53,7 +58,7 @@
         "required": 6,
         "findings": 0
       },
-      "ms": 138
+      "ms": 175
     },
     {
       "name": "packaged-source-current",
@@ -61,7 +66,17 @@
       "detail": {
         "files": 95
       },
-      "ms": 41
+      "ms": 49
+    },
+    {
+      "name": "packaged-runtime-smoke",
+      "ok": true,
+      "detail": {
+        "checks": 9,
+        "durationMs": 2354,
+        "report": "reports\\packaged-smoke.json"
+      },
+      "ms": 3882
     },
     {
       "name": "artifact-integrity",
@@ -71,7 +86,7 @@
         "sizeBytes": 98255441,
         "sha256": "118f206c684153bfd54753fafeb93ab0108f2fcbfeffc79fe14023ba586cb7f1"
       },
-      "ms": 270
+      "ms": 259
     }
   ]
 }
