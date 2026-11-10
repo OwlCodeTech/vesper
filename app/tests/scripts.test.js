@@ -33,3 +33,20 @@ test("post-script receives title, filename, output directory and error", async (
   assert.match(calls[0][3], /downloads/);
   assert.match(calls[0][4], /exploded/);
 });
+
+
+test("release verifier includes a real packaged runtime smoke gate", () => {
+  const fs2 = require("fs");
+  const path2 = require("path");
+  const root = path2.join(__dirname, "..", "..");
+  const verifier = fs2.readFileSync(path2.join(root, "tools", "verify-release.js"), "utf8");
+  const smoke = fs2.readFileSync(path2.join(root, "tools", "verify-packaged-smoke.js"), "utf8");
+  assert.match(verifier, /packaged-runtime-smoke/);
+  assert.match(verifier, /reports"?,? "packaged-smoke\.json"/);
+  assert.match(verifier, /JSON\.parse\(fs\.readFileSync\(reportPath/);
+  assert.match(smoke, /dist", "win-unpacked", "Vesper\.exe"/);
+  assert.match(smoke, /getAllLibrarySettings/);
+  assert.match(smoke, /saveLibrarySetting/);
+  assert.match(smoke, /database-created/);
+  assert.match(smoke, /terminateTree\(child\.pid\)/);
+});

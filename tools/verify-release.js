@@ -116,11 +116,12 @@ const sourceCurrent = check("packaged-source-current", () => {
 });
 
 const packagedSmoke = check("packaged-runtime-smoke", () => {
-  const output = runNode([path.join("tools", "verify-packaged-smoke.js")], ROOT);
+  runNode([path.join("tools", "verify-packaged-smoke.js")], ROOT);
+  const reportPath = path.join(ROOT, "reports", "packaged-smoke.json");
   let report;
-  try { report = JSON.parse(output); } catch { throw new Error("packaged smoke did not return JSON: " + output.slice(0, 500)); }
+  try { report = JSON.parse(fs.readFileSync(reportPath, "utf8")); } catch (error) { throw new Error("packaged smoke report is unreadable: " + error.message); }
   if (!report.ok) throw new Error("packaged runtime checks failed: " + JSON.stringify(report.checks?.filter((item) => !item.ok)));
-  return { checks: report.checks.length, durationMs: report.durationMs, report: path.relative(ROOT, path.join(ROOT, "reports", "packaged-smoke.json")) };
+  return { checks: report.checks.length, durationMs: report.durationMs, report: path.relative(ROOT, reportPath) };
 });
 
 const artifact = check("artifact-integrity", () => {

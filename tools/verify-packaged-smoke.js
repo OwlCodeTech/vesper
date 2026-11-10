@@ -114,7 +114,7 @@ function terminateTree(pid) {
     const ok = checks.every((item) => item.ok);
     const report = { ok, generatedAt: new Date().toISOString(), exe: path.relative(ROOT, EXE), durationMs: Date.now() - startedAt, checks };
     fs.mkdirSync(path.dirname(OUTPUT), { recursive: true });
-    fs.writeFileSync(OUTPUT, JSON.stringify(report, null, 2) + "\\n");
+    fs.writeFileSync(OUTPUT, JSON.stringify(report, null, 2) + "\n");
     console.log(JSON.stringify(report, null, 2));
     if (!ok) process.exitCode = 1;
   } finally {
@@ -125,7 +125,7 @@ function terminateTree(pid) {
     if (safeTemp) { try { fs.rmSync(tempDataDir, { recursive: true, force: true }); } catch {} }
   }
 })().catch((error) => {
-  try { fs.mkdirSync(path.dirname(OUTPUT), { recursive: true }); fs.writeFileSync(OUTPUT, JSON.stringify({ ok: false, generatedAt: new Date().toISOString(), error: error.message }, null, 2) + "\\n"); } catch {}
+  try { fs.mkdirSync(path.dirname(OUTPUT), { recursive: true }); fs.writeFileSync(OUTPUT, JSON.stringify({ ok: false, generatedAt: new Date().toISOString(), error: error.message }, null, 2) + "\n"); } catch {}
   console.error(error.stack || error.message || error);
   process.exitCode = 1;
 });

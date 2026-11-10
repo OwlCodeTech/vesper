@@ -1800,7 +1800,7 @@ flowchart LR
 | 旧环境变量 | `STACHER_*` 继续兼容，同时新增 `VESPER_*` 优先 |
 | 旧配置包 | 旧 `stacher-config-bundle` 仍可导入，新导出使用 `vesper-config-bundle` |
 | 测试 | 新增旧库复用、新库命名、数据目录选择和通道一致性测试；共 83 个测试文件、296 个用例通过 |
-| 产物 | 98,255,441 字节；SHA256 `118F206C684153BFD54753FAFEB93AB0108F2FCBFEFFC79FE14023BA586CB7F1` |
+| 产物 | 98,248,075 字节；SHA256 `8DB606D1EAA4979C61D978200645B4A0CCA914A9CFCCB1160C38893B11D57316` |
 | 实机兼容验证 | 全新目录仅放旧 `stacher.db`：启动后媒体库显示 1 条媒体，标签 `legacy-verify-tag` 保留 |
 | 截图 | `reports/assets/ui-20261109/45-vesper-brand.png` |
 

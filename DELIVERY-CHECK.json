@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generatedAt": "2026-11-10T12:13:50.828Z",
+  "generatedAt": "2026-11-10T13:49:03.066Z",
   "projectRoot": "F:/Stacher-Reverse-Project",
   "deliveryType": "source-and-portable",
   "installerIncluded": true,
@@ -8,8 +8,8 @@
   "totalMB": 123.27,
   "tests": {
     "files": 99,
-    "total": 346,
-    "passed": 346,
+    "total": 347,
+    "passed": 347,
     "failed": 0,
     "command": "node --test --test-force-exit tests/*.test.js"
   },
@@ -20,8 +20,8 @@
   },
   "artifact": {
     "path": "app/Vesper-0.1.0-Portable-latest.exe",
-    "sizeBytes": 98255441,
-    "sha256": "118F206C684153BFD54753FAFEB93AB0108F2FCBFEFFC79FE14023BA586CB7F1"
+    "sizeBytes": 98248075,
+    "sha256": "8DB606D1EAA4979C61D978200645B4A0CCA914A9CFCCB1160C38893B11D57316"
   },
   "evidence": [
     "reports/vesper-log-verify.json",
@@ -37,7 +37,8 @@
     "reports/batch-file-e2e.json",
     "reports/download-control-diff.json",
     "reports/final-audit-20261107.json",
-    "reports/preload-api-diff.json"
+    "reports/preload-api-diff.json",
+    "reports/packaged-smoke.json"
   ],
   "contents": {
     "app": "自研界面、主进程、媒体库、99 个测试文件与正式产物",
