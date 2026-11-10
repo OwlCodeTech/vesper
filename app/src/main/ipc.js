@@ -220,6 +220,7 @@ function registerIpc({ ipcMain, services, senderFor }) {
       event.sender?.send?.("db:libraryItemFetched", item);
       return undefined;
     },
+    "db:getPlaybackQueue": (_event, hash) => services.library.getPlaybackQueue(hash),
     "db:updateLibraryItem": (event, item) => {
       const result = services.library.updateLibraryItem(item);
       // 自写界面监听 db:libraryItemUpdated；原版界面监听 db:updateLibraryItem。两者都广播。

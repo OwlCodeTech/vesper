@@ -90,6 +90,7 @@ function createApi(ipcRenderer) {
     getLibraryGrouped: (...args) => ipcRenderer.invoke("db:getLibraryGrouped", ...args),
     getGroupItems: (...args) => ipcRenderer.invoke("db:getGroupItems", ...args),
     getLibraryItem: (hash) => ipcRenderer.invoke("db:getLibraryItem", hash),
+    getPlaybackQueue: (hash) => ipcRenderer.invoke("db:getPlaybackQueue", hash),
     getLibraryUrls: (urls) => ipcRenderer.invoke("db:getLibraryUrls", urls),
     getDerivedItems: (sourceHash) => ipcRenderer.invoke("db:getDerivedItems", sourceHash),
     findMissingFiles: (directory) => ipcRenderer.invoke("db:findMissingFiles", directory),

@@ -71,6 +71,7 @@ function buildContext() {
       getInfoJson: () => null,
       getSpriteSheet: () => null,
       getLibraryItem: () => null,
+      getPlaybackQueue: () => [],
       getLibraryItemByUrl: () => null,
       upsertLibraryItem: (item) => item,
       updateLibraryItem: () => null,
@@ -259,7 +260,7 @@ for (const key of ["vesper:quit", "window:quit", "vesper:minimize", "vesper:maxi
 test("all registered IPC channels are callable without missing-service crashes", async () => {
   const ctx = buildContext();
   const channels = [...ctx.ipcMain.handlers.keys()].sort();
-  assert.equal(channels.length, 135);
+  assert.equal(channels.length, 136);
   const failures = [];
   const invoked = [];
   for (const channel of channels) {

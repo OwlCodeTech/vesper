@@ -262,6 +262,21 @@ class LibraryRepository {
     return this.hydrate(this.db.prepare("SELECT * FROM playlist WHERE hash = ?").get(hash));
   }
 
+  getPlaybackQueue(hash) {
+    const current = this.getLibraryItem(hash);
+    if (!current) return [];
+    const parent = current.parentHash || current.hash;
+    const rows = this.db.prepare(
+      "SELECT hash, title, duration, filename, playlist_index, parentHash FROM playlist " +
+      "WHERE parentHash = ? AND filename IS NOT NULL AND filename != '' " +
+      "ORDER BY CASE WHEN playlist_index > 0 THEN playlist_index ELSE 2147483647 END ASC, createdAt ASC"
+    ).all(parent).map((row) => ({ ...row }));
+    if (!rows.some((row) => row.hash === current.hash) && current.filename) {
+      rows.push({ hash: current.hash, title: current.title, duration: current.duration, filename: current.filename, playlist_index: current.playlist_index, parentHash: current.parentHash });
+    }
+    return rows;
+  }
+
   getLibraryByHash(hash) {
     return this.getLibraryItem(hash);
   }

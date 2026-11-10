@@ -1,15 +1,15 @@
 {
   "ok": true,
-  "generatedAt": "2026-11-10T08:12:44.362Z",
+  "generatedAt": "2026-11-10T08:31:41.339Z",
   "projectRoot": "F:/Stacher-Reverse-Project",
   "deliveryType": "source-and-portable",
   "installerIncluded": true,
   "fileCount": 365,
   "totalMB": 123.27,
   "tests": {
-    "files": 96,
-    "total": 319,
-    "passed": 319,
+    "files": 97,
+    "total": 323,
+    "passed": 323,
     "failed": 0,
     "command": "node --test --test-force-exit tests/*.test.js"
   },
@@ -20,8 +20,8 @@
   },
   "artifact": {
     "path": "app/Vesper-0.1.0-Portable-latest.exe",
-    "sizeBytes": 98251991,
-    "sha256": "4FAA08E14A78EE9CFEC0B5792DC0A49F0A1FDE73DA417F649D4BFB1959F737E1"
+    "sizeBytes": 98255090,
+    "sha256": "A83F1928BA46638E7B2360FCA43FB148E1D774CCF5DA8C6832B195BF3B9E6532"
   },
   "evidence": [
     "reports/vesper-log-verify.json",
@@ -40,7 +40,7 @@
     "reports/preload-api-diff.json"
   ],
   "contents": {
-    "app": "自研界面、主进程、媒体库、96 个测试文件与正式产物",
+    "app": "自研界面、主进程、媒体库、97 个测试文件与正式产物",
     "reports": "功能分析、实施进度、截图与端到端证据",
     "analysis": "ASAR 清单与静态分析产物",
     "test-media": "媒体处理测试样本",
