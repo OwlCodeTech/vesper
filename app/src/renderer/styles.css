@@ -184,6 +184,14 @@ h2 { font-size: 14px; margin: 0 0 10px; }
 .config-checklist { display: grid; gap: 6px; max-height: 160px; overflow: auto; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #12151b; }
 .config-checklist label { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--text); }
 
+.paired-devices-head { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 12px; font-weight: 600; }
+.paired-devices { display: grid; gap: 6px; max-height: 180px; overflow: auto; }
+.paired-device { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #12151b; }
+.paired-device-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.paired-device-info strong { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.paired-device button { flex: none; font-size: 12px; padding: 4px 8px; }
+.link-button { background: none; border: none; color: var(--accent-2); padding: 0; font-size: 12px; cursor: pointer; }
+
 .tool-options label.lib-check {
   display: flex;
   grid-template-columns: none;

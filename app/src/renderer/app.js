@@ -1636,6 +1636,63 @@ const LIBRARY_SETTING_FIELDS = [
   ["reopenLastLibraryQueue", "set-reopen-queue"],
 ];
 
+function formatDeviceTime(timestamp) {
+  const value = Number(timestamp);
+  if (!value) return "未知";
+  try {
+    return new Date(value).toLocaleString("zh-CN", { hour12: false });
+  } catch {
+    return new Date(value).toISOString();
+  }
+}
+
+async function loadPairedDevices() {
+  const list = document.getElementById("set-paired-devices");
+  const status = document.getElementById("set-devices-status");
+  if (!list) return;
+  status.textContent = "正在读取…";
+  try {
+    const result = await window.API.runServerTool("list_devices", {});
+    if (!result?.success) throw new Error(result?.error || "无法读取设备列表");
+    const devices = Array.isArray(result.data) ? result.data : [];
+    list.replaceChildren();
+    if (!devices.length) {
+      list.append(el('<div class="muted">还没有已配对设备。</div>'));
+      status.textContent = "手机配对成功后，会显示在这里。";
+      return;
+    }
+    for (const device of devices) {
+      const row = el('<div class="paired-device"></div>');
+      const info = el('<div class="paired-device-info"></div>');
+      info.append(el("<strong>" + esc(device.name || "未知设备") + "</strong>"));
+      const meta = [device.model, "最近访问 " + formatDeviceTime(device.lastUsedAt)].filter(Boolean).join(" · ");
+      info.append(el('<span class="muted">' + esc(meta) + "</span>"));
+      const revoke = el('<button class="danger">撤销访问</button>');
+      revoke.onclick = () => confirmModal({
+        title: "撤销设备访问",
+        text: "撤销后，“" + (device.name || "该设备") + "”需要重新配对才能访问媒体库。",
+        ok: "撤销",
+        danger: true,
+        onOk: async () => {
+          const revoked = await window.API.runServerTool("revoke_device", { deviceId: device.id });
+          if (revoked?.success && revoked.data?.revoked) {
+            toast("已撤销设备访问");
+            await loadPairedDevices();
+          } else {
+            toast("撤销失败：" + (revoked?.error || "设备可能已被移除"), 4000);
+          }
+        },
+      });
+      row.append(info, revoke);
+      list.append(row);
+    }
+    status.textContent = "共 " + devices.length + " 台设备。撤销后立即失效。";
+  } catch (error) {
+    list.replaceChildren();
+    status.textContent = "读取设备失败：" + (error.message || error);
+  }
+}
+
 async function loadSettings() {
   const values = await Promise.all(LIBRARY_SETTING_FIELDS.map(([key]) => getLibrarySetting(key, "false")));
   LIBRARY_SETTING_FIELDS.forEach(([, id], index) => {
@@ -1654,6 +1711,7 @@ async function loadSettings() {
   }
   const input = document.getElementById("set-subtitle-langs");
   if (input) input.value = languageList.map((value) => String(value).trim()).filter(Boolean).join(", ");
+  loadPairedDevices().catch(() => {});
   try {
     const fresh = await window.API.loadAvailableConfigs();
     if (Array.isArray(fresh) && fresh.length) state.configs = ["default-configuration", ...fresh.filter((name) => name !== "default-configuration")];
@@ -1870,7 +1928,12 @@ function bindSettingsControls() {
     if (!code) return;
     const result = await window.API.runServerTool("approve_pairing", { code });
     toast(result?.success ? "已批准配对" : "配对失败：" + (result?.error || "未知错误"));
+    if (result?.success) {
+      document.getElementById("set-pair-code").value = "";
+      await loadPairedDevices();
+    }
   };
+  document.getElementById("set-devices-refresh").onclick = () => loadPairedDevices();
   document.getElementById("set-check-deps").onclick = async () => {
     const status = document.getElementById("set-dep-status");
     status.textContent = "检查中…";
