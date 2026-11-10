@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>更新日志</title>
+<style>body{font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;background:#10131a;color:#e6e9ef;margin:0;padding:32px 40px;max-width:860px}h1{font-size:20px}h2{font-size:15px;margin-top:26px;color:#9fc2ff}li{margin:6px 0}.note{color:#98a0ad}.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:4px;background:#1d2740;color:#9fc2ff;margin-right:6px}</style>
+</head><body>
+<h1>更新日志</h1>
+<p class="note">本地维护的更新记录，不访问外部更新服务。</p>
+
+<h2>2026-11-10</h2>
+<ul>
+<li><span class="tag">品牌</span>项目更名为 Vesper，版本号更新为 0.1.0；exe、窗口、托盘、移动端和界面左上角统一更新。</li>
+<li><span class="tag">兼容</span>已有 stacher.db 与 .stacher 数据目录会自动沿用，媒体库、标签和分类不丢失。</li>
+</ul>
+
+<h2>2026-11-09</h2>
+<ul>
+<li><span class="tag">资料库</span>复核付费版依赖：媒体库数据库、检索、导入、缩略图、字幕索引、书签、备份与局域网共享均由本地代码提供，不读取旧许可证文件，不请求授权服务器。</li>
+<li><span class="tag">安全</span>新增运行期网络守卫：主进程请求与界面请求都会被拦截在原作者域名之外，命中时只写本地日志，不发送任何数据。</li>
+<li><span class="tag">审计</span>新增静态审计测试：付费开关、原作者域名、媒体库出网与 402 付费检查全部为 0；测试总数增至 316。</li>
+<li><span class="tag">媒体库</span>新增“本地化缩略图”：导入时自动尝试把远程缩略图保存到本地，也可在媒体库一键批量本地化（默认 4 并发），离线也能显示。</li>
+<li><span class="tag">校验</span>新增 <code>npm run verify:release</code>：一条命令检查测试、域名、打包内容、源码一致性与产物 SHA256。</li>
+<li><span class="tag">设置</span>新增“导入时自动保存远程缩略图”开关；关闭后仍可在媒体库手动批量本地化。</li>
+<li><span class="tag">修复</span>字幕索引语言不再显示为 JSON 字符串，旧数据会自动解析为语言数组。</li>
+<li><span class="tag">媒体库</span>设置项完成行为接入：预览生成、标签派生、搜索高亮、年龄内容遮挡、卡片悬停预览与手机访问开关。</li>
+<li><span class="tag">媒体库</span>新增“最近添加”横向栏；筛选、搜索或翻页时自动隐藏。</li>
+<li><span class="tag">播放器</span>新增倍速、字幕选择、画中画、全屏、关闭按钮与键盘快捷键。</li>
+<li><span class="tag">订阅</span>新增编辑、上次/下次运行时间、订阅导出/导入与网址校验。</li>
+<li><span class="tag">下载</span>下载历史跨重启保留，支持中断状态、重新下载、移除记录与日志查看。</li>
+<li><span class="tag">图标</span>应用 exe、窗口、托盘和界面左上角统一使用新的黑色圆角图标；左上角改为纯图标。</li>
+<li><span class="tag">媒体库</span>新增来源筛选：下载所得、本地导入、处理生成。</li>
+<li><span class="tag">媒体库</span>支持把视频、音频、图片或 GIF 直接拖入页面导入。</li>
+<li><span class="tag">媒体库</span>卡片新增独立“详情”和“播放”按钮，直接播放开启时也能编辑信息。</li>
+<li><span class="tag">媒体库</span>多选模式支持“全选本页”和 Ctrl/Cmd+A。</li>
+<li><span class="tag">媒体库</span>拖入文件夹时递归扫描支持的媒体文件并导入。</li>
+<li><span class="tag">媒体库</span>新增按日期、上传者、标签或播放列表分组视图。</li>
+<li><span class="tag">设置</span>新增诊断信息导出，不包含媒体路径、链接或登录凭据。</li>
+<li><span class="tag">下载</span>新增“已中断”筛选和标题、网址、文件名搜索。</li>
+<li><span class="tag">订阅</span>新增名称、网址、配置搜索与状态筛选。</li>
+<li><span class="tag">媒体处理</span>新增音频转换入口，支持 MP3、M4A、FLAC、WAV、AAC、OGG。</li>
+<li><span class="tag">媒体处理</span>处理成功后可打开输出、定位文件夹或把结果设为下一次输入。</li>
+<li><span class="tag">媒体库</span>批量编辑增加“将应用 N 项”确认，并修复差异列表布局。</li>
+<li><span class="tag">媒体库</span>播放列表分组优先显示可读标题。</li>
+<li><span class="tag">媒体库</span>书签支持时间输入、跳转播放与删除；修复书签写入约束错误。</li>
+<li><span class="tag">稳定性</span>主进程忽略日志管道 EPIPE，不再弹出 JavaScript 错误框。</li>
+<li><span class="tag">媒体库</span>详情页标签、分类、备注分区显示，多行备注保留换行。</li>
+<li><span class="tag">界面</span>主窗口右上角新增最小化、最大化/还原与关闭按钮。</li>
+<li><span class="tag">媒体库</span>详情新增分辨率/编码/容器信息、外部播放器与复制路径。</li>
+<li><span class="tag">稳定性</span>新增本地滚动日志 `~/.vesper/logs/vesper.log`。</li>
+<li><span class="tag">安全</span>关闭手机访问后，局域网媒体库接口返回 403；界面会提示先启用对应设置。</li>
+<li><span class="tag">文档</span>同步更新 README、方案第 16 节与本更新日志。</li>
+</ul>
+
+<h2>2026-11-08</h2>
+<ul>
+<li><span class="tag">界面</span>自写界面成为唯一界面；原版界面与对应 preload 已归档，不再打包或加载，渲染器选择开关一并移除。</li>
+<li><span class="tag">下载</span>解析预览、播放列表选择、批量添加、部分失败重试、解析取消、暂停/恢复/取消/重试与任务日志。</li>
+<li><span class="tag">媒体处理</span>转换、裁剪、提取音频、GIF、修复、Remux，以及双轨画中画合成与可选音频混合（音量 0–200%）。</li>
+<li><span class="tag">媒体库</span>标签/分类筛选、收藏、缺失筛选、网格/列表、导入、播放、编辑、批量操作、处理结果树、字幕命中跳转、字幕重建、目录扫描重新定位。</li>
+<li><span class="tag">订阅</span>到期真实执行、立即执行、暂停防御、归档目录输出、归档去重与状态提示。</li>
+<li><span class="tag">设置</span>媒体库 13 项开关、字幕语言、省略配置、配置包导入导出、局域网二维码/配对/设备撤销、设置搜索。</li>
+<li><span class="tag">快捷键</span>Ctrl/Cmd+1–5 切页、Ctrl/Cmd+L 聚焦输入、Ctrl/Cmd+Enter 解析、Ctrl/Cmd+F 媒体库搜索、Ctrl/Cmd+Shift+L 最近任务日志、Esc 关闭弹层。</li>
+</ul>
+
+<h2>2026-11-07</h2>
+<ul>
+<li>默认界面去除粉红主色、捐助、评分、反馈与推广内容。</li>
+<li>移除应用内授权校验：媒体库等本地功能不再依赖外部许可证服务器。</li>
+<li>更新检查默认关闭，仅在使用者配置更新源时启用。</li>
+<li>依赖说明与更新日志改为本地页面。</li>
+</ul>
+</body></html>

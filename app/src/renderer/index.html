@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vesper</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand" title="Vesper" aria-label="Vesper"><img class="brand-icon" src="../assets/app-icon.png" alt="" /></div>
+        <nav id="main-nav" aria-label="主导航">
+          <button data-view="downloads" class="active">视频下载</button>
+          <button data-view="tools" title="媒体处理（Ctrl+2）">媒体处理</button>
+          <button data-view="library" title="媒体库（Ctrl+3）">媒体库</button>
+          <button data-view="subscriptions" title="订阅管理（Ctrl+4）">订阅管理</button>
+        </nav>
+        <div class="topbar-actions">
+          <span id="nav-badge" class="nav-badge"></span>
+          <button data-view="settings" data-aux="1">设置</button>
+          <div class="window-controls" aria-label="窗口控制">
+            <button id="win-minimize" title="最小化">—</button>
+            <button id="win-maximize" title="最大化 / 还原">□</button>
+            <button id="win-close" class="danger" title="关闭">×</button>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section id="downloads" class="view active">
+          <div class="view-head">
+            <h1>视频下载</h1>
+            <span id="dl-count" class="muted"></span>
+          </div>
+          <form id="download-form" class="add-bar">
+            <input id="url" placeholder="粘贴视频链接、播放列表链接或分享文案" autocomplete="off" />
+            <select id="config" aria-label="下载配置"><option value="default-configuration">default-configuration</option></select>
+            <button type="submit" class="primary">解析链接</button>
+            <button type="button" id="dl-batch-toggle">批量添加</button>
+          </form>
+          <section id="dl-batch" class="download-panel hidden">
+            <label class="panel-label" for="dl-batch-text">批量链接（每行一条，支持从分享文案中提取）</label>
+            <textarea id="dl-batch-text" placeholder="https://example.com/video-1&#10;https://example.com/video-2"></textarea>
+            <div class="row"><button type="button" id="dl-batch-parse" class="primary">整理并解析</button><button type="button" id="dl-batch-clear">清空</button><span id="dl-batch-status" class="muted"></span></div>
+          </section>
+          <section id="dl-preview" class="download-panel hidden">
+            <div class="preview-head">
+              <div id="dl-preview-thumb" class="preview-thumb"></div>
+              <div class="grow">
+                <h2 id="dl-preview-title">解析结果</h2>
+                <div id="dl-preview-meta" class="muted"></div>
+              </div>
+              <button type="button" id="dl-preview-close" title="关闭预览">×</button>
+            </div>
+            <div id="dl-preview-warning" class="preview-warning hidden"></div>
+            <div id="dl-preview-items" class="preview-items"></div>
+            <div class="row preview-actions">
+              <span id="dl-preview-count" class="muted"></span>
+              <label class="lib-check"><input type="checkbox" id="dl-preview-skip-existing" checked /> 跳过已入库</label>
+              <span class="grow"></span>
+              <button type="button" id="dl-preview-select-all">全选</button>
+              <button type="button" id="dl-preview-select-none">全不选</button>
+              <button type="button" id="dl-preview-cancel" class="hidden">取消解析</button>
+              <button type="button" id="dl-preview-add" class="primary">加入下载队列</button>
+            </div>
+          </section>
+          <div class="toolbar" id="dl-toolbar">
+            <div class="seg-group">
+              <button data-filter="all" class="seg active">全部</button>
+              <button data-filter="downloading" class="seg">下载中</button>
+              <button data-filter="complete" class="seg">已完成</button>
+              <button data-filter="error" class="seg">失败</button>
+              <button data-filter="interrupted" class="seg">已中断</button>
+            </div>
+            <input id="dl-search" class="dl-search" placeholder="搜索标题、网址或文件名" />
+            <span class="grow"></span>
+            <button id="dl-pause-all">全部暂停</button>
+            <button id="dl-resume-all">全部继续</button>
+            <button id="dl-clear-done">清除已完成</button>
+          </div>
+          <div id="download-list" class="list"></div>
+        </section>
+
+        <section id="tools" class="view">
+          <div class="view-head">
+            <h1>媒体处理</h1>
+            <span class="muted">选择本地文件，或从媒体库带入</span>
+          </div>
+          <div class="tool-layout">
+            <div class="tool-tabs" id="tool-tabs">
+              <button data-tool="convert" class="seg active">格式转换</button>
+              <button data-tool="trim" class="seg">片段裁剪</button>
+              <button data-tool="audio" class="seg">提取音频</button>
+    <button data-tool="audio-convert" class="seg">音频转换</button>
+              <button data-tool="gif" class="seg">生成 GIF</button>
+              <button data-tool="compose" class="seg">多轨合成（画中画）</button>
+              <button data-tool="remux" class="seg">重新封装（Remux）</button>
+              <button data-tool="repair" class="seg">文件修复</button>
+            </div>
+            <div class="tool-panel">
+              <div id="tool-file" class="tool-file">未选择文件</div>
+              <div class="row">
+                <button id="tool-pick">选择文件</button>
+                <button id="tool-from-library">从媒体库选择</button>
+              </div>
+              <div id="tool-options" class="tool-options"></div>
+              <div class="row">
+                <button id="tool-run" class="primary">开始处理</button>
+                <button id="tool-cancel" disabled>取消</button>
+              </div>
+              <div class="progress"><div id="tool-progress"></div></div>
+              <div id="tool-status" class="muted"></div>
+              <div id="tool-result" class="tool-result hidden"></div>
+              <div id="tool-result-actions" class="row hidden"><button id="tool-result-open">打开输出文件</button><button id="tool-result-folder">打开所在文件夹</button><button id="tool-result-reuse">再次处理</button></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="library" class="view">
+          <div class="view-head">
+            <h1>媒体库</h1>
+            <span class="muted">下载、导入与处理结果的统一管理</span>
+          </div>
+          <div class="lib-toolbar">
+            <input id="lib-search" placeholder="搜索标题 / 上传者 / 备注，支持 tag:x cat:x" />
+            <select id="lib-type">
+              <option value="all">全部类型</option>
+              <option value="video">视频</option>
+              <option value="audio">音频</option>
+              <option value="image">图片 / GIF</option>
+            </select>
+            <select id="lib-source">
+              <option value="all">全部来源</option>
+              <option value="download">下载所得</option>
+              <option value="local">本地导入</option>
+              <option value="derived">处理生成</option>
+            </select>
+            <select id="lib-group">
+              <option value="none">不分组</option>
+              <option value="createdAt">按添加日期</option>
+              <option value="uploader">按上传者</option>
+              <option value="tag">按标签</option>
+              <option value="playlist">按播放列表</option>
+            </select>
+            <select id="lib-tag"><option value="">全部标签</option></select>
+            <select id="lib-cat"><option value="">全部分类</option></select>
+            <select id="lib-sort">
+              <option value="createdAt">添加时间</option>
+              <option value="updatedAt">修改时间</option>
+              <option value="title">标题</option>
+              <option value="duration">时长</option>
+              <option value="file_size">文件大小</option>
+              <option value="bitrate">码率</option>
+            </select>
+            <select id="lib-dir">
+              <option value="DESC">倒序</option>
+              <option value="ASC">正序</option>
+            </select>
+            <label class="lib-check"><input type="checkbox" id="lib-fav" /> 收藏</label>
+            <label class="lib-check"><input type="checkbox" id="lib-missing" /> 缺失</label>
+            <button id="lib-grid" class="seg active" title="网格视图">▦</button>
+            <button id="lib-list" class="seg" title="列表视图">☰</button>
+            <button id="lib-import">导入本地媒体</button>
+            <button id="lib-refresh">刷新</button>
+            <button id="lib-select-toggle">选择</button>
+            <button id="lib-scan-missing">扫描丢失文件</button>
+    <button id="lib-localize-thumbs" title="将远程缩略图下载到本地，便于离线使用">本地化缩略图</button>
+          </div>
+          <div id="lib-bulk" class="bulkbar hidden">
+            <span id="lib-bulk-count" class="muted"></span>
+            <span class="grow"></span>
+            <button id="lib-bulk-select-page">全选本页</button>
+            <button id="lib-bulk-check">检查文件</button>
+    <button id="lib-bulk-tags">标签/分类…</button>
+            <button id="lib-bulk-fav">收藏</button>
+            <button id="lib-bulk-unfav">取消收藏</button>
+            <button id="lib-bulk-relocate">重新定位…</button>
+            <button id="lib-bulk-remove" class="danger">移出媒体库</button>
+            <button id="lib-bulk-clear">取消选择</button>
+          </div>
+          <div id="lib-stats" class="lib-stats"></div>
+    <div id="lib-recent" class="lib-recent hidden">
+      <div class="lib-recent-head"><h3>最近添加</h3><span class="muted">最近 8 项</span></div>
+      <div id="lib-recent-items" class="lib-recent-row"></div>
+    </div>
+          <div id="library-list" class="lib-grid"></div>
+          <div id="lib-empty" class="lib-empty hidden">暂无媒体。导入本地文件，或在下载完成后自动入库。</div>
+          <div id="lib-drop-overlay" class="lib-drop-overlay hidden"><div><strong>松开以导入媒体</strong><span>支持视频、音频、图片 / GIF</span></div></div>
+    <div class="lib-pager">
+            <button id="lib-prev">上一页</button>
+            <span id="lib-pageinfo"></span>
+            <button id="lib-next">下一页</button>
+          </div>
+        </section>
+
+        <section id="subscriptions" class="view">
+          <div class="view-head">
+            <h1>订阅管理</h1>
+            <span class="muted">定期检查频道或播放列表并下载更新；默认每 5 分钟检查一次，应用需保持运行，去重需启用下载归档</span>
+          </div>
+          <div class="row sub-toolbar"><button id="sub-export">导出订阅</button><button id="sub-import">导入订阅</button><input id="sub-search" placeholder="搜索订阅名称、网址或配置" /><div class="seg-group" id="sub-filter-group"><button data-sub-filter="all" class="seg active">全部</button><button data-sub-filter="due" class="seg">待执行</button><button data-sub-filter="stale" class="seg">即将到期</button><button data-sub-filter="uptodate" class="seg">正常</button><button data-sub-filter="paused" class="seg">已暂停</button></div></div>
+          <form id="sub-form" class="add-bar">
+            <input id="sub-name" placeholder="订阅名称" />
+            <input id="sub-url" placeholder="频道或播放列表网址" />
+            <input id="sub-interval" type="number" min="1" value="1" title="检查周期" />
+            <select id="sub-unit"><option value="hours">小时</option><option value="days">天</option><option value="minutes">分钟</option></select>
+            <select id="sub-config"><option value="default-configuration">default-configuration</option></select>
+            <button type="submit" class="primary">新建订阅</button>
+          </form>
+          <div id="sub-list" class="list"></div>
+          <div id="sub-empty" class="lib-empty">还没有订阅。</div>
+        </section>
+
+        <section id="settings" class="view">
+          <div class="view-head"><h1>设置</h1><span class="muted">本应用不使用许可证或账户</span></div>
+          <input id="settings-search" class="settings-search" placeholder="搜索设置项…" aria-label="搜索设置" />
+          <div id="settings-empty" class="lib-empty hidden">没有匹配的设置项。</div>
+          <div class="settings-grid">
+            <section class="settings-card">
+              <h2>媒体库</h2>
+              <label class="lib-check"><input type="checkbox" id="set-enable-library" /> 下载完成后自动入库</label>
+              <label class="lib-check"><input type="checkbox" id="set-generate-previews" /> 生成视频预览</label>
+              <label class="lib-check"><input type="checkbox" id="set-card-hover" /> 卡片悬停预览</label>
+              <label class="lib-check"><input type="checkbox" id="set-hardware" /> 转码使用硬件加速</label>
+              <label class="lib-check"><input type="checkbox" id="set-local-sharing" /> 允许已配对的手机访问媒体库</label>
+              <label class="lib-check"><input type="checkbox" id="set-censor-age" /> 遮挡年龄受限内容</label>
+              <label class="lib-check"><input type="checkbox" id="set-derive-tags" /> 自动从元数据派生标签</label>
+              <label class="lib-check"><input type="checkbox" id="set-highlight" /> 高亮搜索结果</label>
+              <label class="lib-check"><input type="checkbox" id="set-recent-shelf" /> 分组视图显示“最近添加”</label>
+              <label class="lib-check"><input type="checkbox" id="set-index-subtitles" /> 索引字幕用于搜索</label>
+              <label class="lib-check"><input type="checkbox" id="set-auto-localize-thumbs" /> 导入时自动保存远程缩略图</label>
+              <label class="lib-check"><input type="checkbox" id="set-view-opens-player" /> “在媒体库中查看”时直接播放</label>
+              <label class="lib-check"><input type="checkbox" id="set-forward-url" /> 搜索框中的网址转发到下载</label>
+              <label class="lib-check"><input type="checkbox" id="set-reopen-queue" /> 启动时恢复上次媒体库队列</label>
+              <label>字幕索引语言<input id="set-subtitle-langs" placeholder="en, zh" /></label>
+              <div><div class="muted" style="margin-bottom:6px">以下配置下载完成后不自动入库：</div><div id="set-omit-configs" class="config-checklist"></div></div>
+              <div class="row"><button id="set-save-library">保存媒体库设置</button></div>
+            </section>
+            <section class="settings-card">
+              <h2>数据</h2>
+              <div class="row"><button id="set-backup">备份媒体库数据库</button><button id="set-restore">从备份恢复</button></div>
+              <div id="set-backup-status" class="muted"></div>
+            </section>
+            <section class="settings-card">
+              <h2>诊断</h2>
+              <div class="muted">导出应用版本、运行环境与数据计数；不包含媒体文件、链接或登录凭据。</div>
+              <div class="row"><button id="set-diagnostics">导出诊断信息</button></div>
+              <div id="set-diagnostics-status" class="muted"></div>
+            </section>
+            <section class="settings-card">
+              <h2>下载配置</h2>
+              <div class="muted">管理 yt-dlp 下载配置；媒体文件不会被包含。</div>
+              <label>配置<select id="set-config-select"></select></label>
+              <div class="row">
+                <button id="set-config-new">新建</button>
+                <button id="set-config-copy">复制</button>
+                <button id="set-config-rename">重命名</button>
+                <button id="set-config-delete" class="danger">删除</button>
+              </div>
+              <div id="set-config-status" class="muted"></div>
+            </section>
+            <section class="settings-card">
+              <h2>配置包</h2>
+              <div class="muted">导出或导入下载配置，不包含媒体文件。</div>
+              <div class="row"><button id="set-bundle-export">导出配置包</button><button id="set-bundle-import">导入配置包…</button></div>
+              <div id="set-bundle-status" class="muted"></div>
+            </section>
+            <section class="settings-card">
+              <h2>手机访问</h2>
+              <div class="row"><button id="set-server">启动局域网服务</button><button id="set-server-show">显示配对二维码</button><span id="set-server-port" class="muted"></span></div>
+              <div id="set-server-status" class="muted"></div>
+              <div id="set-server-info" class="hidden" style="margin-top:8px">
+                <div class="muted">手机打开：<code id="set-server-url"></code></div>
+                <img id="set-server-qr" alt="手机配对二维码" style="width:180px;height:180px;background:#fff;border-radius:8px;margin-top:8px" />
+              </div>
+              <div class="row"><input id="set-pair-code" placeholder="配对码" maxlength="6" /><button id="set-pair-approve">批准配对</button></div>
+            </section>
+            <section class="settings-card">
+              <h2>依赖</h2>
+              <div id="set-dep-status" class="muted"></div>
+              <div class="row"><button id="set-check-deps">检查依赖</button><button id="set-deps-doc">依赖说明</button></div>
+            </section>
+            <section class="settings-card">
+              <h2>关于</h2>
+              <p class="muted">Vesper 0.1.0 · 本地功能，不需要许可证或外部账户。<br>快捷键：Ctrl+L 聚焦输入 · Ctrl+Enter 解析 · Ctrl+1–5 切换 · Ctrl+Shift+L 日志 · Esc 关闭</p>
+              <div class="row"><button id="set-changelog">更新日志</button><button id="set-open-home">打开数据目录</button></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+    <aside id="lib-detail" class="lib-detail hidden"></aside>
+    <div id="lib-modal" class="lib-modal hidden"></div>
+    <script src="./settings-search.js"></script>
+    <script src="./shortcuts.js"></script>
+    <script src="./media-kind.js"></script>
+    <script src="./recent-shelf.js"></script>
+    <script src="./player-tools.js"></script>
+    <script src="./subscription-schedule.js"></script>
+    <script src="./library-groups.js"></script>
+    <script src="./download-filter.js"></script>
+    <script src="./download-precheck.js"></script>
+    <script src="./subscription-filter.js"></script>
+    <script src="./bulk-diff.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

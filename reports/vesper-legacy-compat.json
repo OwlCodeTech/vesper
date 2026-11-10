@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-11-10T01:35:27.571Z",
+  "product": "Vesper",
+  "version": "0.1.0",
+  "legacyDatabase": "stacher.db",
+  "result": {
+    "items": 1,
+    "title": "Legacy Verify Video",
+    "tags": [
+      "legacy-verify-tag"
+    ],
+    "openedBy": "app/dist/win-unpacked/Vesper.exe"
+  },
+  "checks": {
+    "legacyDatabaseReused": true,
+    "mediaPreserved": true,
+    "tagsPreserved": true,
+    "newInstallDatabase": "vesper.db"
+  }
+}

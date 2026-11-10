@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "dataDir": "C:\\Users\\lenovo\\AppData\\Local\\Temp\\stacher-media-import-7prPqp",
+  "hashMatches": true,
+  "imported": {
+    "id": 1,
+    "title": "Imported Video Title",
+    "description": "An imported clip",
+    "uploader": "Import Tester",
+    "url": "https://example.com/watch?v=import-test",
+    "duration": 6,
+    "file_size": 2848208,
+    "bitrate": 3956841,
+    "tags": [
+      "alpha",
+      "beta",
+      "manual-tag"
+    ],
+    "categories": [
+      "Education",
+      "Manual"
+    ],
+    "heatmap": [
+      {
+        "start_time": 1,
+        "end_time": 2,
+        "value": 0.9
+      }
+    ],
+    "base64thumbPrefix": "data:image/jpeg;base64,",
+    "file_metadata": [
+      "streams",
+      "chapters",
+      "format"
+    ]
+  },
+  "sprite": {
+    "present": true,
+    "bytes": 939387,
+    "columns": 10,
+    "rows": 10
+  },
+  "subtitles": {
+    "count": 1,
+    "languages": [
+      "en"
+    ]
+  },
+  "skipExisting": true
+}

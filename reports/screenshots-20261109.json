@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-11-09",
+  "context": "资料库（媒体库）无许可证启动验证：正式打包目录 + 全新数据目录",
+  "screenshots": [
+    {
+      "file": "reports/assets/ui-20261109/35-library-no-license.png",
+      "title": "媒体库无需许可证即可打开",
+      "description": "正式 dist/win-unpacked 构建，使用全新 STACHER_REVERSE_DATA 启动；无 license.lic、无授权提示，媒体库筛选、导入与分页界面可直接使用。"
+    },
+    {
+      "file": "reports/assets/ui-20261109/36-thumbnail-localized.png",
+      "title": "缩略图本地化后离线显示",
+      "description": "媒体库执行“本地化缩略图”后，条目卡片使用本地 thumbnails 目录中的图片渲染；再次执行时远程缩略图数量为 0。"
+    },
+    {
+      "file": "reports/assets/ui-20261109/37-auto-localize-setting.png",
+      "title": "自动缩略图本地化设置与字幕语言修复",
+      "description": "设置页显示“导入时自动保存远程缩略图”开关；旧数据中的字幕语言 JSON 字符串已正确显示为 en。"
+    },
+    {
+      "file": "reports/assets/ui-20261109/38-library-settings-wired.png",
+      "title": "设置项行为接入验证",
+      "description": "搜索 Video 时标题高亮；年龄受限条目显示 18+ 占位；卡片悬停时使用本地精灵图预览。"
+    },
+    {
+      "file": "reports/assets/ui-20261109/39-recent-shelf.png",
+      "title": "最近添加横向栏",
+      "description": "媒体库首屏显示最近添加的 8 项；年龄受限条目继续显示 18+ 占位。"
+    },
+    {
+      "file": "reports/assets/ui-20261109/40-player-enhanced.png",
+      "title": "播放器增强",
+      "description": "播放器显示倍速、字幕轨道、画中画、全屏与关闭按钮；字幕 Hello player 正常渲染。"
+    },
+    {
+      "file": "reports/assets/ui-20261109/41-subscriptions-enhanced.png",
+      "title": "订阅管理增强",
+      "description": "订阅卡片显示上次/下次运行时间、编辑与执行按钮；顶部提供导入导出。"
+    },
+    {
+      "file": "reports/assets/ui-20261109/42-download-history-icon.png",
+      "title": "下载历史与新图标",
+      "description": "左上角显示新品牌图标；下载列表恢复跨重启历史记录并提供重新下载/移除记录。"
+    },
+    {
+      "file": "reports/assets/ui-20261109/icon-exe-extracted.png",
+      "title": "打包 exe 图标核对",
+      "description": "从最新正式产物提取的 32×32 应用图标，确认与用户提供的黑色圆角图标一致。"
+    },
+    {
+      "file": "reports/assets/ui-20261109/43-library-source-filter.png",
+      "title": "媒体库来源筛选",
+      "description": "选择下载所得后只显示下载来源条目；全部、本地导入、处理生成各有独立计数。"
+    },
+    {
+      "file": "reports/assets/ui-20261109/44-brand-icon-only.png",
+      "title": "左上角纯图标",
+      "description": "GUI 左上角只显示新图标，不再显示 Stacher 文字；悬停仍显示名称提示。"
+    },
+    {
+      "file": "reports/assets/ui-20261109/45-vesper-brand.png",
+      "title": "Vesper 品牌界面",
+      "description": "窗口标题、左上角图标和媒体库界面使用 Vesper 品牌；左上角不显示文字。"
+    }
+  ]
+}

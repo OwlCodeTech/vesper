@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "state": "complete",
+  "url": "file://C:/Users/lenovo/AppData/Local/Temp/stacher-batch-o3vtJJ/batch.txt",
+  "batchFileArg": "C:/Users/lenovo/AppData/Local/Temp/stacher-batch-o3vtJJ/batch.txt",
+  "files": [
+    {
+      "name": "b.mp4",
+      "bytes": 2848208
+    },
+    {
+      "name": "batch.txt",
+      "bytes": 49
+    }
+  ],
+  "logTail": [
+    "[stacher]  93.2%, 368.85KiB/s,00:00,   2.72MiB,downloading,00:00:08,C:\\Users\\lenovo\\AppData\\Local\\Temp\\stacher-batch-o3vtJJ\\b.mp4]",
+    "[stacher] 100.0%, 363.13KiB/s,00:00,   2.72MiB,downloading,00:00:09,C:\\Users\\lenovo\\AppData\\Local\\Temp\\stacher-batch-o3vtJJ\\b.mp4]",
+    "[stacher] 100.0%,303.64KiB/s,NA,   2.72MiB,finished,00:00:09,C:\\Users\\lenovo\\AppData\\Local\\Temp\\stacher-batch-o3vtJJ\\b.mp4]",
+    "Download complete"
+  ]
+}

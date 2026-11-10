@@ -1,0 +1,748 @@
+{
+  "Lp": {
+    "length": 7761,
+    "arrow_methods": [
+      {
+        "name": "saveURLDetectionPattern",
+        "async": true,
+        "args": "e,a"
+      },
+      {
+        "name": "deleteURLDetectionPattern",
+        "async": true,
+        "args": "e,a"
+      },
+      {
+        "name": "reorderURLDetectionPatterns",
+        "async": true,
+        "args": "e,a"
+      }
+    ],
+    "normal_methods": [
+      {
+        "name": "retgisterEventHandlers",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "reindexSubtitlesForLibrary",
+        "async": true,
+        "args": "e"
+      },
+      {
+        "name": "reindexSubtitlesForLibraryItem",
+        "async": true,
+        "args": "e,a"
+      },
+      {
+        "name": "cancelReindexSubtitles",
+        "async": true,
+        "args": "e"
+      },
+      {
+        "name": "runTool",
+        "async": true,
+        "args": "e,a,t"
+      },
+      {
+        "name": "addOrUpdatePointOfInterest",
+        "async": true,
+        "args": "e,a"
+      },
+      {
+        "name": "getPointsOfInterest",
+        "async": true,
+        "args": "e,a"
+      },
+      {
+        "name": "getSubtitleTracks",
+        "async": true,
+        "args": "e,a"
+      },
+      {
+        "name": "deletePointOfInterest",
+        "async": true,
+        "args": "e,a"
+      },
+      {
+        "name": "broadcastURLDetectionPatterns",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "getAllURLDetectionPatterns",
+        "async": true,
+        "args": "e"
+      },
+      {
+        "name": "getAllLibrarySettingState",
+        "async": true,
+        "args": "e"
+      },
+      {
+        "name": "getLibrarySetting",
+        "async": true,
+        "args": "e,a"
+      },
+      {
+        "name": "getLibrarySettingValue",
+        "async": true,
+        "args": "e,a,t"
+      },
+      {
+        "name": "saveLibrarySetting",
+        "async": true,
+        "args": "e,a,t"
+      },
+      {
+        "name": "getAllLibrarySettings",
+        "async": true,
+        "args": "e"
+      },
+      {
+        "name": "getConfigurations",
+        "async": true,
+        "args": "e"
+      },
+      {
+        "name": "removeItemByHash",
+        "async": true,
+        "args": "e,a"
+      },
+      {
+        "name": "importFileToLibrary",
+        "async": true,
+        "args": "e,a,t,i,d,s,n,r,g,m"
+      },
+      {
+        "name": "updateLibraryItem",
+        "async": true,
+        "args": "e,a"
+      },
+      {
+        "name": "getLibraryItem",
+        "async": true,
+        "args": "e,a"
+      },
+      {
+        "name": "getGroupItems",
+        "async": true,
+        "args": "e,a,t,i,d,s,n,r,g,m"
+      },
+      {
+        "name": "getLibraryGrouped",
+        "async": true,
+        "args": "e,a,t,i,d,s,n,r,g,m,l,v,b"
+      },
+      {
+        "name": "getLibrary",
+        "async": true,
+        "args": "e,a,t,i,d,s,n,r,g,m"
+      },
+      {
+        "name": "getVideoSpriteSheet",
+        "async": true,
+        "args": "e,a"
+      },
+      {
+        "name": "getInfoJson",
+        "async": true,
+        "args": "e,a"
+      },
+      {
+        "name": "fetchFileMetadata",
+        "async": true,
+        "args": "e"
+      }
+    ]
+  },
+  "Me": {
+    "length": 62221,
+    "arrow_methods": [],
+    "normal_methods": [
+      {
+        "name": "initializeDatabase",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "getAllLibrarySettings",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "getLibrarySetting",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "saveLibrarySetting",
+        "async": false,
+        "args": "e,a"
+      },
+      {
+        "name": "hydrateURLDetectionPattern",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "getAllURLDetectionPatterns",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "getURLDetectionPattern",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "saveURLDetectionPattern",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "deleteURLDetectionPattern",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "reorderURLDetectionPatterns",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "getMeta",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "setMeta",
+        "async": false,
+        "args": "e,a"
+      },
+      {
+        "name": "dropAndRebuildFTS",
+        "async": false,
+        "args": "e=\"2 3 4\""
+      },
+      {
+        "name": "ensureFTSBackfill",
+        "async": false,
+        "args": "e=!1"
+      },
+      {
+        "name": "forceRebuildFTS",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "rebuildFTS",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "buildSafeFTSQuery",
+        "async": false,
+        "args": "e,a=!1"
+      },
+      {
+        "name": "addOrUpdatePointOfInterest",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "getPointsOfInterestForPlaylist",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "deletePointOfInterest",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "persistSubtitleTrack",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "getSubtitleTracksForPlaylist",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "getPlaylistIdByHash",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "deleteSubtitleTracks",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "findFirstSubtitleHit",
+        "async": false,
+        "args": "e,a"
+      },
+      {
+        "name": "ensureSubtitlesFTSBackfill",
+        "async": false,
+        "args": "e=!1"
+      },
+      {
+        "name": "getConfigurations",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "getLibrary",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "getLibraryByPage",
+        "async": false,
+        "args": "e,a,t,i,d,s,n,r,g"
+      },
+      {
+        "name": "buildLibraryFilters",
+        "async": false,
+        "args": "e,a,t,i,d"
+      },
+      {
+        "name": "getLibraryGroupedByPage",
+        "async": false,
+        "args": "e,a,t,i,d,s,n,r,g,m,l,v"
+      },
+      {
+        "name": "getItemsForGroup",
+        "async": false,
+        "args": "e,a,t,i,d,s,n,r,g"
+      },
+      {
+        "name": "buildGroupMetadata",
+        "async": false,
+        "args": "e,a,t"
+      },
+      {
+        "name": "updateLibraryItem",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "unlinkAllTagsForItem",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "unlinkAllCategoriesForItem",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "unlinkAllCastForItem",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "getTagId",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "getCategoryId",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "getCastId",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "getLibraryItem",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "getMetricsRows",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "getMetricsCounts",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "getFileCheckRows",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "applyFileCheckResults",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "getLastFileCheckAt",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "getSpriteSheet",
+        "async": true,
+        "args": "e"
+      },
+      {
+        "name": "removeItemByHash",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "backupTo",
+        "async": true,
+        "args": "e,a"
+      },
+      {
+        "name": "closeForRestore",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "getDatabaseFilePath",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "getDatabaseFileName",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "getDatabaseDir",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "resetDatabase",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "getLibraryFileByHash",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "getAllTags",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "getAllCategories",
+        "async": false,
+        "args": ""
+      }
+    ]
+  },
+  "r1": {
+    "length": 24428,
+    "arrow_methods": [
+      {
+        "name": "restart",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "start",
+        "async": true,
+        "args": ""
+      },
+      {
+        "name": "pause",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "_ensureContinueFlag",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "setArgumentOverride",
+        "async": false,
+        "args": "e,a,t=!1"
+      },
+      {
+        "name": "_removeArgumentPair",
+        "async": false,
+        "args": "e,a,t"
+      },
+      {
+        "name": "pushVerboseArgument",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "cancel",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "clear",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "append_arguments_to_log",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "clear_last_line",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "clear_log",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "handle_inaccessible_download_dir",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "get_output_directory",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "open_output_directory",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "get_state",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "get_meta_data",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "get_entries_meta_data",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "download",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "execute_custom",
+        "async": false,
+        "args": "e,a"
+      },
+      {
+        "name": "_feed_stream",
+        "async": false,
+        "args": "e,a"
+      },
+      {
+        "name": "_capture_subtitle_manifest",
+        "async": false,
+        "args": "e,a"
+      },
+      {
+        "name": "_flush_stream_buffers",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "replace_extension",
+        "async": false,
+        "args": "e,a"
+      },
+      {
+        "name": "_get_section_duration",
+        "async": false,
+        "args": ""
+      }
+    ],
+    "normal_methods": [
+      {
+        "name": "on",
+        "async": false,
+        "args": "e,a"
+      },
+      {
+        "name": "notifyListeners",
+        "async": false,
+        "args": "e,a={}"
+      }
+    ]
+  },
+  "Wi": {
+    "length": 4412,
+    "arrow_methods": [],
+    "normal_methods": [
+      {
+        "name": "startManager",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "_process",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "setPrimaryWindow",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "getTotalProgress",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "areAllDownloadsComplete",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "startSleepBlocker",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "stopSleepBlocker",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "setClearFromQueueOnComplete",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "setSleepBlocker",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "setNotifications",
+        "async": false,
+        "args": "e,a"
+      },
+      {
+        "name": "setMaxConcurrentDownloads",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "notify",
+        "async": false,
+        "args": "e,a"
+      },
+      {
+        "name": "addDownload",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "cancelDownload",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "cancelDownloadById",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "pauseDownload",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "pauseDownloadById",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "resumeDownload",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "resumeDownloadById",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "restartDownload",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "restartDownloadById",
+        "async": false,
+        "args": "e,a=!1"
+      },
+      {
+        "name": "restartDownloadWithOverrideById",
+        "async": false,
+        "args": "e,a,t"
+      },
+      {
+        "name": "restartAllDownloadsWithState",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "getState",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "removeFromQueue",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "removeFromQueueById",
+        "async": false,
+        "args": "e"
+      },
+      {
+        "name": "cancelAllDownloads",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "pauseAllDownloads",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "resumeAllDownloads",
+        "async": false,
+        "args": ""
+      },
+      {
+        "name": "clearAllFromQueue",
+        "async": false,
+        "args": "e"
+      }
+    ]
+  }
+}

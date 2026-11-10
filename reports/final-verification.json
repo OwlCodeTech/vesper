@@ -1,0 +1,68 @@
+{
+  "generatedAt": "2026-11-07T06:00:48.841Z",
+  "verificationScope": "source-only delivery; download, media import, and video processing",
+  "testSuite": {
+    "testFiles": 59,
+    "total": 197,
+    "passed": 197,
+    "failed": 0,
+    "command": "node --test --test-force-exit tests/*.test.js",
+    "source": "direct execution on 2026-11-07",
+    "exitCode": 0
+  },
+  "ipc": {
+    "original": 115,
+    "reconstruction": 122,
+    "missing": 0,
+    "allChannelsInvoked": 122,
+    "failures": [],
+    "evidence": "reports/ipc-all-channels.json"
+  },
+  "preload": {
+    "original": 182,
+    "reconstruction": 182,
+    "missing": 0,
+    "extra": 0,
+    "evidence": "reports/final-audit-20261107.json",
+    "sourceMembers": 188,
+    "note": "182 is the runtime enumerable window.API surface; 188 is the preload source member count."
+  },
+  "delivery": {
+    "root": "F:\\Stacher-Reverse-Project",
+    "fileCount": 5612,
+    "totalMB": 423.03
+  },
+  "verdict": {
+    "allTestsPassed": true,
+    "coreE2EVerified": true,
+    "ipcMissingZero": true,
+    "preloadExact": true,
+    "installerIncluded": false
+  },
+  "installedLive": {
+    "generatedAt": "2026-11-07T06:04:28.118Z",
+    "exe": "C:/Users/lenovo/AppData/Local/StacherReconstruction/app-7.1.13/StacherReconstruction.exe",
+    "windowTitle": "Stacher",
+    "responsive": true,
+    "runtimeApiCount": 182,
+    "runtimeApiExpected": 182,
+    "sourceApiCount": 188,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "readOnlyIpcVerified": [
+      "loadAvailableConfigs",
+      "getDownloadState",
+      "getAllURLDetectionPatterns",
+      "getAllLibrarySettingState",
+      "getLicense"
+    ],
+    "quitResult": {
+      "ok": true
+    },
+    "processCountAfter": 0,
+    "passed": true,
+    "evidence": "reports/installed-live-probe.json"
+  },
+  "deliveryType": "source-only",
+  "installerIncluded": false
+}

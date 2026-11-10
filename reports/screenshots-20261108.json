@@ -1,0 +1,156 @@
+{
+  "generatedAt": "2026-11-07T17:07:20.339Z",
+  "build": "app/dist-verify/win-unpacked",
+  "viewport": {
+    "desktop": "1180x760",
+    "min": "902x602"
+  },
+  "screenshots": [
+    {
+      "file": "01-downloads-empty.png",
+      "bytes": 43553
+    },
+    {
+      "file": "02-tools-select.png",
+      "bytes": 57852
+    },
+    {
+      "file": "03-library-empty.png",
+      "bytes": 45734
+    },
+    {
+      "file": "04-subscriptions-empty.png",
+      "bytes": 35354
+    },
+    {
+      "file": "05-settings.png",
+      "bytes": 65384
+    },
+    {
+      "file": "06-download-failed.png",
+      "bytes": 47362
+    },
+    {
+      "file": "07-library-data.png",
+      "bytes": 329258
+    },
+    {
+      "file": "08-library-derived-detail.png",
+      "bytes": 678697
+    },
+    {
+      "file": "09-library-detail.png",
+      "bytes": 692174
+    },
+    {
+      "file": "10-download-active.png",
+      "bytes": 56553
+    },
+    {
+      "file": "11-download-complete.png",
+      "bytes": 56553
+    },
+    {
+      "file": "12-tools-file-selected.png",
+      "bytes": 61665
+    },
+    {
+      "file": "13-tools-running.png",
+      "bytes": 61986
+    },
+    {
+      "file": "14-tools-complete.png",
+      "bytes": 70867
+    },
+    {
+      "file": "15-subscriptions-data.png",
+      "bytes": 396879
+    },
+    {
+      "file": "16-player.png",
+      "bytes": 941167
+    },
+    {
+      "file": "17-log.png",
+      "bytes": 152788
+    },
+    {
+      "file": "18-library-selected.png",
+      "bytes": 341061
+    },
+    {
+      "file": "19-library-no-results.png",
+      "bytes": 43152
+    },
+    {
+      "file": "20-library-selected.png",
+      "bytes": 336830
+    },
+    {
+      "file": "21-min-size.png",
+      "bytes": 40264
+    },
+    {
+      "file": "22-hover-primary.png",
+      "bytes": 43695
+    },
+    {
+      "file": "23-focus-input.png",
+      "bytes": 46786
+    },
+    {
+      "file": "24-disabled-cancel.png",
+      "bytes": 53795
+    },
+    {
+      "file": "25-subscription-run-now.png",
+      "bytes": 46170
+    },
+    {
+      "file": "26-subscription-archive-enabled.png",
+      "bytes": 52151
+    },
+    {
+      "file": "27-batch-retry-failures.png",
+      "bytes": 108034
+    },
+    {
+      "file": "28-gif-player.png",
+      "bytes": 279611
+    },
+    {
+      "file": "29-lan-pairing.png",
+      "bytes": 78783
+    },
+    {
+      "file": "30-settings-expanded.png",
+      "bytes": 90097
+    },
+    {
+      "file": "31-remux-tool.png",
+      "bytes": 61473
+    },
+    {
+      "file": "32-compose-tool.png",
+      "bytes": 78285
+    },
+    {
+      "file": "33-compose-audio-mix.png",
+      "bytes": 95326
+    },
+    {
+      "file": "34-settings-search.png",
+      "bytes": 27262
+    }
+  ],
+  "interactionStates": [
+    "22-hover-primary.png",
+    "23-focus-input.png",
+    "24-disabled-cancel.png"
+  ],
+  "artifact": {
+    "name": "app/Stacher-7.1.13-Portable-latest.exe",
+    "bytes": 97605473,
+    "sha256": "609AC08707FE260AA83A5766DDC79FEA098F69950A32BE46C3B4CD4AB39584D9"
+  }
+}

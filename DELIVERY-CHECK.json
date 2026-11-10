@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "generatedAt": "2026-11-10T07:28:34.084Z",
+  "projectRoot": "F:/Stacher-Reverse-Project",
+  "deliveryType": "source-and-portable",
+  "installerIncluded": true,
+  "fileCount": 365,
+  "totalMB": 123.27,
+  "tests": {
+    "files": 95,
+    "total": 316,
+    "passed": 316,
+    "failed": 0,
+    "command": "node --test --test-force-exit tests/*.test.js"
+  },
+  "domainAudit": {
+    "command": "node tools/check-no-original-hosts.js",
+    "filesScanned": 199,
+    "findings": 0
+  },
+  "artifact": {
+    "path": "app/Vesper-0.1.0-Portable-latest.exe",
+    "sizeBytes": 98251602,
+    "sha256": "B9BEB52BAA7F87DB99CF8A03492686906814882172AEF0A9F15978D8BE9DD30F"
+  },
+  "evidence": [
+    "reports/vesper-log-verify.json",
+    "reports/vesper-audio-convert.json",
+    "reports/vesper-compat-verify.json",
+    "reports/vesper-legacy-compat.json",
+    "reports/release-verify.json",
+    "reports/UI-功能分析与界面优化方案.md",
+    "reports/screenshots-20261108.json",
+    "reports/ffmpeg-tools-e2e.json",
+    "reports/media-import-e2e.json",
+    "reports/fidelity-real-download.json",
+    "reports/batch-file-e2e.json",
+    "reports/download-control-diff.json",
+    "reports/final-audit-20261107.json",
+    "reports/preload-api-diff.json"
+  ],
+  "contents": {
+    "app": "自研界面、主进程、媒体库、72 个测试文件与正式产物",
+    "reports": "功能分析、实施进度、截图与端到端证据",
+    "analysis": "ASAR 清单与静态分析产物",
+    "test-media": "媒体处理测试样本",
+    "tools": "域名审计、截图与调试工具",
+    "backend-backup": "原版界面归档与阶段备份（不参与打包）",
+    "README.md": "项目现状、验收结果与使用方式",
+    "PLAN.md": "重构方案与阶段记录"
+  },
+  "knownLimitations": [
+    "原始 TypeScript/TSX 源码与原始组件名无法恢复（压缩产物）",
+    "旧数据库 schema 作为兼容层保留，不包含授权逻辑",
+    "未实现任意 N 轨时间线、拖拽时间线、关键帧与自动 ducking 混音",
+    "自动更新默认关闭，需显式配置自有更新地址",
+    "远程缩略图在下载失败时仍保留平台 URL，可在恢复网络后手动执行批量本地化"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-11-07T05:52:41.468Z",
+  "ipc": {
+    "original": 115,
+    "reconstruction": 122,
+    "missing": 0,
+    "extra": [
+      "ytdlp:buildArgs",
+      "db:getAllTags",
+      "db:getAllCategories",
+      "stacher:getFileDropPath",
+      "stacher:minimize",
+      "stacher:maximize",
+      "stacher:quit"
+    ]
+  },
+  "preload": {
+    "original": 188,
+    "reconstruction": 188,
+    "missing": 0,
+    "extra": 0
+  },
+  "ffmpegTools": [
+    "repair",
+    "generate_spritesheet",
+    "convert_to_mp4",
+    "convert",
+    "verifyFfmpeg",
+    "remux"
+  ],
+  "remuxNote": "original bundle also throws 'Remux tool not implemented yet', so the reconstruction matches original behaviour",
+  "stubScan": "no TODO/FIXME/not-implemented markers remain except the remux branch, which matches the original"
+}

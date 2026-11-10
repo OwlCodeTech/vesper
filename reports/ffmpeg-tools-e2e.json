@@ -1,0 +1,53 @@
+{
+  "ok": true,
+  "dataDir": "C:\\Users\\lenovo\\AppData\\Local\\Temp\\stacher-ffmpeg-tools-6IZH79",
+  "outputs": [
+    {
+      "file": "clip-converted.mp4",
+      "bytes": 3375827,
+      "format": "mov,mp4,m4a,3gp,3g2,mj2",
+      "codecs": [
+        "h264",
+        "aac"
+      ]
+    },
+    {
+      "file": "clip-audio.mp3",
+      "bytes": 139851,
+      "format": "mp3",
+      "codecs": [
+        "mp3"
+      ]
+    },
+    {
+      "file": "clip-gif.gif",
+      "bytes": 456540,
+      "format": "gif",
+      "codecs": [
+        "gif"
+      ]
+    },
+    {
+      "file": "clip_repaired.mp4",
+      "bytes": 2848248,
+      "format": "mov,mp4,m4a,3gp,3g2,mj2",
+      "codecs": [
+        "h264",
+        "aac"
+      ]
+    }
+  ],
+  "progress": {
+    "count": 23,
+    "states": [
+      "starting",
+      "running",
+      "complete"
+    ],
+    "tools": [
+      "convert",
+      "repair"
+    ],
+    "maxPercent": 100
+  }
+}

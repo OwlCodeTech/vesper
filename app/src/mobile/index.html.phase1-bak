@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0f1115" />
+<title>Stacher Mobile</title>
+<style>
+:root { color-scheme: dark; --bg:#0f1115; --panel:#171a21; --line:#262b36; --text:#e9ecf1; --muted:#98a0ad; --accent:#ff4d94; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; padding-bottom:env(safe-area-inset-bottom); }
+header { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; padding:14px 16px; background:rgba(15,17,21,.94); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+header h1 { font-size:16px; margin:0; flex:1; font-weight:600; letter-spacing:.2px; }
+button { font:inherit; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; cursor:pointer; }
+button:active { transform:scale(.98); }
+button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+button.ghost { background:transparent; }
+main { padding:16px; max-width:900px; margin:0 auto; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+h2 { font-size:15px; margin:0 0 10px; font-weight:600; }
+p.hint { color:var(--muted); font-size:13px; line-height:1.5; margin:8px 0 0; }
+label { display:block; font-size:12px; color:var(--muted); margin:12px 0 6px; text-transform:uppercase; letter-spacing:.6px; }
+input { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#0c0e12; color:var(--text); font:inherit; }
+.code { font-size:30px; letter-spacing:8px; text-align:center; font-variant-numeric:tabular-nums; padding:14px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+.item { background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; cursor:pointer; }
+.item img { width:100%; aspect-ratio:16/9; object-fit:cover; background:#0c0e12; display:block; }
+.item .meta { padding:10px; }
+.item .title { font-size:13px; font-weight:600; margin-bottom:4px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.item .sub { font-size:11px; color:var(--muted); }
+.hidden { display:none !important; }
+.toolbar { display:flex; gap:8px; margin-bottom:14px; }
+.toolbar input { flex:1; }
+#player { position:fixed; inset:0; background:#000; z-index:20; display:flex; flex-direction:column; }
+#player video { flex:1; width:100%; background:#000; }
+#player .bar { display:flex; gap:8px; padding:12px; background:var(--bg); border-top:1px solid var(--line); }
+#player .bar button { flex:1; }
+.status { font-size:12px; color:var(--muted); text-align:center; margin-top:10px; }
+.error { color:#ff6b6b; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Stacher Mobile</h1>
+  <button id="logout" class="ghost hidden">Sign out</button>
+</header>
+<main>
+  <section id="pairView">
+    <div class="card">
+      <h2>Pair with Stacher</h2>
+      <p class="hint">Open Stacher on your computer, choose <b>Stacher &rsaquo; Pair Device</b>, then enter the 6-character code shown there.</p>
+      <label for="code">Pairing code</label>
+      <input id="code" class="code" inputmode="text" autocomplete="one-time-code" maxlength="8" placeholder="------" />
+      <div style="margin-top:14px"><button id="pairButton" class="primary" style="width:100%">Pair device</button></div>
+      <div id="pairStatus" class="status"></div>
+    </div>
+  </section>
+
+  <section id="libraryView" class="hidden">
+    <div class="toolbar">
+      <input id="search" placeholder="Search library" />
+      <button id="refresh">Refresh</button>
+    </div>
+    <div id="libraryStatus" class="status"></div>
+    <div id="libraryGrid" class="grid"></div>
+  </section>
+</main>
+
+<div id="player" class="hidden">
+  <video id="video" controls playsinline></video>
+  <div class="bar">
+    <button id="playerBack">Back</button>
+    <button id="playerOpen">Open in browser</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var STORAGE_KEY = "stacher.mobile.device";
+  var state = { device: null, items: [], page: 1, pageSize: 50, total: 0, current: null };
+
+  function $(id) { return document.getElementById(id); }
+  function show(id, visible) { $(id).classList.toggle("hidden", !visible); }
+  function text(id, value, isError) {
+    var node = $(id);
+    node.textContent = value || "";
+    node.classList.toggle("error", Boolean(isError));
+  }
+
+  function loadDevice() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) { return null; }
+  }
+  function saveDevice(device) {
+    state.device = device;
+    if (device) localStorage.setItem(STORAGE_KEY, JSON.stringify(device));
+    else localStorage.removeItem(STORAGE_KEY);
+  }
+
+  async function api(path, options) {
+    options = options || {};
+    var headers = Object.assign({ "Accept": "application/json" }, options.headers || {});
+    if (state.device && state.device.token) headers.Authorization = "Bearer " + state.device.token;
+    if (options.body !== undefined) headers["Content-Type"] = "application/json";
+    var response = await fetch(path, {
+      method: options.method || "GET",
+      headers: headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    });
+    var payload = null;
+    try { payload = await response.json(); } catch (e) {}
+    if (!response.ok) {
+      var message = payload && payload.error && payload.error.message ? payload.error.message : ("HTTP " + response.status);
+      var error = new Error(message);
+      error.status = response.status;
+      error.code = payload && payload.error ? payload.error.code : null;
+      throw error;
+    }
+    return payload;
+  }
+
+  function renderPairing(record) {
+    text("pairStatus", "Code: " + record.code + " - waiting for approval on your computer...");
+    var timer = setInterval(async function () {
+      try {
+        var result = await api("/api/v1/auth/pair/poll", { method: "POST", body: { pairingId: record.pairingId } });
+        if (result.data && result.data.status === "approved") {
+          clearInterval(timer);
+          saveDevice({ token: result.data.token, deviceId: result.data.deviceId });
+          text("pairStatus", "Paired. Loading library...");
+          await enterLibrary();
+        } else if (result.data && result.data.status === "rejected") {
+          clearInterval(timer);
+          text("pairStatus", "Pairing was rejected on the computer.", true);
+        } else if (result.data && result.data.status === "expired") {
+          clearInterval(timer);
+          text("pairStatus", "Pairing code expired. Start again.", true);
+        }
+      } catch (error) {
+        if (error.status === 404) { clearInterval(timer); text("pairStatus", "Pairing expired or not found.", true); }
+      }
+    }, 2000);
+  }
+
+  async function pair() {
+    var code = ($("code").value || "").trim();
+    if (!code) { text("pairStatus", "Enter the pairing code shown in Stacher.", true); return; }
+    $("pairButton").disabled = true;
+    try {
+      var result = await api("/api/v1/auth/pair/lookup", { method: "POST", body: { code: code } });
+      renderPairing(result.data);
+    } catch (error) {
+      text("pairStatus", error.message, true);
+    } finally {
+      $("pairButton").disabled = false;
+    }
+  }
+
+  function formatDuration(seconds) {
+    var value = Math.max(0, Math.round(Number(seconds) || 0));
+    var minutes = Math.floor(value / 60);
+    var rest = value % 60;
+    return minutes + ":" + String(rest).padStart(2, "0");
+  }
+
+  function renderLibrary() {
+    var grid = $("libraryGrid");
+    grid.innerHTML = "";
+    if (!state.items.length) { text("libraryStatus", "No items in library yet."); return; }
+    text("libraryStatus", state.items.length + " of " + state.total + " items");
+    state.items.forEach(function (item) {
+      var card = document.createElement("div");
+      card.className = "item";
+      var image = document.createElement("img");
+      image.loading = "lazy";
+      image.alt = item.title || "Untitled";
+      image.src = "/api/v1/media/" + encodeURIComponent(item.hash) + "/thumbnail";
+      image.onerror = function () { image.style.visibility = "hidden"; };
+      var meta = document.createElement("div");
+      meta.className = "meta";
+      var title = document.createElement("div");
+      title.className = "title";
+      title.textContent = item.title || "Untitled";
+      var sub = document.createElement("div");
+      sub.className = "sub";
+      sub.textContent = (item.uploader && item.uploader !== "NA" ? item.uploader + " - " : "") + formatDuration(item.duration);
+      meta.appendChild(title);
+      meta.appendChild(sub);
+      card.appendChild(image);
+      card.appendChild(meta);
+      card.addEventListener("click", function () { openPlayer(item); });
+      grid.appendChild(card);
+    });
+  }
+
+  async function loadLibrary() {
+    try {
+      text("libraryStatus", "Loading...");
+      var query = "?page=" + state.page + "&pageSize=" + state.pageSize + "&search=" + encodeURIComponent($("search").value || "");
+      var result = await api("/api/v1/library" + query);
+      var data = result.data || {};
+      state.items = data.results || data.items || [];
+      state.total = Number(data.total_count || data.total || state.items.length);
+      renderLibrary();
+    } catch (error) {
+      if (error.status === 401) { signOut(); return; }
+      text("libraryStatus", error.message, true);
+    }
+  }
+
+  function openPlayer(item) {
+    state.current = item;
+    var video = $("video");
+    video.src = "/api/v1/media/" + encodeURIComponent(item.hash) + "/stream";
+    $("title").textContent = item.title || "Stacher";
+    show("player", true);
+    video.play().catch(function () {});
+  }
+
+  async function enterLibrary() {
+    show("pairView", false);
+    show("libraryView", true);
+    show("logout", true);
+    $("title").textContent = "Library";
+    await loadLibrary();
+  }
+
+  function signOut() {
+    saveDevice(null);
+    state.items = [];
+    show("pairView", true);
+    show("libraryView", false);
+    show("logout", false);
+    $("title").textContent = "Stacher Mobile";
+    $("video").pause();
+    $("video").removeAttribute("src");
+    show("player", false);
+  }
+
+  $("pairButton").addEventListener("click", pair);
+  $("code").addEventListener("keydown", function (event) { if (event.key === "Enter") pair(); });
+  $("refresh").addEventListener("click", loadLibrary);
+  $("search").addEventListener("keydown", function (event) { if (event.key === "Enter") { state.page = 1; loadLibrary(); } });
+  $("logout").addEventListener("click", signOut);
+  $("playerBack").addEventListener("click", function () { $("video").pause(); show("player", false); });
+  $("playerOpen").addEventListener("click", function () {
+    if (state.current) window.open("/api/v1/media/" + encodeURIComponent(state.current.hash) + "/stream", "_blank");
+  });
+
+  state.device = loadDevice();
+  if (state.device && state.device.token) enterLibrary();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "schema": "vesper-diagnostics/1",
+  "generatedAt": "2026-11-10T03:11:31.320Z",
+  "application": {
+    "name": "Vesper",
+    "version": "0.1.0",
+    "electron": "38.7.2",
+    "chrome": "140.0.7339.249",
+    "node": "22.21.1"
+  },
+  "system": {
+    "platform": "win32",
+    "arch": "x64",
+    "release": "10.0.26300"
+  },
+  "dataDirectory": "F:\\Stacher-Reverse-Project\\test-data-settings-e2e",
+  "library": {
+    "items": 4,
+    "tags": 2,
+    "categories": 0
+  },
+  "subscriptions": {
+    "total": 0,
+    "paused": 0
+  },
+  "downloads": {
+    "total": 0,
+    "states": {}
+  },
+  "configurations": [
+    "default-configuration"
+  ]
+}

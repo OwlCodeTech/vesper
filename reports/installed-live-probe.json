@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-11-07T06:04:28.118Z",
+  "exe": "C:/Users/lenovo/AppData/Local/StacherReconstruction/app-7.1.13/StacherReconstruction.exe",
+  "dataDir": "C:\\Users\\lenovo\\AppData\\Local\\Temp\\stacher-installed-live-Gxfr5d",
+  "port": 9421,
+  "launched": true,
+  "title": "Stacher",
+  "responding": true,
+  "runtimeApiCount": 182,
+  "runtimeApiExpected": 182,
+  "sourceApiCount": 188,
+  "apiHasQuit": true,
+  "consoleErrors": [],
+  "pageErrors": [],
+  "readOnlyResults": {
+    "configAvailable": [],
+    "downloadState": [],
+    "urlPatterns": [],
+    "license": null
+  },
+  "quitResult": {
+    "ok": true
+  },
+  "processCountAfter": 0,
+  "ok": true,
+  "outputTail": "\r\n\r\nDevTools listening on ws://127.0.0.1:9421/devtools/browser/70535111-9c94-4319-a1c2-23be344d0fec\r\nUpdate not available.  All up to date!\n"
+}

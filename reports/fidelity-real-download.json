@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "url": "https://download.samplelib.com/mp4/sample-5s.mp4",
+  "stateMachine": {
+    "transitions": [
+      "downloading",
+      "complete"
+    ],
+    "finalPercent": 100,
+    "downloadCount": 2
+  },
+  "subprocessArgs": {
+    "includesTemplateFlag": false,
+    "expectedTemplate": "download:[stacher] %(progress._percent_str)s,%(progress._spe...",
+    "argCount": 5,
+    "hasFormat": true,
+    "hasOutput": true,
+    "hasRetries": false
+  },
+  "artifacts": [
+    {
+      "name": "sample-5s.mp4",
+      "bytes": 2848208
+    }
+  ],
+  "progressProtocol": {
+    "lineCount": 40,
+    "sample": "[stacher] 100.0%,70.72KiB/s,NA,   2.72MiB,finished,00:00:39,C:\\Users\\lenovo\\AppData\\Local\\Temp\\stacher-fidelity-pDE98Y\\sample-5s.mp4]",
+    "fields": 7
+  },
+  "dbWrites": "skipped: task started without library persistence hook in this isolated fixture"
+}

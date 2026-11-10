@@ -1,0 +1,12 @@
+{
+  "generatedAt": "2026-11-10T05:42:58.748Z",
+  "product": "Vesper",
+  "logPath": "test-data-log-e2e/logs/vesper.log",
+  "startupEntry": true,
+  "networkBlockEntry": true,
+  "observed": [
+    "[INFO] logger started",
+    "[WARN] network-guard blocked request"
+  ],
+  "result": "passed"
+}

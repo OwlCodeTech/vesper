@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-11-10T02:01:25.974Z",
+  "product": "Vesper",
+  "version": "0.1.0",
+  "screenshots": [
+    {
+      "file": "reports/assets/ui-20261109/45-vesper-brand.png",
+      "title": "Vesper 品牌界面"
+    },
+    {
+      "file": "reports/assets/ui-20261110/46-library-drop-overlay.png",
+      "title": "媒体库拖入导入"
+    },
+    {
+      "file": "reports/assets/ui-20261110/47-library-card-actions.png",
+      "title": "媒体库卡片操作按钮"
+    },
+    {
+      "file": "reports/assets/ui-20261110/48-select-all-page.png",
+      "title": "媒体库全选本页"
+    },
+    {
+      "file": "reports/assets/ui-20261110/49-library-groups.png",
+      "title": "媒体库分组视图"
+    },
+    {
+      "file": "reports/assets/ui-20261110/50-diagnostics-setting.png",
+      "title": "诊断信息导出"
+    },
+    {
+      "file": "reports/assets/ui-20261110/51-download-filters.png",
+      "title": "下载记录筛选与搜索"
+    },
+    {
+      "file": "reports/assets/ui-20261110/52-subscription-filters.png",
+      "title": "订阅搜索与状态筛选"
+    },
+    {
+      "file": "reports/assets/ui-20261110/53-audio-convert-tool.png",
+      "title": "音频转换工具"
+    },
+    {
+      "file": "reports/assets/ui-20261110/54-tool-result-actions.png",
+      "title": "媒体处理结果操作"
+    },
+    {
+      "file": "reports/assets/ui-20261110/55-bulk-edit-confirm.png",
+      "title": "批量编辑确认与差异预览"
+    },
+    {
+      "file": "reports/assets/ui-20261110/56-library-detail-readable.png",
+      "title": "媒体详情可读性"
+    },
+    {
+      "file": "reports/assets/ui-20261110/57-window-controls.png",
+      "title": "主窗口控制按钮"
+    },
+    {
+      "file": "reports/assets/ui-20261110/58-library-technical-info.png",
+      "title": "媒体详情技术信息与文件操作"
+    },
+    {
+      "file": "reports/assets/ui-20261110/59-config-management.png",
+      "title": "下载配置管理"
+    },
+    {
+      "file": "reports/assets/ui-20261110/61-download-error-copy.png",
+      "title": "下载失败错误复制"
+    }
+  ]
+}

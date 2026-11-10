@@ -1,0 +1,35 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { DownloadTask } = require("../src/main/download");
+
+function executor(calls, options = {}) {
+  return {
+    runCustom: async (program, args) => { calls.push([program, ...args]); },
+    start: async (task) => ({
+      done: options.fail ? Promise.resolve({ metadata: { title: options.title || "Video Title", filename: options.filename || "/downloads/video.mp4" }, status: { percent_complete: 100 }, error: new Error("download exploded") }) : Promise.resolve({ metadata: { title: options.title || "Video Title", filename: options.filename || "/downloads/video.mp4" }, status: { percent_complete: 100 } }),
+      kill: () => {},
+    }),
+  };
+}
+
+test("pre-script receives URL and program/arguments without splitting on spaces", async () => {
+  const calls = [];
+  const task = new DownloadTask({ url: "https://example.com/a b", prescript: ["My Program", "--url", "value=$url"], executor: executor(calls) });
+  await task.start();
+  assert.equal(task.state, "complete");
+  assert.deepEqual(calls[0], ["My Program", "--url", "value=https://example.com/a b"]);
+});
+
+test("post-script receives title, filename, output directory and error", async () => {
+  const calls = [];
+  const task = new DownloadTask({ url: "https://example.com/v", postscript: ["post", "$title", "$filename", "$output_directory", "$error"], executor: executor(calls, { fail: true }) });
+  await task.start().catch(() => {});
+  assert.equal(task.state, "error");
+  assert.equal(calls[0][0], "post");
+  assert.equal(calls[0][1], "Video Title");
+  assert.match(calls[0][2], /video\.mp4$/);
+  assert.match(calls[0][3], /downloads/);
+  assert.match(calls[0][4], /exploded/);
+});

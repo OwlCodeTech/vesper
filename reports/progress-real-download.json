@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "state": "complete",
+  "fileBytes": 2848208,
+  "progressSnapshots": 1,
+  "maxPercent": 100,
+  "finalCount": 2,
+  "sampleSnapshots": [
+    {
+      "pct": 100,
+      "speed": "1.03MiB/s",
+      "total": "2.72MiB",
+      "count": 2
+    }
+  ],
+  "templateApplied": "injected-at-exec",
+  "templateValue": "download:[stacher] %(progress._percent_s..."
+}

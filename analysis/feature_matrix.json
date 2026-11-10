@@ -1,0 +1,469 @@
+{
+  "schema": "stacher-reverse-feature-matrix/1",
+  "source": {
+    "main_bytes": 635070,
+    "preload_bytes": 13928,
+    "renderer_bytes": 1942863,
+    "readable_renderer_bytes": 2749112,
+    "evidence_bytes": 54350224
+  },
+  "total_handlers": 115,
+  "groups": {
+    "download-engine": {
+      "title": "下载引擎与 yt-dlp 集成",
+      "prefixes": [
+        "ytdlp:",
+        "download:",
+        "ffmpegtools:"
+      ],
+      "tables": [],
+      "handlers": [
+        "download:cancel",
+        "download:pause",
+        "download:restart",
+        "download:restartWithOverride",
+        "download:resume",
+        "download:state",
+        "ffmpegtools:cancel",
+        "ffmpegtools:repairFile",
+        "ffmpegtools:runTool",
+        "ffmpegtools:verifyFfmpeg",
+        "ytdlp:download",
+        "ytdlp:formats",
+        "ytdlp:install",
+        "ytdlp:installDeno",
+        "ytdlp:playlistitems",
+        "ytdlp:simulate",
+        "ytdlp:update",
+        "ytdlp:verify",
+        "ytdlp:version",
+        "ytdlp:videourl"
+      ],
+      "invoke_matches": [
+        "download:cancel",
+        "download:pause",
+        "download:restart",
+        "download:restartWithOverride",
+        "download:resume",
+        "download:state",
+        "ffmpegtools:cancel",
+        "ffmpegtools:runTool",
+        "ytdlp:download",
+        "ytdlp:formats",
+        "ytdlp:install",
+        "ytdlp:installDeno",
+        "ytdlp:playlistitems",
+        "ytdlp:simulate",
+        "ytdlp:update",
+        "ytdlp:verify",
+        "ytdlp:version",
+        "ytdlp:videourl"
+      ],
+      "event_listeners": [
+        "download:error",
+        "download:status",
+        "ytdlp:installprogress",
+        "ytdlp:installprogress"
+      ],
+      "handler_count": 20,
+      "table_count": 0
+    },
+    "media-library": {
+      "title": "媒体库与持久化",
+      "prefixes": [
+        "db:",
+        "dbbackup:"
+      ],
+      "tables": [
+        "library",
+        "playlist",
+        "tags",
+        "categories",
+        "tag_links",
+        "category_links",
+        "sprites",
+        "subtitles",
+        "points_of_interest",
+        "url_detection_patterns",
+        "library_settings",
+        "meta"
+      ],
+      "handlers": [
+        "db:addOrUpdatePointOfInterest",
+        "db:cancelReindexSubtitles",
+        "db:deletePointOfInterest",
+        "db:deleteURLDetectionPattern",
+        "db:fetchConfigurations",
+        "db:fetchInfoJson",
+        "db:fetchSpritesheet",
+        "db:getAllLibrarySettingState",
+        "db:getAllLibrarySettings",
+        "db:getAllURLDetectionPatterns",
+        "db:getGroupItems",
+        "db:getLibrary",
+        "db:getLibraryGrouped",
+        "db:getLibraryItem",
+        "db:getLibrarySetting",
+        "db:getLibrarySettingValue",
+        "db:getPointsOfInterest",
+        "db:getSubtitleTracks",
+        "db:importFileToLibrary",
+        "db:reindexSubtitlesForLibrary",
+        "db:reindexSubtitlesForLibraryItem",
+        "db:removeItemByHash",
+        "db:reorderURLDetectionPatterns",
+        "db:runTool",
+        "db:saveLibrarySetting",
+        "db:saveURLDetectionPattern",
+        "db:updateLibraryItem",
+        "dbbackup:backup",
+        "dbbackup:info",
+        "dbbackup:restore"
+      ],
+      "invoke_matches": [
+        "db:addOrUpdatePointOfInterest",
+        "db:cancelReindexSubtitles",
+        "db:deletePointOfInterest",
+        "db:deleteURLDetectionPattern",
+        "db:fetchConfigurations",
+        "db:fetchInfoJson",
+        "db:fetchSpritesheet",
+        "db:getAllLibrarySettingState",
+        "db:getAllLibrarySettings",
+        "db:getAllURLDetectionPatterns",
+        "db:getGroupItems",
+        "db:getLibrary",
+        "db:getLibraryGrouped",
+        "db:getLibraryItem",
+        "db:getLibrarySetting",
+        "db:getLibrarySettingValue",
+        "db:getPointsOfInterest",
+        "db:getSubtitleTracks",
+        "db:importFileToLibrary",
+        "db:reindexSubtitlesForLibrary",
+        "db:reindexSubtitlesForLibraryItem",
+        "db:removeItemByHash",
+        "db:reorderURLDetectionPatterns",
+        "db:runTool",
+        "db:saveLibrarySetting",
+        "db:saveURLDetectionPattern",
+        "db:updateLibraryItem",
+        "dbbackup:backup",
+        "dbbackup:info",
+        "dbbackup:restore"
+      ],
+      "event_listeners": [
+        "db:allLibrarySettingStateFetched",
+        "db:allLibrarySettingsFetched",
+        "db:allURLDetectionPatternsFetched",
+        "db:configurationsFetched",
+        "db:itemRemoved",
+        "db:libraryDataFetched",
+        "db:libraryFileCheckProgress",
+        "db:libraryFileItemImported",
+        "db:libraryGroupedDataFetched",
+        "db:libraryItemPersisted",
+        "db:libraryItemUpdated",
+        "db:libraryMetricsUpdated",
+        "db:librarySettingFetched",
+        "db:librarySettingSaved",
+        "db:onInfoJsonFetched",
+        "db:pointOfInterestAddedOrUpdated",
+        "db:pointsOfInterestFetched",
+        "db:subtitleReindexProgress",
+        "db:subtitleTracksFetched",
+        "dbbackup:progress",
+        "db:allLibrarySettingStateFetched",
+        "db:allLibrarySettingsFetched",
+        "db:allURLDetectionPatternsFetched",
+        "db:configurationsFetched",
+        "db:itemRemoved",
+        "db:libraryDataFetched",
+        "db:libraryFileItemImported",
+        "db:libraryGroupedDataFetched",
+        "db:libraryItemFetched",
+        "db:libraryItemPersisted",
+        "db:libraryItemUpdated",
+        "db:librarySettingFetched",
+        "db:librarySettingSaved",
+        "db:onInfoJsonFetched",
+        "db:pointOfInterestAddedOrUpdated",
+        "db:pointOfInterestDeleted",
+        "db:pointsOfInterestFetched",
+        "db:subtitleReindexProgress",
+        "db:subtitleTracksFetched",
+        "db:updateLibraryItem",
+        "dbbackup:progress"
+      ],
+      "handler_count": 30,
+      "table_count": 12
+    },
+    "configuration": {
+      "title": "配置与导入导出",
+      "prefixes": [
+        "config:",
+        "bundle:"
+      ],
+      "tables": [
+        "meta"
+      ],
+      "handlers": [
+        "bundle:apply",
+        "bundle:export",
+        "bundle:exportables",
+        "bundle:open",
+        "config:available",
+        "config:delete",
+        "config:duplicate",
+        "config:load",
+        "config:load-quiet",
+        "config:rename",
+        "config:update"
+      ],
+      "invoke_matches": [
+        "bundle:apply",
+        "bundle:export",
+        "bundle:exportables",
+        "bundle:open",
+        "config:available",
+        "config:delete",
+        "config:duplicate",
+        "config:load",
+        "config:load-quiet",
+        "config:rename",
+        "config:update"
+      ],
+      "event_listeners": [
+        "config:loaded",
+        "config:updated",
+        "config:loaded",
+        "config:updated"
+      ],
+      "handler_count": 11,
+      "table_count": 1
+    },
+    "subscriptions": {
+      "title": "订阅与自动任务",
+      "prefixes": [
+        "subscription:"
+      ],
+      "tables": [],
+      "handlers": [
+        "subscription:add",
+        "subscription:export",
+        "subscription:get",
+        "subscription:import",
+        "subscription:remove",
+        "subscription:update"
+      ],
+      "invoke_matches": [
+        "subscription:add",
+        "subscription:export",
+        "subscription:get",
+        "subscription:import",
+        "subscription:remove",
+        "subscription:update"
+      ],
+      "event_listeners": [],
+      "handler_count": 6,
+      "table_count": 0
+    },
+    "license": {
+      "title": "许可证激活与校验",
+      "prefixes": [
+        "license:"
+      ],
+      "tables": [],
+      "handlers": [
+        "license:activate",
+        "license:get",
+        "license:openKeyWindow"
+      ],
+      "invoke_matches": [
+        "license:activate",
+        "license:get",
+        "license:openKeyWindow"
+      ],
+      "event_listeners": [
+        "license:activated",
+        "license:error",
+        "license:updated",
+        "license:error",
+        "license:updated"
+      ],
+      "handler_count": 3,
+      "table_count": 0
+    },
+    "player-media": {
+      "title": "播放器、媒体控制与日志",
+      "prefixes": [
+        "player:",
+        "media:",
+        "log:"
+      ],
+      "tables": [],
+      "handlers": [
+        "log:open",
+        "media:command",
+        "player:open"
+      ],
+      "invoke_matches": [
+        "log:open",
+        "media:command",
+        "player:open"
+      ],
+      "event_listeners": [
+        "media:onCommand",
+        "media:onCommand"
+      ],
+      "handler_count": 3,
+      "table_count": 0
+    },
+    "system-integration": {
+      "title": "托盘、窗口、文件与系统集成",
+      "prefixes": [
+        "stacher:",
+        "tray:",
+        "window:"
+      ],
+      "tables": [],
+      "handlers": [
+        "stacher:autoClear",
+        "stacher:browseForMediaFiles",
+        "stacher:cancelDownloads",
+        "stacher:clearDownload",
+        "stacher:clearDownloads",
+        "stacher:deleteFile",
+        "stacher:downloadFFmpeg",
+        "stacher:importDialog",
+        "stacher:isAppInstalled",
+        "stacher:isClipboardListenerRunning",
+        "stacher:maxConcurrentDownloads",
+        "stacher:navigate",
+        "stacher:notifications",
+        "stacher:onDragStart",
+        "stacher:openExternal",
+        "stacher:openFile",
+        "stacher:openFileWithApp",
+        "stacher:openHome",
+        "stacher:pauseDownloads",
+        "stacher:powerSaveBlocker",
+        "stacher:quietlyDownloadFFmpeg",
+        "stacher:quit_and_install",
+        "stacher:renameFile",
+        "stacher:restartAllDownloadsWithState",
+        "stacher:resumeDownloads",
+        "stacher:saveFile",
+        "stacher:saveFolder",
+        "stacher:showFile",
+        "stacher:startClipboardListener",
+        "stacher:stopClipboardListener",
+        "stacher:validateFile",
+        "tray:create",
+        "tray:minToTray",
+        "tray:remove",
+        "tray:showApp",
+        "window:maximize",
+        "window:minimize",
+        "window:quit"
+      ],
+      "invoke_matches": [
+        "stacher:autoClear",
+        "stacher:browseForMediaFiles",
+        "stacher:cancelDownloads",
+        "stacher:clearDownload",
+        "stacher:clearDownloads",
+        "stacher:deleteFile",
+        "stacher:downloadFFmpeg",
+        "stacher:importDialog",
+        "stacher:isAppInstalled",
+        "stacher:isClipboardListenerRunning",
+        "stacher:maxConcurrentDownloads",
+        "stacher:navigate",
+        "stacher:notifications",
+        "stacher:onDragStart",
+        "stacher:openExternal",
+        "stacher:openFile",
+        "stacher:openFileWithApp",
+        "stacher:openHome",
+        "stacher:pauseDownloads",
+        "stacher:powerSaveBlocker",
+        "stacher:quietlyDownloadFFmpeg",
+        "stacher:quit_and_install",
+        "stacher:renameFile",
+        "stacher:restartAllDownloadsWithState",
+        "stacher:resumeDownloads",
+        "stacher:saveFile",
+        "stacher:saveFolder",
+        "stacher:showFile",
+        "stacher:startClipboardListener",
+        "stacher:stopClipboardListener",
+        "stacher:validateFile",
+        "tray:create",
+        "tray:minToTray",
+        "tray:remove",
+        "tray:showApp",
+        "window:maximize",
+        "window:minimize",
+        "window:quit"
+      ],
+      "event_listeners": [
+        "stacher:clipboardText",
+        "stacher:ffmpegdownloadstatus",
+        "stacher:menuSelection",
+        "stacher:triggerImport",
+        "stacher:update_downloaded",
+        "tray:dragdrop",
+        "stacher:clipboardText",
+        "stacher:ffmpegdownloadstatus",
+        "stacher:menuSelection",
+        "stacher:triggerImport",
+        "stacher:update_downloaded",
+        "tray:dragdrop"
+      ],
+      "handler_count": 38,
+      "table_count": 0
+    },
+    "network-updates": {
+      "title": "网络服务、更新与安装",
+      "prefixes": [
+        "server:"
+      ],
+      "tables": [],
+      "handlers": [
+        "server:runTool"
+      ],
+      "invoke_matches": [
+        "server:runTool"
+      ],
+      "event_listeners": [
+        "server:event",
+        "server:qrCodeGenerated",
+        "server:event",
+        "server:qrCodeGenerated"
+      ],
+      "handler_count": 1,
+      "table_count": 0
+    },
+    "storage": {
+      "title": "本地键值与持久化",
+      "prefixes": [
+        "stacherstorage:"
+      ],
+      "tables": [],
+      "handlers": [
+        "stacherstorage:clear",
+        "stacherstorage:removeItem",
+        "stacherstorage:setItem"
+      ],
+      "invoke_matches": [
+        "stacherstorage:clear",
+        "stacherstorage:removeItem",
+        "stacherstorage:setItem"
+      ],
+      "event_listeners": [],
+      "handler_count": 3,
+      "table_count": 0
+    }
+  }
+}

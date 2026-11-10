@@ -1,0 +1,164 @@
+{
+  "ok": true,
+  "summary": {
+    "total": 8,
+    "sameShape": 8
+  },
+  "comparison": [
+    {
+      "field": "initialState",
+      "originalShape": "array[0]",
+      "reverseShape": "array[0]",
+      "sameShape": true,
+      "onlyOriginalKeys": [],
+      "onlyReverseKeys": [],
+      "original": [],
+      "reverse": []
+    },
+    {
+      "field": "start",
+      "originalShape": "null",
+      "reverseShape": "null",
+      "sameShape": true,
+      "onlyOriginalKeys": [],
+      "onlyReverseKeys": [],
+      "original": null,
+      "reverse": null
+    },
+    {
+      "field": "afterStart",
+      "originalShape": "array[1]",
+      "reverseShape": "array[1]",
+      "sameShape": true,
+      "onlyOriginalKeys": [
+        "error_type"
+      ],
+      "onlyReverseKeys": [],
+      "original": [
+        {
+          "metadata": {
+            "title": "",
+            "thumbnail": "",
+            "filename": "",
+            "url": "https://example.invalid/definitely-not-a-video",
+            "id": "3ce1fca3-b020-4837-b104-a493a1dc96e7",
+            "direct_url": "",
+            "item_count": 1,
+            "is_cleared": false,
+            "is_live": false,
+            "live_status": "not_live",
+            "created": 1793891387859,
+            "command_line": "https://example.invalid/definitely-not-a-video --no-warnings"
+          },
+          "sub_state": "downloading_video",
+          "hash": "f7c037ad60ba730b365ca283f2b539d30e9da27061e80b65016d6a6d4882cb04",
+          "file_count": 0,
+          "playlist_items": [],
+          "status": {
+            "percent_complete": 0,
+            "speed": "~",
+            "total": "~",
+            "eta": "~",
+            "status": "",
+            "elapsed": "~",
+            "filename": "",
+            "download_count": 0,
+            "total_downloads": 1,
+            "current_download": 1
+          },
+          "state": "preprocessing",
+          "log": [
+            "Stacher Version: 7.1.13",
+            "System Information: win32 x64",
+            "Stacher Premium Active: Yes",
+            "yt-dlp: C:\\Users\\lenovo\\.stacher\\yt-dlp.exe",
+            "Download ID: 3ce1fca3-b020-4837-b104-a493a1dc96e7",
+            "Using Configuration: default-configuration",
+            "Starting download for https://example.invalid/definitely-not-a-video",
+            "With Arguments (based on your configuration): ",
+            "--no-warnings",
+            "Pre-script: None",
+            "Post-script: None",
+            "Download Hash: f7c037ad60ba730b365ca283f2b539d30e9da27061e80b65016d6a6d4882cb04",
+            "ERROR: [generic] definitely-not-a-video: Unable to download webpage: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1085) (caused by SSLError('[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1085)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+          ],
+          "error_type": "unknown_error"
+        }
+      ],
+      "reverse": [
+        {
+          "metadata": {
+            "id": "910b2361-854d-45d5-8eb9-6833be613b3e",
+            "title": "",
+            "filename": "",
+            "thumbnail": "",
+            "url": "https://example.invalid/definitely-not-a-video",
+            "direct_url": "https://example.invalid/definitely-not-a-video",
+            "is_cleared": false
+          },
+          "sub_state": "downloading_video",
+          "hash": "f7c037ad60ba730b365ca283f2b539d30e9da27061e80b65016d6a6d4882cb04",
+          "file_count": 0,
+          "playlist_items": [],
+          "status": {
+            "current_download": 0,
+            "total_downloads": 1,
+            "percent_complete": 0,
+            "speed": "~",
+            "eta": "~",
+            "total": "~",
+            "filename": ""
+          },
+          "state": "downloading",
+          "log": [
+            "Download Hash: f7c037ad60ba730b365ca283f2b539d30e9da27061e80b65016d6a6d4882cb04",
+            "C:\\Users\\lenovo\\.stacher\\yt-dlp.exe --no-warnings https://example.invalid/definitely-not-a-video",
+            "[generic] Extracting URL: https://example.invalid/definitely-not-a-video",
+            "[generic] definitely-not-a-video: Downloading webpage",
+            "ERROR: [generic] definitely-not-a-video: Unable to download webpage: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1085) (caused by SSLError('[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1085)')); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+          ]
+        }
+      ]
+    },
+    {
+      "field": "pause",
+      "originalShape": "undefined",
+      "reverseShape": "undefined",
+      "sameShape": true,
+      "onlyOriginalKeys": [],
+      "onlyReverseKeys": []
+    },
+    {
+      "field": "resume",
+      "originalShape": "undefined",
+      "reverseShape": "undefined",
+      "sameShape": true,
+      "onlyOriginalKeys": [],
+      "onlyReverseKeys": []
+    },
+    {
+      "field": "restart",
+      "originalShape": "undefined",
+      "reverseShape": "undefined",
+      "sameShape": true,
+      "onlyOriginalKeys": [],
+      "onlyReverseKeys": []
+    },
+    {
+      "field": "restartOverride",
+      "originalShape": "undefined",
+      "reverseShape": "undefined",
+      "sameShape": true,
+      "onlyOriginalKeys": [],
+      "onlyReverseKeys": []
+    },
+    {
+      "field": "cancel",
+      "originalShape": "undefined",
+      "reverseShape": "undefined",
+      "sameShape": true,
+      "onlyOriginalKeys": [],
+      "onlyReverseKeys": []
+    }
+  ]
+}

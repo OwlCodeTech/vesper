@@ -1,0 +1,10 @@
+{
+  "generatedAt": "2026-11-10T04:09:03.233Z",
+  "input": "test-media/sample-5s.mp3",
+  "output": "test-media/sample-5s-audio-convert.flac",
+  "format": "flac",
+  "codec": "flac",
+  "durationSeconds": 5.758549,
+  "sizeBytes": 1236968,
+  "result": "passed"
+}

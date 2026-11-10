@@ -1,0 +1,61 @@
+{
+  "name": "vesper",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vesper personal media workbench",
+  "main": "src/main/index.js",
+  "scripts": {
+    "start": "electron .",
+    "start:isolated": "electron . --no-sandbox",
+    "test": "node --test --test-force-exit tests/*.test.js",
+    "test:e2e": "node tests/e2e-real-download.js && node tests/e2e-ffmpeg-tools.js && node tests/e2e-media-import.js && node tests/e2e-ipc.js",
+    "dist": "electron-builder --win portable",
+    "check:no-original-hosts": "node ../tools/check-no-original-hosts.js",
+    "verify:release": "node ../tools/verify-release.js"
+  },
+  "build": {
+    "appId": "com.vesper.media",
+    "productName": "Vesper",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "package.json",
+      "src/**/*",
+      "native/**/*",
+      "!src/**/*bak*"
+    ],
+    "asar": false,
+    "npmRebuild": false,
+    "compression": "maximum",
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "Vesper-${version}-Portable.exe"
+    },
+    "artifactName": "Vesper-${version}-Portable.exe",
+    "electronDist": "node_modules/electron/dist"
+  },
+  "dependencies": {
+    "better-sqlite3": "12.2.0",
+    "electron-store": "9.0.0",
+    "extract-zip": "2.0.1",
+    "mime-types": "^3.0.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "38.7.2",
+    "electron-builder": "^26.18.0",
+    "ws": "^8.18.0"
+  },
+  "author": "Vesper"
+}

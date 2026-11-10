@@ -1,0 +1,1573 @@
+{
+  "General": {
+    "output": {
+      "index": 1,
+      "section": "Output",
+      "renderer": "output-chooser",
+      "title": "Output Location and Name",
+      "description": "The output location where files should be downloaded to.  Select an output folder and set the file name format.  The default format is <code>%(title)s.%(ext)s</code> which will save the file with the title of the video and the file extension.  You can use any of the available fields in the format string.  For example, <code>%(uploader)s/%(title)s.%(ext)s</code> will save the file in a folder named after the uploader.",
+      "command": "yt-dlp",
+      "argument": "--output",
+      "is_boolean_flag": false,
+      "value": "~/Downloads/",
+      "extra_value": "%(title)s.%(ext)s",
+      "include_in_metadata_fetch": true,
+      "concat_extra_value": true
+    },
+    "download-type": {
+      "index": 2,
+      "section": "format-selection",
+      "title": "Download Audio Only?",
+      "description": "If enabled, your format selections will be audio based and the audio will be extracted",
+      "renderer": "boolean",
+      "command": "yt-dlp",
+      "include_in_metadata_fetch": true,
+      "argument": "--extract-audio",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "download-audio-format": {
+      "index": 3,
+      "section": "Output",
+      "renderer": "format-selection",
+      "title": "Download Format",
+      "description": "The format to download the video in",
+      "command": "yt-dlp",
+      "include_in_metadata_fetch": true,
+      "argument": "--audio-format",
+      "options": [
+        {
+          "arg": "mp3",
+          "pretty": "MP3"
+        },
+        {
+          "arg": "m4a",
+          "pretty": "M4A"
+        },
+        {
+          "arg": "opus",
+          "pretty": "Opus"
+        },
+        {
+          "arg": "vorbis",
+          "pretty": "Vorbis"
+        },
+        {
+          "arg": "wav",
+          "pretty": "WAV"
+        },
+        {
+          "arg": "flac",
+          "pretty": "FLAC"
+        },
+        {
+          "arg": "aac",
+          "pretty": "AAC"
+        },
+        {
+          "arg": "best",
+          "pretty": "Best Audio"
+        }
+      ],
+      "value": "best",
+      "requires_config": "general.download-type",
+      "requires_config_value": true
+    },
+    "download-format": {
+      "index": 4,
+      "section": "Output",
+      "renderer": "format-selection",
+      "title": "Download Format",
+      "description": "The format to download the video in",
+      "command": "yt-dlp",
+      "argument": "--format",
+      "include_in_metadata_fetch": false,
+      "options": [
+        {
+          "arg": "b",
+          "pretty": "Best Available With Video and Audio Already Combined (default)",
+          "note": "'Best Available With Video Audio Already Combined' may not download the highest quality if the resource server does not provide the highest quality video and audio already combined.  If you want the highest quality, select a different option in this list."
+        },
+        {
+          "arg": "bestvideo*+bestaudio/best",
+          "pretty": "Highest Quality Video and Audio"
+        },
+        {
+          "arg": "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+          "pretty": "Best Quality Video and Audio in MP4 format"
+        },
+        {
+          "arg": "bestvideo",
+          "pretty": "Highest Quality Video Only (no audio)"
+        },
+        {
+          "arg": "worstvideo",
+          "pretty": "Lowest Quality Video Only (no audio)"
+        },
+        {
+          "pretty": "4K",
+          "arg": "bestvideo[height<=2160]+bestaudio/best[height<=2160]"
+        },
+        {
+          "pretty": "2K",
+          "arg": "bestvideo[height<=1440]+bestaudio/best[height<=1440]"
+        },
+        {
+          "pretty": "1080p",
+          "arg": "bestvideo[height<=1080]+bestaudio/best[height<=1080]"
+        },
+        {
+          "pretty": "720p",
+          "arg": "bestvideo[height<=720]+bestaudio/best[height<=720]"
+        },
+        {
+          "pretty": "480p",
+          "arg": "bestvideo[height<=480]+bestaudio/best[height<=480]"
+        },
+        {
+          "pretty": "360p",
+          "arg": "bestvideo[height<=360]+bestaudio/best[height<=360]"
+        },
+        {
+          "pretty": "240p",
+          "arg": "bestvideo[height<=240]+bestaudio/best[height<=240]"
+        },
+        {
+          "pretty": "144p",
+          "arg": "bestvideo[height<=144]+bestaudio/best[height<=144]"
+        },
+        {
+          "pretty": "worst",
+          "arg": "worstvideo+worstaudio/worst"
+        }
+      ],
+      "value": "bestvideo*+bestaudio/best",
+      "requires_config": "general.download-type",
+      "requires_config_value": false
+    },
+    "remux-video": {
+      "index": 5,
+      "section": "Output",
+      "renderer": "select",
+      "title": "Remux Video",
+      "description": "Remux the video to the specified format",
+      "command": "yt-dlp",
+      "argument": "--remux-video",
+      "include_in_metadata_fetch": true,
+      "options": [
+        "Disabled",
+        "avi",
+        "flv",
+        "gif",
+        "mkv",
+        "mov",
+        "mp4",
+        "webm",
+        "aac",
+        "aiff",
+        "alac",
+        "flac",
+        "m4a",
+        "mka",
+        "mp3",
+        "ogg",
+        "opus",
+        "vorbis",
+        "wav"
+      ],
+      "ignore_value": "Disabled",
+      "value": "Disabled"
+    },
+    "recode-video": {
+      "index": 6,
+      "section": "Output",
+      "renderer": "select",
+      "title": "Re-encode Video",
+      "description": "Re-encode the video to the specified format",
+      "command": "yt-dlp",
+      "argument": "--recode-video",
+      "include_in_metadata_fetch": true,
+      "options": [
+        "Disabled",
+        "avi",
+        "flv",
+        "gif",
+        "mkv",
+        "mov",
+        "mp4",
+        "webm",
+        "aac",
+        "aiff",
+        "alac",
+        "flac",
+        "m4a",
+        "mka",
+        "mp3",
+        "ogg",
+        "opus",
+        "vorbis",
+        "wav"
+      ],
+      "ignore_value": "Disabled",
+      "value": "Disabled"
+    },
+    "download-sort": {
+      "index": 7,
+      "section": "Output",
+      "renderer": "select",
+      "title": "Sort Criteria",
+      "description": "Sort criteria for selecting the best video format.  These are some more common options.  If you need something more specifc, use the advanced option to add custom arguments",
+      "command": "yt-dlp",
+      "argument": "-S",
+      "ignore_value": "Disabled",
+      "value": "Disabled",
+      "options": [
+        "Disabled",
+        "res",
+        "res,ext:mp4:m4a",
+        "vcodec:h264,res,acodec:m4a",
+        "vcodec:h264,res,acodec:aac ",
+        "hdr:SDR",
+        "vcodec:h264,lang,quality,res,fps,hdr:12,acodec:aac"
+      ]
+    },
+    "audio-quality": {
+      "index": 8,
+      "section": "Output",
+      "renderer": "number",
+      "title": "Audio Quality",
+      "description": "The audio quality to download.  This is a number between 0 and 10.  0 is the best quality and 10 is the worst.",
+      "command": "yt-dlp",
+      "argument": "--audio-quality",
+      "options": {
+        "min": 0,
+        "max": 10
+      },
+      "value": 5,
+      "is_boolean_flag": false,
+      "ignore_value": 5,
+      "requires_config": "general.download-type",
+      "requires_config_value": true
+    },
+    "force-overwrites": {
+      "index": 9,
+      "section": "Output",
+      "renderer": "boolean",
+      "title": "Force Overwrites",
+      "description": "Overwrite all video and metadata files",
+      "command": "yt-dlp",
+      "argument": "--force-overwrites",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "restrict-filenames": {
+      "index": 20,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Restrict Filenames",
+      "description": "Restrict filenames to only ASCII characters and avoid \"&\" and spaces in filenames",
+      "command": "yt-dlp",
+      "include_in_metadata_fetch": true,
+      "argument": "--restrict-filenames",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "trim-filenames": {
+      "index": 21,
+      "section": "Base Options",
+      "renderer": "number",
+      "title": "Trim Filenames",
+      "description": "Trim the filenames to the specified length",
+      "command": "yt-dlp",
+      "argument": "--trim-filenames",
+      "options": {
+        "min": 0,
+        "max": 255
+      },
+      "value": 0,
+      "ignore_value": 0,
+      "include_in_metadata_fetch": true
+    },
+    "disable-part-file": {
+      "index": 22,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Disable part file",
+      "description": "Do not use .part files",
+      "command": "yt-dlp",
+      "argument": "--no-part",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "m-time": {
+      "index": 23,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Use the Last Modified time",
+      "description": "Use the Last Modified time to set the file modification time",
+      "command": "yt-dlp",
+      "argument": "--mtime",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "thread-count": {
+      "index": 90,
+      "section": "Processing",
+      "renderer": "number",
+      "title": "Number of concurrent downloads",
+      "description": "This is the number of videos that will be downloaded at the same time.  Increasing this number can allow for more downloads at a time, but at the cost of increased system resource usage.",
+      "command": "vesper",
+      "is_global": true,
+      "options": {
+        "min": 1,
+        "max": 64
+      },
+      "value": 8
+    },
+    "system-notifications": {
+      "index": 91,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "System Notifications",
+      "description": "Enable system notifications for download progress",
+      "command": "vesper",
+      "is_global": true,
+      "is_boolean_flag": false,
+      "value": false
+    },
+    "prevent-sleep": {
+      "index": 92,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Prevent System Sleep",
+      "description": "Prevent the system from sleeping while downloading.  This will disable your power saving settings while downloading, but will NOT prevent your system from sleeping if Vesper is idle.",
+      "command": "vesper",
+      "is_global": true,
+      "is_boolean_flag": false,
+      "value": false
+    },
+    "disable-tray-icon": {
+      "index": 93,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Enable Tray Icon",
+      "description": "Enable the tray icon for Vesper.  If you disable the tray icon, you will not be able to minimize to Vesper to the system tray.",
+      "command": "vesper",
+      "is_global": true,
+      "is_boolean_flag": true,
+      "value": true
+    }
+  },
+  "Download": {
+    "number-of-concurrent-fragments": {
+      "index": 1,
+      "section": "Processing",
+      "renderer": "number",
+      "title": "Number of concurrent fragments",
+      "description": "Number of fragments to download concurrently",
+      "command": "yt-dlp",
+      "argument": "--concurrent-fragments",
+      "ignore_value": 1,
+      "options": {
+        "min": 1,
+        "max": 64
+      },
+      "value": 1
+    },
+    "rate-limit": {
+      "index": 2,
+      "section": "Processing",
+      "renderer": "string",
+      "title": "Download Rate Limit",
+      "description": "Maximum download rate in bytes per second, example: 50k or 44.6m",
+      "command": "yt-dlp",
+      "argument": "--limit-rate",
+      "ignore_value": "0",
+      "value": "0"
+    },
+    "throttled-rate": {
+      "index": 3,
+      "section": "Processing",
+      "renderer": "string",
+      "title": "Throttle download rate",
+      "description": "Minimum download rate in bytes per second below which throttling is enabled, example: 50k or 44.6m",
+      "command": "yt-dlp",
+      "argument": "--throttled-rate",
+      "ignore_value": "0",
+      "value": "0"
+    },
+    "retries": {
+      "index": 4,
+      "section": "Processing",
+      "renderer": "number",
+      "title": "Number of retries",
+      "description": "Number of retries to download the video",
+      "command": "yt-dlp",
+      "argument": "--retries",
+      "ignore_value": 10,
+      "options": {
+        "min": 0,
+        "max": 100
+      },
+      "value": 10
+    },
+    "file-access-retries": {
+      "index": 5,
+      "section": "Processing",
+      "renderer": "number",
+      "title": "Number of file access retries",
+      "description": "Number of retries for file access errors",
+      "command": "yt-dlp",
+      "argument": "--file-access-retries",
+      "ignore_value": 3,
+      "options": {
+        "min": 0,
+        "max": 100
+      },
+      "value": 3
+    },
+    "fragment-retries": {
+      "index": 6,
+      "section": "Processing",
+      "renderer": "number",
+      "title": "Number of fragment retries",
+      "description": "Number of retries for a fragment",
+      "command": "yt-dlp",
+      "argument": "--fragment-retries",
+      "ignore_value": 10,
+      "options": {
+        "min": 0,
+        "max": 100
+      },
+      "value": 10
+    },
+    "skip-unavailable-fragments": {
+      "index": 7,
+      "section": "Processing",
+      "renderer": "boolean",
+      "title": "Skip unavailable fragments",
+      "description": "Skip unavailable fragments",
+      "command": "yt-dlp",
+      "argument": "--skip-unavailable-fragments",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "abort-on-unavailable-fragments": {
+      "index": 8,
+      "section": "Processing",
+      "renderer": "boolean",
+      "title": "Abort on unavailable fragments",
+      "description": "Abort downloading when some fragments are unavailable",
+      "command": "yt-dlp",
+      "argument": "--abort-on-unavailable-fragments",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "keep-fragments": {
+      "index": 9,
+      "section": "Processing",
+      "renderer": "boolean",
+      "title": "Keep fragments",
+      "description": "Keep downloaded fragments on disk after downloading is finished",
+      "command": "yt-dlp",
+      "argument": "--keep-fragments",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "use-proxy": {
+      "index": 10,
+      "section": "Processing",
+      "renderer": "boolean",
+      "title": "Use Proxy",
+      "description": "Use the specified HTTP/HTTPS/SOCKS proxy",
+      "command": "vesper",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "proxy-ip": {
+      "index": 11,
+      "section": "Processing",
+      "renderer": "url",
+      "title": "Proxy IP",
+      "description": "The IP address of the proxy to use",
+      "command": "yt-dlp",
+      "argument": "--proxy",
+      "ignore_value": "0.0.0.0:3128",
+      "include_in_metadata_fetch": true,
+      "value": "0.0.0.0:3128",
+      "requires_config": "download.use-proxy",
+      "requires_config_value": true
+    },
+    "socket-timeout": {
+      "index": 12,
+      "section": "Processing",
+      "renderer": "number",
+      "title": "Socket Timeout",
+      "description": "Time to wait before giving up, in seconds",
+      "command": "yt-dlp",
+      "argument": "--socket-timeout",
+      "include_in_metadata_fetch": true,
+      "ignore_value": 0,
+      "options": {
+        "min": 0,
+        "max": 3600
+      },
+      "value": 0
+    },
+    "force-ip-version": {
+      "index": 13,
+      "section": "Processing",
+      "renderer": "select",
+      "title": "Force IP Version",
+      "description": "Force IPv4 or IPv6",
+      "command": "yt-dlp",
+      "argument": "--force-ipv4",
+      "options": [
+        "None",
+        "IPv4",
+        "IPv6"
+      ],
+      "include_in_metadata_fetch": true,
+      "value": "None",
+      "ignore_value": "None"
+    },
+    "use-custom-user-agent": {
+      "index": 15,
+      "section": "Processing",
+      "renderer": "boolean",
+      "title": "Use Custom User Agent",
+      "description": "Use a custom user agent.  When enabled, you can specify a custom user agent to use below.",
+      "command": "vesper",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "custom-user-agent": {
+      "index": 16,
+      "section": "Processing",
+      "renderer": "long-string",
+      "title": "Custom User Agent",
+      "description": "Specify a custom user agent.  This is useful for bypassing some restrictions on websites.",
+      "command": "yt-dlp",
+      "argument": "--user-agent",
+      "include_in_metadata_fetch": true,
+      "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3",
+      "requires_config": "download.use-custom-user-agent",
+      "requires_config_value": true
+    },
+    "set-referer-url": {
+      "index": 17,
+      "section": "Processing",
+      "renderer": "boolean",
+      "title": "Set Referer URL",
+      "description": "Set the referer URL.  When enabled, you can specify a referer URL to use below.",
+      "command": "vesper",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "referer-url": {
+      "index": 18,
+      "section": "Processing",
+      "renderer": "url",
+      "title": "Referer URL",
+      "description": "Specify a referer URL.  This is useful for bypassing some restrictions on websites.",
+      "command": "yt-dlp",
+      "argument": "--referer",
+      "ignore_value": "",
+      "include_in_metadata_fetch": true,
+      "value": "",
+      "requires_config": "download.set-referer-url",
+      "requires_config_value": true
+    },
+    "downloader-args": {
+      "index": 19,
+      "section": "Processing",
+      "renderer": "multi-args-input",
+      "title": "Downloader Arguments",
+      "description": "Additional arguments to pass to the downloader. You can have multiple sets of downloader arguments. Each entry will be passed as a separate --downloader-args argument. Specify the downloader name and arguments separated by a colon ':' to give the argument to the specified downloader.",
+      "command": "yt-dlp",
+      "argument": "--downloader-args",
+      "is_boolean_flag": false,
+      "value": [],
+      "ignore_value": []
+    }
+  },
+  "Extractors": {
+    "extractor-args": {
+      "index": 1,
+      "section": "Extractor Options",
+      "renderer": "multi-args-input",
+      "title": "Extractor Arguments",
+      "description": "Additional arguments to pass to the extractor. You can have multiple sets of extractor arguments. Each entry will be passed as a separate --extractor-args argument. For example, <code>--extractor-args \"client:value\"</code> should simply be entered as <code>client:value</code>. Note that quotation marks are not neccesssary.",
+      "command": "yt-dlp",
+      "argument": "--extractor-args",
+      "is_boolean_flag": false,
+      "value": [],
+      "ignore_value": []
+    },
+    "extractor-retires": {
+      "index": 2,
+      "section": "Extractor Options",
+      "renderer": "number",
+      "title": "Extractor Retries",
+      "description": "Number of retries for known extractor errors (default is 3)",
+      "command": "yt-dlp",
+      "argument": "--extractor-retries",
+      "ignore_value": 3,
+      "options": {
+        "min": 0,
+        "max": 1000
+      },
+      "value": 3
+    }
+  },
+  "Postprocessing": {
+    "keep-video": {
+      "index": 1,
+      "section": "Postprocessing",
+      "renderer": "boolean",
+      "title": "Keep video file",
+      "description": "Keep the video file on disk after post-processing",
+      "command": "yt-dlp",
+      "argument": "--keep-video",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "embed-thumbnail": {
+      "index": 2,
+      "section": "Postprocessing",
+      "renderer": "boolean",
+      "title": "Embed thumbnail",
+      "description": "Embed thumbnail as cover art",
+      "command": "yt-dlp",
+      "argument": "--embed-thumbnail",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "embed-chapters": {
+      "index": 3,
+      "section": "Postprocessing",
+      "renderer": "boolean",
+      "title": "Embed chapters",
+      "description": "Embed chapters in the video",
+      "command": "yt-dlp",
+      "argument": "--embed-chapters",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "split-chapters": {
+      "index": 4,
+      "section": "Postprocessing",
+      "renderer": "boolean",
+      "title": "Split chapters",
+      "description": "Split the video into chapters",
+      "command": "yt-dlp",
+      "argument": "--split-chapters",
+      "info_tip": "Make sure to set your Split Chapters Output Path below to save the split chapters to a specific location.",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "split-chapters-output-path": {
+      "index": 5,
+      "section": "Postprocessing",
+      "renderer": "output-chooser",
+      "title": "Split Chapters Output Path",
+      "description": "The output path to save split chapters to.  This is only used if you have enabled the Split Chapters option above. <br/><strong>IMPORTANT:</strong> This can be different from the main output path.  If you don't change this value, the split chapters will download to the default path as specified.",
+      "command": "yt-dlp",
+      "argument": "-o",
+      "is_boolean_flag": false,
+      "value": "~/Downloads/",
+      "extra_value": "%(section_number)s - %(section_title)s.%(ext)s",
+      "include_in_metadata_fetch": true,
+      "concat_extra_value": true,
+      "requires_config": "Postprocessing.split-chapters",
+      "requires_config_value": true,
+      "value_prefix": "chapter:"
+    },
+    "fixup-policy": {
+      "index": 6,
+      "section": "Postprocessing",
+      "renderer": "select",
+      "title": "Fixup policy",
+      "description": "Automatically correct known faults of the file",
+      "command": "yt-dlp",
+      "argument": "--fixup",
+      "options": [
+        "never",
+        "warn",
+        "detect_or_warn",
+        "force"
+      ],
+      "ignore_value": "warn",
+      "value": "warn"
+    },
+    "convert-thumbnails": {
+      "index": 7,
+      "section": "Postprocessing",
+      "renderer": "select",
+      "title": "Convert thumbnails",
+      "description": "Convert thumbnails to images",
+      "command": "yt-dlp",
+      "argument": "--convert-thumbnails",
+      "options": [
+        "Disabled",
+        "jpg",
+        "png",
+        "webp"
+      ],
+      "value": "Disabled",
+      "ignore_value": "Disabled"
+    },
+    "postprocessor-args": {
+      "index": 15,
+      "section": "Postprocessing",
+      "renderer": "multi-args-input",
+      "title": "Post Processor Arguments",
+      "description": "Additional arguments to pass to the postprocessor. You can have multiple sets of postprocessor arguments. Each entry will be passed as a separate --postprocessor-args argument. Specify the postprocessor/executable name and the arguments separated by a colon ':' to give the argument to the specified  postprocessor/executable. Supported PP are:  Merger, ModifyChapters, SplitChapters, ExtractAudio, VideoRemuxer, VideoConvertor, Metadata, EmbedSubtitle, EmbedThumbnail, SubtitlesConvertor, ThumbnailsConvertor, FixupStretched, FixupM4a, FixupM3u8, FixupTimestamp and FixupDuration. The  supported executables are: AtomicParsley,  FFmpeg and FFprobe. You can also specify 'PP+EXE:ARGS' to give the arguments to the  specified executable only when being used by  the specified postprocessor. Additionally,  for ffmpeg/ffprobe, '_i'/'_o' can be appended to the prefix optionally followed by a number to pass the argument before the specified input/output file, e.g. 'Merger+ffmpeg_i1:-v quiet'.",
+      "command": "yt-dlp",
+      "argument": "--postprocessor-args",
+      "is_boolean_flag": false,
+      "value": [],
+      "ignore_value": []
+    },
+    "post-processing-before-dl": {
+      "index": 20,
+      "section": "Postprocessing",
+      "renderer": "code",
+      "title": "Before Download Exec",
+      "description": "Commands to execute before downloading.  Each line will be executed as a separate command.",
+      "command": "yt-dlp",
+      "argument": "--exec",
+      "is_boolean_flag": false,
+      "value": "",
+      "value_prefix": "before_dl:",
+      "ignore_value": ""
+    },
+    "post-processing-after-dl": {
+      "index": 21,
+      "section": "Postprocessing",
+      "renderer": "code",
+      "title": "After Download Exec",
+      "description": "Commands to execute after downloading. Each line will be executed as a separate command.",
+      "command": "yt-dlp",
+      "argument": "--exec",
+      "is_boolean_flag": false,
+      "value": "",
+      "value_prefix": "post_process:",
+      "ignore_value": ""
+    },
+    "post-processing-after-playlist": {
+      "index": 23,
+      "section": "Postprocessing",
+      "renderer": "code",
+      "title": "After Playlist Exec",
+      "description": "Commands to execute after downloading an entire playlist completes. Each line will be executed as a separate command.",
+      "command": "yt-dlp",
+      "argument": "--exec",
+      "is_boolean_flag": false,
+      "value": "",
+      "value_prefix": "playlist:",
+      "ignore_value": ""
+    }
+  },
+  "Workarounds": {
+    "no-check-certificate": {
+      "index": 1,
+      "section": "Workarounds",
+      "renderer": "boolean",
+      "title": "Surpress HTTPS Certificate Validation",
+      "description": "Surpress HTTPS certificate validation",
+      "command": "yt-dlp",
+      "argument": "--no-check-certificate",
+      "include_in_metadata_fetch": true,
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "prefer-insecure": {
+      "index": 2,
+      "section": "Workarounds",
+      "renderer": "boolean",
+      "title": "Prefer insecure",
+      "description": "Use an unencrypted connection to retrieve information about the video",
+      "command": "yt-dlp",
+      "argument": "--prefer-insecure",
+      "include_in_metadata_fetch": true,
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "sleep-requests": {
+      "index": 3,
+      "section": "Workarounds",
+      "renderer": "number",
+      "title": "Sleep Requests",
+      "description": "Seconds to sleep between requests during data extraction.  Use 0 to disable configuration.",
+      "command": "yt-dlp",
+      "argument": "--sleep-requests",
+      "is_boolean_flag": false,
+      "value": 0,
+      "ignore_value": 0,
+      "options": {
+        "min": 0,
+        "max": 10000
+      }
+    },
+    "sleep-interval": {
+      "index": 4,
+      "section": "Workarounds",
+      "renderer": "number",
+      "title": "Sleep Interval",
+      "description": "Seconds to sleep before each download.  This is the minium time to sleep when used along with Max Sleep Interval. Use 0 to disable configuration.",
+      "command": "yt-dlp",
+      "argument": "--sleep-interval",
+      "is_boolean_flag": false,
+      "value": 0,
+      "ignore_value": 0,
+      "options": {
+        "min": 0,
+        "max": 10000
+      }
+    },
+    "max-sleep-interval": {
+      "index": 5,
+      "section": "Workarounds",
+      "renderer": "number",
+      "title": "Max Sleep Interval",
+      "description": "Maximum number of seconds to sleep before each download.  Can only be used along with Sleep Interval. Use 0 to disable configuration.",
+      "command": "yt-dlp",
+      "argument": "--max-sleep-interval",
+      "is_boolean_flag": false,
+      "value": 0,
+      "ignore_value": 0,
+      "options": {
+        "min": 0,
+        "max": 10000
+      }
+    },
+    "sleep-subtitles": {
+      "index": 6,
+      "section": "Workarounds",
+      "renderer": "number",
+      "title": "Sleep Subtitles",
+      "description": "Number of seconds to sleep before each subtitle download.  Use 0 to disable configuration.",
+      "command": "yt-dlp",
+      "argument": "--sleep-subtitles",
+      "is_boolean_flag": false,
+      "value": 0,
+      "ignore_value": 0,
+      "options": {
+        "min": 0,
+        "max": 10000
+      }
+    },
+    "add-headers": {
+      "index": 7,
+      "section": "Workarounds",
+      "renderer": "multi-args-input",
+      "title": "Custom Headers",
+      "description": "Specify a custom HTTP header and its value, separated by a colon ':'. You can use this option multiple times.",
+      "command": "yt-dlp",
+      "argument": "--add-header",
+      "is_boolean_flag": false,
+      "value": [],
+      "ignore_value": []
+    }
+  },
+  "Authentication": {
+    "use-cookies": {
+      "index": 1,
+      "section": "Authentication",
+      "renderer": "select",
+      "title": "Use Cookies From Browser",
+      "description": "Use cookies from a browser to gain accesss to a url that requires authentication. <strong>Chrome-based browsers (Chrome, Edge, Brave, Opera, Vivaldi, Chromium) are not recommended due to frequent updates that may break cookie access. <span style=\"color: red;\">Firefox is recommended.</span></strong>",
+      "command": "yt-dlp",
+      "argument": "--cookies-from-browser",
+      "include_in_metadata_fetch": true,
+      "icon": "cookie",
+      "options": [
+        "None",
+        "Firefox",
+        "Chrome",
+        "Brave",
+        "Edge",
+        "Opera",
+        "Safari",
+        "Vivaldi",
+        "Chromium"
+      ],
+      "ignore_value": "None",
+      "is_boolean_flag": false,
+      "info_tip": "Your browser will most likely be updated every once in a while.  Because of this, it's possible that Vesper (yt-dlp) may not be able to access your cookies until yt-dlp is updated to support the latest version of your browser.  If your browser selection does not work, try using a different browser.",
+      "value": "None"
+    },
+    "use-cookies-txt-enabled": {
+      "index": 2,
+      "section": "Authentication",
+      "renderer": "boolean",
+      "title": "Use Cookies From File",
+      "description": "Use cookies from a file to gain accesss to a url that requires authentication.  You shouldn't need to use this if you are using the browser cookies option.",
+      "command": "vesper",
+      "is_boolean_flag": false,
+      "value": false
+    },
+    "use-cookies-txt": {
+      "index": 3,
+      "section": "Authentication",
+      "renderer": "file",
+      "title": "Cookies File",
+      "description": "The file containing the cookies to use for authentication.  If you don't want to use this file, disable the option above.",
+      "command": "yt-dlp",
+      "argument": "--cookies",
+      "include_in_metadata_fetch": true,
+      "value": "~/cookies.txt",
+      "requires_config": "authentication.use-cookies-txt-enabled",
+      "requires_config_value": true
+    },
+    "use-username": {
+      "index": 4,
+      "section": "Authentication",
+      "renderer": "string",
+      "title": "Username",
+      "description": "The username to use for authentication",
+      "command": "yt-dlp",
+      "include_in_metadata_fetch": true,
+      "argument": "--username",
+      "value": "",
+      "ignore_value": ""
+    },
+    "use-password": {
+      "index": 5,
+      "section": "Authentication",
+      "renderer": "password",
+      "title": "Password",
+      "description": "The password to use for authentication.  Some urls may require a password without a username, use Video Password for those.",
+      "command": "yt-dlp",
+      "include_in_metadata_fetch": true,
+      "argument": "--password",
+      "value": "",
+      "ignore_value": ""
+    },
+    "use-video-password": {
+      "index": 6,
+      "section": "Authentication",
+      "renderer": "password",
+      "title": "Video Password",
+      "description": "The password to use for video authentication.  Some videos may require a password to view but no username.  Use this field to enter the password.",
+      "command": "yt-dlp",
+      "icon": "password",
+      "include_in_metadata_fetch": true,
+      "argument": "--video-password",
+      "value": "",
+      "ignore_value": ""
+    }
+  },
+  "Sponsorblock": {
+    "enable-sponsorblock": {
+      "index": 1,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Enable SponsorBlock",
+      "description": "Enable SponsorBlock to skip sponsored segments of videos",
+      "command": "vesper",
+      "argument": "--sponsorblock",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "sponsorblock-mark": {
+      "index": 2,
+      "section": "Base Options",
+      "renderer": "multi-select",
+      "title": "Mark SponsorBlock segments",
+      "description": "Mark the segments that were skipped by SponsorBlock",
+      "command": "yt-dlp",
+      "argument": "--sponsorblock-mark",
+      "options": [
+        "none",
+        "all",
+        "sponsor",
+        "intro",
+        "outro",
+        "selfpromo",
+        "preview",
+        "filler",
+        "interaction",
+        "music_offtopic",
+        "poi_highlight",
+        "chapter"
+      ],
+      "ignore_value": "none",
+      "value": "none",
+      "requires_config": "sponsorblock.enable-sponsorblock",
+      "requires_config_value": true
+    },
+    "sponsorblock-remove": {
+      "index": 3,
+      "section": "Base Options",
+      "renderer": "multi-select",
+      "title": "Remove SponsorBlock segments",
+      "description": "Remove the segments that were skipped by SponsorBlock",
+      "command": "yt-dlp",
+      "argument": "--sponsorblock-remove",
+      "options": [
+        "none",
+        "all",
+        "sponsor",
+        "intro",
+        "outro",
+        "selfpromo",
+        "preview",
+        "filler",
+        "interaction",
+        "music_offtopic",
+        "poi_highlight",
+        "chapter"
+      ],
+      "ignore_value": "none",
+      "value": "none",
+      "requires_config": "sponsorblock.enable-sponsorblock",
+      "requires_config_value": true
+    },
+    "sponsorblock-api": {
+      "index": 4,
+      "section": "Base Options",
+      "renderer": "url",
+      "title": "SponsorBlock API",
+      "description": "The API to use for SponsorBlock.  The default is the official SponsorBlock API.  You can use a custom API if you have one.",
+      "command": "vesper",
+      "argument": "--sponsorblock-api",
+      "value": "https://sponsor.ajay.app",
+      "ignore_value": "https://sponsor.ajay.app",
+      "requires_config": "sponsorblock.enable-sponsorblock",
+      "requires_config_value": true
+    }
+  },
+  "Archive": {
+    "enable-archive": {
+      "index": 1,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Enable Archive",
+      "description": "Keep track of which videos have been downloaded and do not download them again",
+      "command": "vesper",
+      "icon": "archive",
+      "is_boolean_flag": false,
+      "value": false
+    },
+    "download-archive": {
+      "index": 2,
+      "section": "Base Options",
+      "renderer": "file",
+      "title": "Archive File",
+      "description": "Set an archive file to keep track of previous downloads to prevent downloading the same thing again",
+      "command": "yt-dlp",
+      "icon": "archive",
+      "argument": "--download-archive",
+      "value": "~/.vesper/default_archive.txt",
+      "requires_config": "archive.enable-archive",
+      "requires_config_value": true
+    }
+  },
+  "Metadata": {
+    "write-info-json": {
+      "index": 1,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Write video metadata to a .info.json file",
+      "description": "Write video metadata to a .info.json file. If available, the Library may extract some information from this file.",
+      "command": "yt-dlp",
+      "argument": "--write-info-json",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "write-comments": {
+      "index": 2,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Write video comments to  .info.json file",
+      "description": "Write video comments to a .info.json file. If enabled, the comments will be included in the metadata file. If available, the Library will use this file to display comments.",
+      "command": "yt-dlp",
+      "argument": "--write-comments",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "write-thumbnail": {
+      "index": 6,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Write thumbnail image to disk",
+      "description": "Write thumbnail image to disk",
+      "command": "yt-dlp",
+      "argument": "--write-thumbnail",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "write-all-thumbnails": {
+      "index": 7,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Write all thumbnail images to disk",
+      "description": "Write all thumbnail images to disk",
+      "command": "yt-dlp",
+      "argument": "--write-all-thumbnails",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "add-metadata": {
+      "index": 8,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Add Metadata",
+      "description": "Embed the metadata into the output file",
+      "command": "yt-dlp",
+      "argument": "--add-metadata",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "description": {
+      "index": 15,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Write video description to a .description file",
+      "description": "Write video description to a .description file",
+      "command": "yt-dlp",
+      "argument": "--write-description",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "download-subs": {
+      "index": 20,
+      "section": "Base Options",
+      "icon": "subtitles",
+      "renderer": "boolean",
+      "title": "Download subtitles",
+      "description": "Download subtitles.  This will also toggle subtitle configurations on and off.  When enabled, you can configure additional options in the settings window.  When disabled, the settings will continue to be saved, but ignored and no subtitles will be downloaded.",
+      "command": "yt-dlp",
+      "argument": "--write-sub",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "subs-language": {
+      "index": 25,
+      "section": "Base Options",
+      "renderer": "string",
+      "title": "Subtitles Language",
+      "description": "The language of the subtitles to download.  You can use a comma separated list of languages to download multiple languages.  For example, <code>en,es</code> will download English and Spanish subtitles.  Use <code>all</code> to download all available subtitles.",
+      "command": "yt-dlp",
+      "argument": "--sub-lang",
+      "ignore_value": "all",
+      "value": "all",
+      "requires_config": "metadata.download-subs",
+      "requires_config_value": true
+    },
+    "embed-subs": {
+      "index": 30,
+      "section": "Base Options",
+      "icon": "subtitles",
+      "renderer": "boolean",
+      "title": "Embed subtitles in the video",
+      "description": "Embed subtitles in the video",
+      "command": "yt-dlp",
+      "argument": "--embed-subs",
+      "is_boolean_flag": true,
+      "value": false,
+      "requires_config": "metadata.download-subs",
+      "requires_config_value": true
+    },
+    "convert-subs": {
+      "index": 35,
+      "section": "Base Options",
+      "renderer": "select",
+      "title": "Convert subtitles",
+      "description": "Convert subtitles to other formats",
+      "command": "yt-dlp",
+      "argument": "--convert-subs",
+      "options": [
+        "Disabled",
+        "ass",
+        "lrc",
+        "srt",
+        "vtt"
+      ],
+      "value": "Disabled",
+      "ignore_value": "Disabled",
+      "requires_config": "metadata.download-subs",
+      "requires_config_value": true
+    },
+    "write-auto-subs": {
+      "index": 40,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Download Autogenerated Subtitles",
+      "description": "Write the automatically generated subtitles to a file",
+      "command": "yt-dlp",
+      "argument": "--write-auto-subs",
+      "is_boolean_flag": true,
+      "value": false
+    }
+  },
+  "Playlists": {
+    "split-into-threads": {
+      "index": 1,
+      "section": "Processing",
+      "renderer": "hidden",
+      "title": "Split playlist processing into separate threads",
+      "description": "Split playlist processing into separate threads",
+      "command": "pre-yt-dlp",
+      "value": false
+    },
+    "prompt-for-playlist": {
+      "index": 2,
+      "section": "Filtering",
+      "renderer": "boolean",
+      "title": "Prompt for playlist download",
+      "description": "Parse the contents of a playlist URL before downloading to allow you to select and deselect videos to download",
+      "command": "vesper",
+      "argument": "--playlist-items",
+      "value": true
+    },
+    "break-on-existing": {
+      "index": 3,
+      "section": "Filtering",
+      "renderer": "boolean",
+      "title": "Break on existing",
+      "description": "Stop downloading a playlist if a video already exists",
+      "command": "yt-dlp",
+      "is_boolean_flag": true,
+      "argument": "--break-on-existing",
+      "value": false
+    },
+    "ignore-errors": {
+      "index": 4,
+      "section": "Processing",
+      "renderer": "boolean",
+      "title": "Ignore errors",
+      "description": "Continue on download errors, for example to skip unavailable videos in a playlist",
+      "command": "yt-dlp",
+      "is_boolean_flag": true,
+      "argument": "--ignore-errors",
+      "value": true
+    },
+    "concat-playlists": {
+      "index": 5,
+      "section": "Processing",
+      "renderer": "select",
+      "title": "Concatenate playlists policy",
+      "description": "Concatenate playlists into a single file.",
+      "command": "yt-dlp",
+      "options": [
+        "disabled",
+        "never",
+        "always",
+        "multi_video"
+      ],
+      "ignore_value": "disabled",
+      "argument": "--concat-playlist",
+      "value": "disabled"
+    },
+    "playlist-reverse": {
+      "index": 6,
+      "section": "Processing",
+      "renderer": "boolean",
+      "title": "Reverse playlist items",
+      "description": "Download playlist items in reverse order",
+      "command": "yt-dlp",
+      "argument": "--playlist-reverse",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "abort-on-error": {
+      "index": 7,
+      "section": "Processing",
+      "renderer": "boolean",
+      "title": "Abort on error",
+      "description": "Abort downloading of further videos if an error occurs.  Disabling this could cause Vesper to show an Error status while still downloading other videos in the list.",
+      "command": "yt-dlp",
+      "argument": "--abort-on-error",
+      "is_boolean_flag": true,
+      "value": false
+    }
+  },
+  "Scripts": {
+    "pre-script": {
+      "index": 1,
+      "section": "Scripts",
+      "renderer": "script",
+      "title": "Pre-download script",
+      "description": "Commands to execute before downloading.  Each line will be executed as a separate command. Special variables include <code>$url</code>",
+      "command": "prescript",
+      "is_boolean_flag": false,
+      "value": [],
+      "ignore_value": []
+    },
+    "post-script": {
+      "index": 2,
+      "section": "Scripts",
+      "renderer": "script",
+      "title": "Post-download script",
+      "description": "Commands to execute after downloading. Each line will be executed as a separate command. Special variables include <code>$url</code>, <code>$title</code>, <code>$error</code>, <code>$filename</code>, <code>$output_directory</code>",
+      "command": "postscript",
+      "is_boolean_flag": false,
+      "value": [],
+      "ignore_value": []
+    }
+  },
+  "Advanced": {
+    "enable-pro-mode": {
+      "index": 99,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Enable Pro Mode",
+      "description": "Pro Mode will enable additional options and features that may be overwhelming for new users.  If you know what you're doing and want more out of Vesper, enable Pro Mode.",
+      "command": "vesper",
+      "value": false,
+      "is_global": true
+    },
+    "enable-ytdlp-update": {
+      "index": 1,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Keep YT-DLP up to date",
+      "description": "When enabled, Vesper will automatically update yt-dlp on application start",
+      "command": "vesper",
+      "value": true,
+      "is_global": true
+    },
+    "yt-dlp-update-branch": {
+      "index": 2,
+      "section": "Base Options",
+      "renderer": "select",
+      "title": "YT-DLP Update Branch",
+      "description": "The branch of yt-dlp to update to.  This can be a branch name, tag, or commit hash.",
+      "command": "vesper",
+      "options": [
+        "master",
+        "nightly",
+        "stable"
+      ],
+      "value": "nightly",
+      "is_global": true,
+      "requires_config": "advanced.enable-pro-mode",
+      "info_tip": "After changing this value, you'll need to restart Vesper with the <code>Keep YT-DLP up to date</code> option enabled for the change to take effect OR you can manually update yt-dlp with the latest configurations in Vesper's Tools menu."
+    },
+    "yt-dlp-update-tag": {
+      "index": 3,
+      "section": "Base Options",
+      "renderer": "string",
+      "title": "YT-DLP Update Tag",
+      "description": "The tag of yt-dlp to update to.  For example, 2023.07.06",
+      "command": "vesper",
+      "value": "latest",
+      "is_global": true,
+      "requires_config": "advanced.enable-pro-mode",
+      "info_tip": "After changing this value, you'll need to restart Vesper with the <code>Keep YT-DLP up to date</code> option enabled for the change to take effect OR you can manually update yt-dlp with the latest configurations in Vesper's Tools menu."
+    },
+    "yt-dlp-simulate": {
+      "index": 4,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Simulate YT-DLP",
+      "description": "Do not download the video, only simulate the download",
+      "command": "yt-dlp",
+      "argument": "--simulate",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "use-custom-ffmpeg": {
+      "index": 5,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Use Custom FFmpeg",
+      "description": "Enable this option if you would like to customize the location of your ffmpeg location",
+      "command": "vesper",
+      "is_global": true,
+      "is_boolean_flag": false,
+      "value": false
+    },
+    "yt-dlp-ffmpeg-directory": {
+      "index": 6,
+      "section": "Base Options",
+      "renderer": "directory",
+      "title": "FFmpeg Directory",
+      "description": "The directory where FFmpeg is located.  This is used to download videos in the best quality.",
+      "command": "yt-dlp",
+      "is_global": true,
+      "argument": "--ffmpeg-location",
+      "value": "~/.vesper",
+      "requires_config": "advanced.use-custom-ffmpeg",
+      "requires_config_value": true
+    },
+    "mac-custom-yt-dlp-banner": {
+      "index": 7,
+      "section": "Base Options",
+      "renderer": "notice-text",
+      "title": "Running YT-DLP on Mac OS",
+      "description": "<div style=\"color:red\">You are using the Mac version of Vesper and may notice that yt-dlp takes a few seconds to start each download.  This is due to the way yt-dlp is packaged into a single binary.  A workaround is to use a custom yt-dlp location after installing yt-dlp with Homebrew.  To do this, enable the <code>Use Custom YT-DLP</code> option and set the location to <code>/usr/local/bin/yt-dlp</code> on Intel or <code>/opt/homebrew/bin/yt-dlp</code> on Silicon.  <strong>Please note</strong> that if you decide to use this option, Vesper will not be able to automatically update yt-dlp for you.  You would need to maintain yt-dlp manually with Homebrew.</div>",
+      "command": "vesper",
+      "requires_os": "mac"
+    },
+    "yt-dlp-use-custom": {
+      "index": 8,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Use Custom YT-DLP",
+      "description": "Enable this option if you would like to customize the location of your yt-dlp location.  You will need to restart Vesper for this to take effect.",
+      "command": "vesper",
+      "is_boolean_flag": false,
+      "is_global": true,
+      "value": false
+    },
+    "yt-dlp-location": {
+      "index": 9,
+      "section": "Base Options",
+      "renderer": "file-open",
+      "title": "YT-DLP location",
+      "description": "The location of yt-dlp or other youtube-dl compatible downloader.  NOTE:  Vesper was built with yt-dlp in mind and may not work with other downloaders.  If you use a project that is forked from youtube-dl, you can try using it here.",
+      "command": "vesper",
+      "is_global": true,
+      "value": "~/.vesper/yt-dlp",
+      "requires_config": "advanced.yt-dlp-use-custom"
+    },
+    "yt-dlp-verbose-logs": {
+      "index": 10,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Enable Verbose Logs",
+      "description": "Enable verbose logs for yt-dlp.  This will show more information in the logs and may help with debugging issues.",
+      "info_tip": "This can be helpful for debugging issues with yt-dlp if there is not enough information in the default logs. It is recommended to enable this option only when you are experiencing issues with yt-dlp and need more information. Once you have resolved the issue, you can disable this option to reduce the amount of logs generated. Vesper may have some issues parsing verbose logs, so it is recommended to disable this option unless you are experiencing issues with yt-dlp.",
+      "command": "yt-dlp",
+      "include_in_metadata_fetch": true,
+      "argument": "--verbose",
+      "is_boolean_flag": true,
+      "value": false
+    },
+    "custom-arguments": {
+      "index": 20,
+      "section": "Base Options",
+      "renderer": "custom-args",
+      "title": "Custom Arguments",
+      "description": "Add custom arguments to the yt-dlp command.  This is useful for adding additional options that are not available in Vesper.  Click the + button to add a new argument. Each argument may have an optional value.  If the argument is a boolean flag, leave the value empty.",
+      "command": "yt-dlp",
+      "argument": "",
+      "value": "",
+      "ignore_value": ""
+    },
+    "use-custom-jsruntime": {
+      "index": 22,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Use Custom JavaScript Runtime",
+      "description": "Enable this option if you would like to customize the JavaScript runtime used by yt-dlp for sites that require JavaScript to extract video information.",
+      "command": "vesper",
+      "is_boolean_flag": false,
+      "is_global": true,
+      "value": false
+    },
+    "deno-jsruntime": {
+      "index": 23,
+      "section": "Base Options",
+      "renderer": "file-open",
+      "title": "Deno Runtime",
+      "description": "The JavaScript runtime to use for sites that require JavaScript to extract video information.  By default, yt-dlp uses Deno. You can specify a custom location for Deno or another JavaScript runtime here. Leave blank if you do not want to specify a Deno runtime.",
+      "command": "yt-dlp",
+      "argument": "--js-runtimes",
+      "value_prefix": "deno:",
+      "requires_config": "advanced.use-custom-jsruntime",
+      "requires_config_value": true,
+      "value": "",
+      "is_global": true,
+      "clearable": true,
+      "ignore_value": ""
+    },
+    "node-jsruntime": {
+      "index": 23,
+      "section": "Base Options",
+      "renderer": "file-open",
+      "title": "Node.js Runtime",
+      "description": "The JavaScript runtime to use for sites that require JavaScript to extract video information.  By default, yt-dlp uses Deno. You can specify a custom location for Deno or another JavaScript runtime here. Leave blank if you do not want to specify a Node.js runtime.",
+      "command": "yt-dlp",
+      "argument": "--js-runtimes",
+      "value_prefix": "node:",
+      "requires_config": "advanced.use-custom-jsruntime",
+      "requires_config_value": true,
+      "value": "",
+      "is_global": true,
+      "clearable": true,
+      "ignore_value": ""
+    },
+    "bun-jsruntime": {
+      "index": 23,
+      "section": "Base Options",
+      "renderer": "file-open",
+      "title": "Bun Runtime",
+      "description": "The JavaScript runtime to use for sites that require JavaScript to extract video information.  By default, yt-dlp uses Deno. You can specify a custom location for Deno or another JavaScript runtime here. Leave blank if you do not want to specify a Bun runtime.",
+      "command": "yt-dlp",
+      "argument": "--js-runtimes",
+      "value_prefix": "bun:",
+      "requires_config": "advanced.use-custom-jsruntime",
+      "requires_config_value": true,
+      "value": "",
+      "is_global": true,
+      "clearable": true,
+      "ignore_value": ""
+    },
+    "disable-jsruntimes": {
+      "index": 27,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Disable JavaScript Runtimes",
+      "description": "Disable the use of JavaScript runtimes for extracting video information.  This will also ignore any custom JavaScript runtime specified above if enabled.",
+      "command": "yt-dlp",
+      "argument": "--no-js-runtimes",
+      "is_boolean_flag": true,
+      "ignore_value": false,
+      "is_global": true,
+      "value": false
+    },
+    "remote-components": {
+      "index": 28,
+      "section": "Base Options",
+      "renderer": "select",
+      "title": "Remote Components",
+      "description": "Specify remote components to  allow yt-dlp to fetch when required. By default, no remote components are allowed.",
+      "command": "yt-dlp",
+      "argument": "--remote-components",
+      "options": [
+        "none",
+        "ejs:npm",
+        "ejs:github"
+      ],
+      "is_global": true,
+      "ignore_value": "none",
+      "value": "none"
+    },
+    "feedback-disabled": {
+      "index": 30,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Disable Feedback",
+      "description": "The rating control in the bottom left corner of the application will be hidden, disabling the ability to provide feedback.  This is simply to remove the hearts from the UI if you find them annoying.",
+      "command": "vesper",
+      "is_global": true,
+      "value": false
+    },
+    "help-notes-disabled": {
+      "index": 50,
+      "section": "Base Options",
+      "renderer": "boolean",
+      "title": "Disable Help Notes",
+      "description": "By default, Vesper may show some help notes in the UI to help you understand yt-dlp configurations.  If you find these notes annoying or don't need help, flip this switch to disable them.",
+      "command": "vesper",
+      "is_global": true,
+      "value": false
+    },
+    "themes-unlocked": {
+      "index": 99,
+      "section": "Base Options",
+      "renderer": "hidden",
+      "title": "Unlock Themes",
+      "description": "Hidden configuration that unlocks upon donation as a thank you for supporting the project",
+      "command": "vesper",
+      "is_global": true,
+      "is_boolean_flag": false,
+      "value": false
+    }
+  }
+}
