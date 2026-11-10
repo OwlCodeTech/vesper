@@ -36,6 +36,20 @@ test("history records capture task state and persist across reload", () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test("corrupt history falls back safely and saves atomically", () => {
+  const { dir, file } = tempFile();
+  fs.writeFileSync(file, "{broken");
+  const store = new DownloadHistoryStore(file);
+  assert.deepEqual(store.list(), []);
+  store.upsert(recordFromTask(makeTask("https://example.com/recovered", "complete")));
+  const reloaded = new DownloadHistoryStore(file);
+  assert.equal(reloaded.list().length, 1);
+  assert.equal(reloaded.list()[0].url, "https://example.com/recovered");
+  const leftovers = fs.readdirSync(dir).filter((name) => name.includes(".tmp-"));
+  assert.deepEqual(leftovers, []);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test("history maps active states to interrupted and supports remove and clear", () => {
   const { dir, file } = tempFile();
   const store = new DownloadHistoryStore(file);

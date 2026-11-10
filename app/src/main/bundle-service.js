@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const os = require("os");
 const { exportBundle, readBundle, applyBundle, isPathSetting, fromPortablePath } = require("./bundle");
+const { atomicWriteFile } = require("./atomic-file");
 
 class BundleService {
   constructor(options) {
@@ -93,7 +94,7 @@ class BundleService {
       appVersion: this.appVersion,
       homeDir: this.homeDir,
     });
-    fs.writeFileSync(options.filePath, JSON.stringify(bundle, null, 2), "utf8");
+    atomicWriteFile(options.filePath, JSON.stringify(bundle, null, 2), { encoding: "utf8" });
     return { ok: true, filePath: options.filePath };
   }
 

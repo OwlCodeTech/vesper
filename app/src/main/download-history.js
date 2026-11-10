@@ -2,6 +2,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { atomicWriteFile, readJsonFile } = require("./atomic-file");
 
 const TERMINAL_STATES = new Set(["complete", "error", "canceled", "interrupted"]);
 const ACTIVE_STATES = new Set(["ready", "downloading", "preprocessing", "paused"]);
@@ -31,20 +32,13 @@ class DownloadHistoryStore {
   }
 
   load() {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(this.filePath, "utf8"));
-      if (!Array.isArray(parsed)) return [];
-      return parsed.filter((item) => item && item.id && item.url).slice(0, this.limit);
-    } catch {
-      return [];
-    }
+    const parsed = readJsonFile(this.filePath, []);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item) => item && item.id && item.url).slice(0, this.limit);
   }
 
   save() {
-    fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
-    const temp = this.filePath + ".tmp";
-    fs.writeFileSync(temp, JSON.stringify(this.records, null, 2));
-    fs.renameSync(temp, this.filePath);
+    atomicWriteFile(this.filePath, JSON.stringify(this.records, null, 2), { encoding: "utf8" });
   }
 
   list() {
