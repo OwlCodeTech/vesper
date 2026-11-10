@@ -121,6 +121,16 @@ test("media-library filters are persisted and restored", () => {
   assert.match(renderer, /saveLibraryViewState\(\);/);
 });
 
+test("library settings IPC returns data while retaining legacy events", () => {
+  const ipc = fs.readFileSync(path.join(__dirname, "..", "src", "main", "ipc.js"), "utf8");
+  const settingsBlock = ipc.slice(ipc.indexOf('"db:getAllLibrarySettings"'), ipc.indexOf('"db:getLibrarySettingValue"'));
+  assert.match(settingsBlock, /db:allLibrarySettingsFetched/);
+  assert.match(settingsBlock, /db:allLibrarySettingStateFetched/);
+  assert.match(settingsBlock, /return settings;/);
+  assert.match(ipc, /db:librarySettingFetched[\s\S]*?return setting \|\| null;/);
+  assert.match(ipc, /db:librarySettingSaved[\s\S]*?return result;/);
+});
+
 test("library indexes exist for large filtering and sorting", { skip: !hasSqlite }, () => {
   const { dir, db } = seed(1);
   try {

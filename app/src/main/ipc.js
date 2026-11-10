@@ -149,12 +149,13 @@ function registerIpc({ ipcMain, services, senderFor }) {
     "db:getAllLibrarySettings": (event) => {
       const settings = services.database.getAllLibrarySettings();
       event.sender?.send?.("db:allLibrarySettingsFetched", settings);
-      return undefined;
+      // 同时返回数据，兼容直接 await 的自写界面。
+      return settings;
     },
     "db:getAllLibrarySettingState": (event) => {
       const settings = services.database.getAllLibrarySettings();
       event.sender?.send?.("db:allLibrarySettingStateFetched", settings);
-      return undefined;
+      return settings;
     },
     "db:getLibrarySettingValue": (_event, key, fallback) => services.database.getLibrarySetting(key)?.value ?? fallback,
     "db:relocateFile": async (event, hash, filePath) => {
@@ -248,13 +249,13 @@ function registerIpc({ ipcMain, services, senderFor }) {
     "db:getLibrarySetting": (event, key) => {
       const setting = services.database.getLibrarySetting(key);
       event.sender?.send?.("db:librarySettingFetched", key, setting);
-      return undefined;
+      return setting || null;
     },
     "db:saveLibrarySetting": (event, key, value) => {
       const result = services.database.saveLibrarySetting(key, value);
       event.sender?.send?.("db:librarySettingSaved", key, value);
       event.sender?.send?.("db:allLibrarySettingStateFetched", services.database.getAllLibrarySettings());
-      return undefined;
+      return result;
     },
     "db:getAllTags": () => services.library.getAllTags(),
     "db:getAllCategories": () => services.library.getAllCategories(),

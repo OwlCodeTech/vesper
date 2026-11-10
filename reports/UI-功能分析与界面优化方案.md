@@ -1800,7 +1800,7 @@ flowchart LR
 | 旧环境变量 | `STACHER_*` 继续兼容，同时新增 `VESPER_*` 优先 |
 | 旧配置包 | 旧 `stacher-config-bundle` 仍可导入，新导出使用 `vesper-config-bundle` |
 | 测试 | 新增旧库复用、新库命名、数据目录选择和通道一致性测试；共 83 个测试文件、296 个用例通过 |
-| 产物 | 98,253,724 字节；SHA256 `AD99F5054DE3D64C77786A5D3F4B595B69EE2619F3756E5A3322A350F4AFF598` |
+| 产物 | 98,253,432 字节；SHA256 `FDE0E137E89AB3481ADB407096807624D023A633BC2F47410706AC57DD5CA49C` |
 | 实机兼容验证 | 全新目录仅放旧 `stacher.db`：启动后媒体库显示 1 条媒体，标签 `legacy-verify-tag` 保留 |
 | 截图 | `reports/assets/ui-20261109/45-vesper-brand.png` |
 
@@ -2210,6 +2210,17 @@ flowchart LR
 | 容错 | 历史文件损坏时自动回退为空列表，不阻塞启动；下一次写入会恢复为有效 JSON |
 | 实测 | 写入损坏的 `download-history.json` 后启动应用：主窗口正常打开、下载页显示空状态、无启动错误 |
 | 测试 | 新增“损坏历史安全回退且无临时文件残留”用例；测试总数增至 343 |
+
+### 15.2.80 打包产物实机启动与设置 IPC 一致性（追加）
+
+| 项目 | 结果 |
+|---|---|
+| 打包启动 | 直接运行 `dist/win-unpacked/Vesper.exe`，非源码 Electron；主窗口成功加载打包目录下的界面 |
+| 数据目录 | 全新临时目录自动创建 `storage/vesper.db`，下载状态与媒体库查询均正常返回 |
+| 问题 | `db:getAllLibrarySettings`、`db:getAllLibrarySettingState`、`db:getLibrarySetting`、`db:saveLibrarySetting` 只发事件并返回 undefined；直接 await 的界面会拿到空值 |
+| 修复 | 4 个接口改为“事件 + 返回值”双通道，原事件式界面保持兼容；19 项设置读取与保存实测正常 |
+| 验证 | 打包版主窗口、媒体库页、数据库创建、设置数据均通过；截图 `reports/assets/ui-20261110/68-packaged-launch.png` |
+| 测试 | 新增设置 IPC 返回契约用例；测试总数增至 344 |
 
 ### 15.3 尚未完成
 
