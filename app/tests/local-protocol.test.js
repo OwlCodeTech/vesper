@@ -31,6 +31,10 @@ test("local protocol serves HEAD and range GET", async () => {
 
 test("local protocol resolves Electron-normalized windows drive URLs", () => {
   if (process.platform !== "win32") return;
-  assert.equal(localUrlToPath("local://f/Codex/stacher_reverse/test-media/sample-5s.mp4"), "F:" + String.fromCharCode(92) + "Codex" + String.fromCharCode(92) + "stacher_reverse" + String.fromCharCode(92) + "test-media" + String.fromCharCode(92) + "sample-5s.mp4");
-  assert.equal(localUrlToPath("local://F:/Codex/stacher_reverse/test-media/sample-5s.mp4"), "F:" + String.fromCharCode(92) + "Codex" + String.fromCharCode(92) + "stacher_reverse" + String.fromCharCode(92) + "test-media" + String.fromCharCode(92) + "sample-5s.mp4");
+  const expected = path.normalize(path.join(os.tmpdir(), "vesper-local-protocol", "sample-5s.mp4"));
+  const normalized = expected.replace(/\\/g, "/");
+  const drive = normalized.slice(0, 1).toLowerCase();
+  const rest = normalized.slice(2);
+  assert.equal(localUrlToPath("local://" + drive + rest), expected);
+  assert.equal(localUrlToPath("local://" + normalized), expected);
 });

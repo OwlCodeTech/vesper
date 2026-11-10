@@ -53,7 +53,7 @@ test("paired mobile devices can access the library without a license", async () 
     getLibraryByPage: () => ({ results: [{ hash: "h1", title: "Video" }], total_count: 1, total_pages: 1, current_page: 1 }),
     getAllTags: () => ["tag1"],
     getAllCategories: () => ["cat1"],
-    getLibraryItem: (hash) => hash === "h1" ? { id: 1, hash: "h1", title: "Video", filename: "F:/Codex/stacher_reverse/test-media/sample-5s.mp4", thumbnail: null } : null,
+    getLibraryItem: (hash) => hash === "h1" ? { id: 1, hash: "h1", title: "Video", filename: path.join(__dirname, "..", "..", "test-media", "sample-5s.mp4"), thumbnail: null } : null,
     getPointsOfInterestForPlaylist: () => [{ id: 1, title: "Start" }],
   };
   const server = new LocalServerService({ port: 0, deviceStore: store, pairing, services: { library } });

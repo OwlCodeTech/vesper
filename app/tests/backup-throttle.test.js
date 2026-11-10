@@ -26,7 +26,7 @@ test("backup progress is throttled to 200ms like original", async () => {
   const phases = [...new Set(emitted.map((e) => e.phase))];
   assert.ok(phases.includes("snapshot") && phases.includes("compress"));
   db.close();
-  fs.writeFileSync(path.join("F:/Codex/stacher_reverse/reports", "backup-throttle.json"), JSON.stringify({ ok: true, emissions: emitted.length, phases }, null, 2));
+  fs.writeFileSync(path.join(__dirname, "..", "..", "reports", "backup-throttle.json"), JSON.stringify({ ok: true, emissions: emitted.length, phases }, null, 2));
 });
 
 test("throttle still emits done event immediately", async () => {

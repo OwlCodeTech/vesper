@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-10T07:42:13.818Z",
+  "generatedAt": "2026-11-10T07:52:03.171Z",
   "ok": true,
   "tests": {
     "files": 95,
@@ -34,7 +34,7 @@
         "pass": 316,
         "fail": 0
       },
-      "ms": 1792
+      "ms": 1691
     },
     {
       "name": "original-host-scan",
@@ -43,7 +43,7 @@
         "files": 199,
         "findings": 0
       },
-      "ms": 109
+      "ms": 124
     },
     {
       "name": "packaged-content",
@@ -53,7 +53,7 @@
         "required": 6,
         "findings": 0
       },
-      "ms": 124
+      "ms": 118
     },
     {
       "name": "packaged-source-current",
@@ -61,7 +61,7 @@
       "detail": {
         "files": 95
       },
-      "ms": 34
+      "ms": 35
     },
     {
       "name": "artifact-integrity",
@@ -71,7 +71,7 @@
         "sizeBytes": 98251602,
         "sha256": "b9beb52baa7f87db99cf8a03492686906814882172aef0a9f15978d8be9dd30f"
       },
-      "ms": 209
+      "ms": 216
     }
   ]
 }

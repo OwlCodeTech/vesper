@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "events": [
+    "config:loaded",
+    "config:updated"
+  ],
+  "ffmpegCalls": []
+}

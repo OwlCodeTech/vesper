@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "calls": {
+    "save": 1,
+    "open": 1,
+    "message": 0
+  },
+  "phases": [
+    "snapshot",
+    "compress",
+    "validate"
+  ]
+}

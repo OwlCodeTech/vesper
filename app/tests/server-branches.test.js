@@ -101,5 +101,5 @@ test("server runTool share + pairing branches behave like original", async () =>
   const stopped = await run("stop_server");
   assert.equal(stopped.success, true);
   await server.stop();
-  fs.writeFileSync("F:/Codex/stacher_reverse/reports/server-branches.json", JSON.stringify({ ok: true, port, shareToken: shared.data.token, devices: devices.data.length }, null, 2));
+  fs.writeFileSync(path.join(__dirname, "..", "..", "reports", "server-branches.json"), JSON.stringify({ ok: true, port, shareToken: shared.data.token, devices: devices.data.length }, null, 2));
 });

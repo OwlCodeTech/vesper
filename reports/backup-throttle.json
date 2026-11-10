@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "emissions": 2,
+  "phases": [
+    "snapshot",
+    "compress"
+  ]
+}

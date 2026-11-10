@@ -52,7 +52,7 @@ test("backup restore uses original dialog semantics and relaunch flag", async ()
   assert.ok(progress.some((state) => state.phase === "snapshot" || state.phase === "compress"));
 
   db.close();
-  fs.writeFileSync(path.join("F:/Codex/stacher_reverse/reports", "backup-dialog.json"), JSON.stringify({ ok: true, calls, phases: progress.map((p) => p.phase) }, null, 2));
+  fs.writeFileSync(path.join(__dirname, "..", "..", "reports", "backup-dialog.json"), JSON.stringify({ ok: true, calls, phases: progress.map((p) => p.phase) }, null, 2));
 });
 
 test("restore invalid file returns original error message", async () => {

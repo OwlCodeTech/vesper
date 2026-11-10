@@ -81,5 +81,5 @@ test("config lifecycle: load event, update broadcast, delete protection", async 
   assert.equal(updated, undefined);
   assert.ok(events.some((entry) => entry[0] === "config:updated"));
 
-  fs.writeFileSync("F:/Codex/stacher_reverse/reports/config-lifecycle.json", JSON.stringify({ ok: true, events: events.map((e) => e[0]), ffmpegCalls }, null, 2));
+  fs.writeFileSync(path.join(__dirname, "..", "..", "reports", "config-lifecycle.json"), JSON.stringify({ ok: true, events: events.map((e) => e[0]), ffmpegCalls }, null, 2));
 });
