@@ -136,7 +136,8 @@ function registerIpc({ ipcMain, services, senderFor }) {
     "db:getLibraryGrouped": (event, configuration, groupBy, page, pageSize, search, tags, categories, sort, direction, filters) => {
       const result = services.library.getLibraryGroupedByPage(configuration, groupBy, page, pageSize, search, tags, categories, sort, direction, filters);
       event.sender?.send?.("db:libraryGroupedDataFetched", configuration || [], groupBy, result);
-      return undefined;
+      // 同时返回结果，供自写界面直接 await；原版界面仍使用事件。
+      return result;
     },
     "db:getGroupItems": (_event, configuration, groupBy, groupKey, page, pageSize, search, tags, categories, sort, direction) => services.library.getItemsForGroup(configuration, groupBy, groupKey, page, pageSize, search, tags, categories, sort, direction),
     "db:fetchInfoJson": (_event, filePath) => services.library.getInfoJson(filePath),

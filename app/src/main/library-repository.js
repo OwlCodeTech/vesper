@@ -29,8 +29,45 @@ class LibraryRepository {
   }
 
 
+  enrichTaxonomy(items) {
+    if (!Array.isArray(items) || !items.length) return items;
+    const byHash = new Map(items.map((item) => [item.hash, item]));
+    const hashes = [...byHash.keys()];
+    const chunkSize = 800;
+    for (let offset = 0; offset < hashes.length; offset += chunkSize) {
+      const chunk = hashes.slice(offset, offset + chunkSize);
+      const marks = chunk.map(() => "?").join(",");
+      const tagRows = this.db.prepare("SELECT tl.libraryId, t.tag FROM tag_links tl JOIN tags t ON t.id=tl.tagId WHERE tl.libraryId IN (" + marks + ")").all(...chunk);
+      const categoryRows = this.db.prepare("SELECT cl.libraryId, c.category FROM category_links cl JOIN categories c ON c.id=cl.categoryId WHERE cl.libraryId IN (" + marks + ")").all(...chunk);
+      for (const row of tagRows) {
+        const item = byHash.get(row.libraryId);
+        if (item) item.tags = [...new Set([...(Array.isArray(item.tags) ? item.tags : []), row.tag])];
+      }
+      for (const row of categoryRows) {
+        const item = byHash.get(row.libraryId);
+        if (item) item.categories = [...new Set([...(Array.isArray(item.categories) ? item.categories : []), row.category])];
+      }
+    }
+    return items;
+  }
+
+  getAllLibraryItems(options = {}) {
+    // 分组视图需要完整数据集；单页接口有 500 条上限，不能直接用它做全量统计。
+    const pageSize = Math.min(500, Math.max(1, Number(options.pageSize) || 500));
+    const items = [];
+    let page = 1;
+    while (page <= 100000) {
+      const result = this.getLibraryByPage({ ...options, page, pageSize });
+      items.push(...result.items);
+      if (!result.hasMore || !result.items.length) break;
+      page += 1;
+    }
+    return items;
+  }
+
   getLibraryGroupedByPage(configuration, groupBy, page = 1, pageSize = 50, search = "", tags = [], categories = [], sort = "createdAt", direction = "DESC", filters = null) {
-    const source = this.getLibraryByPage({ configuration, page: 1, pageSize: 100000, search, tags, categories, sort, direction, filters });
+    const sourceItems = this.getAllLibraryItems({ configuration, search, tags, categories, sort, direction, filters });
+    const source = { items: sourceItems };
     const day = (value) => {
       const date = new Date(value);
       return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
@@ -87,7 +124,9 @@ class LibraryRepository {
     return {
       groups: paged,
       recentItems,
+      total_items: source.items.length,
       total_groups: groups.length,
+      paged_group_count: paged.length,
       total_pages: Math.max(1, Math.ceil(groups.length / safeSize)),
       current_page: safePage,
       groupBy,
@@ -95,7 +134,7 @@ class LibraryRepository {
   }
 
   getItemsForGroup(configuration, groupBy, groupKey, page = 1, pageSize = 100000, search = "", tags = [], categories = [], sort = "createdAt", direction = "DESC") {
-    const all = this.getLibraryByPage({ configuration, page: 1, pageSize: 100000, search, tags, categories, sort, direction });
+    const all = { items: this.getAllLibraryItems({ configuration, search, tags, categories, sort, direction }) };
     const predicate = {
       uploader: (item) => (item.uploader || item.channel || "__unknown__") === groupKey,
       tag: (item) => Array.isArray(item.tags) && item.tags.includes(groupKey),
@@ -160,7 +199,9 @@ class LibraryRepository {
   }
 
   getLibraryItemByUrl(url) {
-    return this.hydrate(this.db.prepare("SELECT * FROM playlist WHERE url = ?").get(url));
+    const item = this.hydrate(this.db.prepare("SELECT * FROM playlist WHERE url = ?").get(url));
+    if (!item) return null;
+    return this.enrichTaxonomy([item])[0];
   }
 
   getItemsWithRemoteThumbnails() {
@@ -259,7 +300,9 @@ class LibraryRepository {
   }
 
   getLibraryItem(hash) {
-    return this.hydrate(this.db.prepare("SELECT * FROM playlist WHERE hash = ?").get(hash));
+    const item = this.hydrate(this.db.prepare("SELECT * FROM playlist WHERE hash = ?").get(hash));
+    if (!item) return null;
+    return this.enrichTaxonomy([item])[0];
   }
 
   getPlaybackQueue(hash) {
@@ -367,6 +410,7 @@ class LibraryRepository {
       }
       return item;
     });
+    this.enrichTaxonomy(rows);
     const totalPages = Math.max(1, Math.ceil(total / safePageSize));
     return {
       results: rows,
@@ -451,7 +495,8 @@ class LibraryRepository {
 
   getDerivedItems(sourceHash) {
     if (!sourceHash) return [];
-    return this.db.prepare("SELECT * FROM playlist WHERE source_hash = ? ORDER BY generated_at DESC, createdAt DESC").all(sourceHash).map((row) => this.hydrate(row));
+    const items = this.db.prepare("SELECT * FROM playlist WHERE source_hash = ? ORDER BY generated_at DESC, createdAt DESC").all(sourceHash).map((row) => this.hydrate(row));
+    return this.enrichTaxonomy(items);
   }
 
   addManyTags(hashes, { tags = [], categories = [], mode = "append" } = {}) {

@@ -130,6 +130,21 @@ class VesperDatabase {
     for (const [name, type] of Object.entries(columns)) {
       if (!existing.has(name)) this.db.exec("ALTER TABLE playlist ADD COLUMN " + name + " " + type);
     }
+    // 旧库不一定执行过新版 schema 中的索引语句；在这里幂等补齐。
+    for (const statement of [
+      "CREATE INDEX IF NOT EXISTS idx_playlist_created ON playlist(createdAt DESC)",
+      "CREATE INDEX IF NOT EXISTS idx_playlist_parent ON playlist(parentHash, playlist_index)",
+      "CREATE INDEX IF NOT EXISTS idx_playlist_configuration ON playlist(configuration)",
+      "CREATE INDEX IF NOT EXISTS idx_playlist_favorite ON playlist(is_favorite)",
+      "CREATE INDEX IF NOT EXISTS idx_tag_links_library ON tag_links(libraryId)",
+      "CREATE INDEX IF NOT EXISTS idx_tag_links_tag ON tag_links(tagId)",
+      "CREATE INDEX IF NOT EXISTS idx_category_links_library ON category_links(libraryId)",
+      "CREATE INDEX IF NOT EXISTS idx_category_links_category ON category_links(categoryId)",
+      "CREATE INDEX IF NOT EXISTS idx_points_playlist ON points_of_interest(playlist_id, visibility)",
+      "CREATE INDEX IF NOT EXISTS idx_subtitles_playlist ON subtitles(playlist_id)",
+    ]) {
+      try { this.db.exec(statement); } catch {}
+    }
   }
 
   seedLibrarySettings() {

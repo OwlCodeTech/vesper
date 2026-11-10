@@ -12,7 +12,7 @@ const state = {
   lib: {
     items: [], page: 1, pageSize: 100, total: 0,
     search: "", type: "all", source: "all", group: "none", tag: "", category: "", favOnly: false, missingOnly: false,
-    sort: "createdAt", dir: "DESC", view: "grid", loading: false,
+    sort: "createdAt", dir: "DESC", view: "grid", loading: false, loadError: "", groups: null, groupTotal: 0,
     selecting: false, selected: new Set(), censorAge: false, highlightSearch: false, cardHover: false, recentShelf: false,
   },
   detailHash: null,
@@ -111,6 +111,21 @@ function showView(name) {
 /* ---------- 资料库数据层 ---------- */
 async function fetchLibraryPage() {
   const q = state.lib;
+  if (q.group !== "none") {
+    const grouped = await window.API.getLibraryGrouped(
+      null, q.group, q.page, 20, q.search,
+      q.tag ? [q.tag] : [], q.category ? [q.category] : [],
+      q.sort, q.dir,
+      { favorite: q.favOnly, missing: q.missingOnly, source: q.source === "all" ? null : q.source },
+    );
+    const groups = Array.isArray(grouped?.groups) ? grouped.groups : [];
+    q.groups = groups;
+    q.groupTotal = Number(grouped?.total_groups) || groups.length;
+    q.total = Number(grouped?.total_items) || groups.reduce((sum, group) => sum + (Number(group.count) || 0), 0);
+    q.items = groups.flatMap((group) => Array.isArray(group.items) ? group.items : []);
+    return;
+  }
+  q.groups = null;
   const result = await fetchViaEvent(
     () => window.API.getLibrary({
       configuration: null, page: q.page, pageSize: q.pageSize, search: q.search,
@@ -160,17 +175,17 @@ function renderLibrary() {
       if (title && !playlistTitles[item.parentHash]) playlistTitles[item.parentHash] = title;
     }
   }
-  const groups = q.group === "none" ? null : window.LibraryGroups.groupItems(visible, q.group, new Date(), playlistTitles);
+  const groups = q.group === "none" ? null : (q.groups || window.LibraryGroups.groupItems(visible, q.group, new Date(), playlistTitles));
   const entries = groups ? groups.flatMap((group) => [{ header: group }, ...group.items.map((item) => ({ item }))]) : visible.map((item) => ({ item }));
   if (!visible.length) {
     empty.classList.remove("hidden");
-    empty.textContent = q.loading ? "正在读取媒体库…" : "没有符合条件的媒体。";
+    empty.textContent = q.loading ? "正在读取媒体库…" : q.loadError ? "读取媒体库失败：" + q.loadError : "没有符合条件的媒体。";
     document.getElementById("lib-stats").textContent = "";
     document.getElementById("lib-prev").disabled = true;
     document.getElementById("lib-next").disabled = true;
   } else {
     empty.classList.add("hidden");
-    document.getElementById("lib-stats").textContent = `共 ${q.total} 项` + (groups ? ` · 当前页 ${groups.length} 组` : "") + ` · 第 ${q.page} 页`;
+    document.getElementById("lib-stats").textContent = `共 ${q.total} 项` + (groups ? ` · ${q.groupTotal || q.groups?.length || groups.length} 组` : "") + ` · 第 ${q.page} 页`;
     document.getElementById("lib-prev").disabled = q.page <= 1;
     document.getElementById("lib-next").disabled = q.page * q.pageSize >= q.total;
   }
@@ -547,6 +562,7 @@ function renderRelocationResults(results) {
 
 async function loadLibrary() {
   state.lib.loading = true;
+  state.lib.loadError = "";
   renderLibrary();
   try {
     const [censorAge, highlightSearch, cardHover, recentShelf] = await Promise.all([
@@ -560,7 +576,10 @@ async function loadLibrary() {
     state.lib.cardHover = cardHover;
     state.lib.recentShelf = recentShelf;
     await fetchLibraryPage();
-  } catch (error) { toast("媒体库读取失败：" + error.message, 3500); } finally { state.lib.loading = false; }
+  } catch (error) {
+    state.lib.loadError = String(error.message || error);
+    toast("媒体库读取失败：" + state.lib.loadError, 3500);
+  } finally { state.lib.loading = false; }
   renderLibrary();
 }
 

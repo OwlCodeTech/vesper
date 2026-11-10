@@ -184,6 +184,18 @@ CREATE VIRTUAL TABLE IF NOT EXISTS subtitles_fts
             VALUES (new.id, new.plain_text, new.lang);
         END;
 
+-- 常用筛选/排序索引：旧库通过 database.migrate() 幂等补齐，不改变数据布局。
+CREATE INDEX IF NOT EXISTS idx_playlist_created ON playlist(createdAt DESC);
+CREATE INDEX IF NOT EXISTS idx_playlist_parent ON playlist(parentHash, playlist_index);
+CREATE INDEX IF NOT EXISTS idx_playlist_configuration ON playlist(configuration);
+CREATE INDEX IF NOT EXISTS idx_playlist_favorite ON playlist(is_favorite);
+CREATE INDEX IF NOT EXISTS idx_tag_links_library ON tag_links(libraryId);
+CREATE INDEX IF NOT EXISTS idx_tag_links_tag ON tag_links(tagId);
+CREATE INDEX IF NOT EXISTS idx_category_links_library ON category_links(libraryId);
+CREATE INDEX IF NOT EXISTS idx_category_links_category ON category_links(categoryId);
+CREATE INDEX IF NOT EXISTS idx_points_playlist ON points_of_interest(playlist_id, visibility);
+CREATE INDEX IF NOT EXISTS idx_subtitles_playlist ON subtitles(playlist_id);
+
 CREATE TABLE IF NOT EXISTS meta (
             key TEXT PRIMARY KEY,
             value TEXT
