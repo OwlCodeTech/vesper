@@ -104,6 +104,14 @@ npm run verify:release
 - 大小：**98,251,602 字节**
 - SHA256：`B9BEB52BAA7F87DB99CF8A03492686906814882172AEF0A9F15978D8BE9DD30F`
 
+## 版本控制
+
+首版源码基线已提交：`ebc76f0 chore: establish Vesper baseline`。
+
+纳入版本库：`app/src`、`app/tests`、文档、报告、测试媒体与工具。
+
+不纳入版本库：`node_modules`、`app/dist`、旧构建、测试数据目录、反编译原始代码与授权分析文件。正式产物通过 Release 或本地交付单独分发。
+
 ## 相关文档
 
 - 功能分析与实施记录：`reports/UI-功能分析与界面优化方案.md`（第 14–16 节）
