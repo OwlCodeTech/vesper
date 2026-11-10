@@ -37,6 +37,23 @@ input { width:100%; padding:12px; border-radius:10px; border:1px solid var(--lin
 #player .bar button { flex:1; }
 .status { font-size:12px; color:var(--muted); text-align:center; margin-top:10px; }
 .error { color:#ff6b6b; }
+.filters { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+select { flex:1; min-width:130px; padding:12px; border-radius:10px; border:1px solid var(--line); background:#0c0e12; color:var(--text); font:inherit; }
+.chip { background:transparent; padding:12px 14px; }
+.chip.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+.pager { display:flex; align-items:center; justify-content:center; gap:10px; margin:18px 0 8px; }
+.pager button { min-width:86px; }
+.pager span { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.item { position:relative; }
+.item .badge { position:absolute; left:8px; top:8px; z-index:2; font-size:10px; padding:3px 7px; border-radius:999px; background:rgba(0,0,0,.72); color:#ffd27a; }
+.item.missing { opacity:.6; }
+.empty { text-align:center; color:var(--muted); font-size:13px; padding:36px 12px; line-height:1.6; }
+#player .top { display:flex; align-items:center; gap:10px; padding:12px 14px; background:var(--bg); border-bottom:1px solid var(--line); }
+#player .top strong { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; }
+#player .top button { padding:8px 12px; }
+#player .stage { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; background:#000; }
+#player .stage img { max-width:100%; max-height:100%; object-fit:contain; }
+#player .stage audio { width:90%; }
 </style>
 </head>
 <body>
@@ -58,27 +75,43 @@ input { width:100%; padding:12px; border-radius:10px; border:1px solid var(--lin
 
   <section id="libraryView" class="hidden">
     <div class="toolbar">
-      <input id="search" placeholder="Search library" />
-      <button id="refresh">Refresh</button>
+      <input id="search" placeholder="搜索标题、上传者或备注" autocomplete="off" />
+      <button id="refresh">刷新</button>
+    </div>
+    <div class="filters">
+      <select id="sort" aria-label="排序">
+        <option value="createdAt:DESC">最近添加</option>
+        <option value="createdAt:ASC">最早添加</option>
+        <option value="title:ASC">标题 A–Z</option>
+        <option value="duration:DESC">时长最长</option>
+      </select>
+      <button id="favorite" class="chip" aria-pressed="false">只看收藏</button>
     </div>
     <div id="libraryStatus" class="status"></div>
     <div id="libraryGrid" class="grid"></div>
+    <div class="pager">
+      <button id="prevPage" disabled>上一页</button>
+      <span id="pageInfo">第 1 页</span>
+      <button id="nextPage" disabled>下一页</button>
+    </div>
   </section>
 </main>
 
 <div id="player" class="hidden">
-  <video id="video" controls playsinline></video>
-  <div class="bar">
-    <button id="playerBack">Back</button>
-    <button id="playerOpen">Open in browser</button>
+  <div class="top">
+    <strong id="playerTitle">播放</strong>
+    <button id="playerOpen">新窗口打开</button>
+    <button id="playerBack">关闭</button>
   </div>
+  <div id="playerStage" class="stage"></div>
+  <div id="playerError" class="status error hidden"></div>
 </div>
 
 <script>
 (function () {
   "use strict";
   var STORAGE_KEY = "vesper.mobile.device";
-  var state = { device: null, items: [], page: 1, pageSize: 50, total: 0, current: null };
+  var state = { device: null, items: [], page: 1, pageSize: 50, total: 0, totalPages: 1, favorite: false, sort: "createdAt:DESC", current: null };
 
   function $(id) { return document.getElementById(id); }
   function show(id, visible) { $(id).classList.toggle("hidden", !visible); }
@@ -120,31 +153,31 @@ input { width:100%; padding:12px; border-radius:10px; border:1px solid var(--lin
   }
 
   function renderPairing(record) {
-    text("pairStatus", "Code: " + record.code + " - waiting for approval on your computer...");
+    text("pairStatus", "配对码：" + record.code + "，请在电脑上的 Vesper 中批准…");
     var timer = setInterval(async function () {
       try {
         var result = await api("/api/v1/auth/pair/poll", { method: "POST", body: { pairingId: record.pairingId } });
         if (result.data && result.data.status === "approved") {
           clearInterval(timer);
           saveDevice({ token: result.data.token, deviceId: result.data.deviceId });
-          text("pairStatus", "Paired. Loading library...");
+          text("pairStatus", "配对成功，正在加载媒体库…");
           await enterLibrary();
         } else if (result.data && result.data.status === "rejected") {
           clearInterval(timer);
-          text("pairStatus", "Pairing was rejected on the computer.", true);
+          text("pairStatus", "电脑端已拒绝配对。", true);
         } else if (result.data && result.data.status === "expired") {
           clearInterval(timer);
-          text("pairStatus", "Pairing code expired. Start again.", true);
+          text("pairStatus", "配对码已过期，请重新开始。", true);
         }
       } catch (error) {
-        if (error.status === 404) { clearInterval(timer); text("pairStatus", "Pairing expired or not found.", true); }
+        if (error.status === 404) { clearInterval(timer); text("pairStatus", "配对已过期或不存在。", true); }
       }
     }, 2000);
   }
 
   async function pair() {
     var code = ($("code").value || "").trim();
-    if (!code) { text("pairStatus", "Enter the pairing code shown in Vesper.", true); return; }
+    if (!code) { text("pairStatus", "请输入电脑上显示的配对码。", true); return; }
     $("pairButton").disabled = true;
     try {
       var result = await api("/api/v1/auth/pair/lookup", { method: "POST", body: { code: code } });
@@ -158,32 +191,62 @@ input { width:100%; padding:12px; border-radius:10px; border:1px solid var(--lin
 
   function formatDuration(seconds) {
     var value = Math.max(0, Math.round(Number(seconds) || 0));
-    var minutes = Math.floor(value / 60);
+    var hours = Math.floor(value / 3600);
+    var minutes = Math.floor((value % 3600) / 60);
     var rest = value % 60;
+    if (hours) return hours + ":" + String(minutes).padStart(2, "0") + ":" + String(rest).padStart(2, "0");
     return minutes + ":" + String(rest).padStart(2, "0");
+  }
+
+  function mediaUrl(hash, kind) {
+    var token = state.device && state.device.token ? "?token=" + encodeURIComponent(state.device.token) : "";
+    return "/api/v1/media/" + encodeURIComponent(hash) + "/" + kind + token;
+  }
+
+  function mediaKind(filename) {
+    var extension = String(filename || "").toLowerCase().split(".").pop();
+    if (["mp3", "m4a", "flac", "wav", "aac", "ogg", "opus"].indexOf(extension) >= 0) return "audio";
+    if (["jpg", "jpeg", "png", "gif", "webp", "avif", "bmp"].indexOf(extension) >= 0) return "image";
+    return "video";
   }
 
   function renderLibrary() {
     var grid = $("libraryGrid");
     grid.innerHTML = "";
-    if (!state.items.length) { text("libraryStatus", "No items in library yet."); return; }
-    text("libraryStatus", state.items.length + " of " + state.total + " items");
+    $("pageInfo").textContent = "第 " + state.page + " / " + state.totalPages + " 页";
+    $("prevPage").disabled = state.page <= 1;
+    $("nextPage").disabled = state.page >= state.totalPages;
+    if (!state.items.length) {
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = $("search").value.trim() || state.favorite ? "没有匹配的媒体。" : "媒体库还没有内容。";
+      grid.appendChild(empty);
+      text("libraryStatus", "共 " + state.total + " 项");
+      return;
+    }
+    text("libraryStatus", "共 " + state.total + " 项 · 当前第 " + state.page + " 页");
     state.items.forEach(function (item) {
       var card = document.createElement("div");
-      card.className = "item";
+      card.className = "item" + (item.file_missing ? " missing" : "");
       var image = document.createElement("img");
       image.loading = "lazy";
-      image.alt = item.title || "Untitled";
-      image.src = "/api/v1/media/" + encodeURIComponent(item.hash) + "/thumbnail";
+      image.alt = item.title || "未命名";
+      image.src = mediaUrl(item.hash, "thumbnail");
       image.onerror = function () { image.style.visibility = "hidden"; };
+      if (item.is_favorite) {
+        var badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = "收藏";
+        card.appendChild(badge);
+      }
       var meta = document.createElement("div");
       meta.className = "meta";
       var title = document.createElement("div");
       title.className = "title";
-      title.textContent = item.title || "Untitled";
+      title.textContent = item.title || "未命名";
       var sub = document.createElement("div");
       sub.className = "sub";
-      sub.textContent = (item.uploader && item.uploader !== "NA" ? item.uploader + " - " : "") + formatDuration(item.duration);
+      sub.textContent = (item.uploader && item.uploader !== "NA" ? item.uploader + " · " : "") + formatDuration(item.duration) + (item.file_missing ? " · 文件缺失" : "");
       meta.appendChild(title);
       meta.appendChild(sub);
       card.appendChild(image);
@@ -195,45 +258,71 @@ input { width:100%; padding:12px; border-radius:10px; border:1px solid var(--lin
 
   async function loadLibrary() {
     try {
-      text("libraryStatus", "Loading...");
-      var query = "?page=" + state.page + "&pageSize=" + state.pageSize + "&search=" + encodeURIComponent($("search").value || "");
+      text("libraryStatus", "正在加载…");
+      var parts = state.sort.split(":");
+      var query = "?page=" + state.page + "&pageSize=" + state.pageSize +
+        "&search=" + encodeURIComponent($("search").value || "") +
+        "&orderBy=" + encodeURIComponent(parts[0]) +
+        "&orderDir=" + encodeURIComponent(parts[1] || "DESC") +
+        (state.favorite ? "&favorite=1" : "");
       var result = await api("/api/v1/library" + query);
       var data = result.data || {};
       state.items = data.results || data.items || [];
       state.total = Number(data.total_count || data.total || state.items.length);
+      state.totalPages = Math.max(1, Number(data.total_pages || Math.ceil(state.total / state.pageSize) || 1));
+      if (state.page > state.totalPages) { state.page = state.totalPages; return loadLibrary(); }
       renderLibrary();
     } catch (error) {
       if (error.status === 401) { signOut(); return; }
-      text("libraryStatus", error.message, true);
+      text("libraryStatus", "读取失败：" + error.message, true);
     }
   }
 
   function openPlayer(item) {
     state.current = item;
-    var video = $("video");
-    video.src = "/api/v1/media/" + encodeURIComponent(item.hash) + "/stream";
-    $("title").textContent = item.title || "Vesper";
+    var stage = $("playerStage");
+    stage.innerHTML = "";
+    $("playerError").classList.add("hidden");
+    $("playerTitle").textContent = item.title || "Vesper";
+    var kind = mediaKind(item.filename);
+    var source = mediaUrl(item.hash, "stream");
+    var media;
+    if (kind === "image") {
+      media = document.createElement("img");
+      media.alt = item.title || "";
+      media.src = source;
+    } else {
+      media = document.createElement(kind === "audio" ? "audio" : "video");
+      media.controls = true;
+      media.playsInline = true;
+      media.autoplay = true;
+      media.src = source;
+    }
+    media.addEventListener("error", function () {
+      text("playerError", "无法播放该文件，可能已被移动或格式暂不支持。", true);
+    });
+    stage.appendChild(media);
     show("player", true);
-    video.play().catch(function () {});
+    if (media.play) media.play().catch(function () {});
   }
 
   async function enterLibrary() {
     show("pairView", false);
     show("libraryView", true);
     show("logout", true);
-    $("title").textContent = "Library";
+    $("title").textContent = "媒体库";
     await loadLibrary();
   }
 
   function signOut() {
     saveDevice(null);
     state.items = [];
+    state.page = 1;
     show("pairView", true);
     show("libraryView", false);
     show("logout", false);
     $("title").textContent = "Vesper Mobile";
-    $("video").pause();
-    $("video").removeAttribute("src");
+    $("playerStage").innerHTML = "";
     show("player", false);
   }
 
@@ -241,10 +330,20 @@ input { width:100%; padding:12px; border-radius:10px; border:1px solid var(--lin
   $("code").addEventListener("keydown", function (event) { if (event.key === "Enter") pair(); });
   $("refresh").addEventListener("click", loadLibrary);
   $("search").addEventListener("keydown", function (event) { if (event.key === "Enter") { state.page = 1; loadLibrary(); } });
+  $("sort").addEventListener("change", function () { state.sort = $("sort").value; state.page = 1; loadLibrary(); });
+  $("favorite").addEventListener("click", function () {
+    state.favorite = !state.favorite;
+    $("favorite").classList.toggle("active", state.favorite);
+    $("favorite").setAttribute("aria-pressed", state.favorite ? "true" : "false");
+    state.page = 1;
+    loadLibrary();
+  });
+  $("prevPage").addEventListener("click", function () { if (state.page > 1) { state.page -= 1; loadLibrary(); } });
+  $("nextPage").addEventListener("click", function () { if (state.page < state.totalPages) { state.page += 1; loadLibrary(); } });
   $("logout").addEventListener("click", signOut);
-  $("playerBack").addEventListener("click", function () { $("video").pause(); show("player", false); });
+  $("playerBack").addEventListener("click", function () { $("playerStage").innerHTML = ""; show("player", false); });
   $("playerOpen").addEventListener("click", function () {
-    if (state.current) window.open("/api/v1/media/" + encodeURIComponent(state.current.hash) + "/stream", "_blank");
+    if (state.current) window.open(mediaUrl(state.current.hash, "stream"), "_blank");
   });
 
   state.device = loadDevice();

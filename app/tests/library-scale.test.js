@@ -78,6 +78,20 @@ test("legacy tag links appear in list, detail, derived and source-filtered queri
   }
 });
 
+test("Chinese titles are searchable and multi-token search stays AND-based", { skip: !hasSqlite }, () => {
+  const { dir, db, repo } = seed(2);
+  try {
+    db.db.prepare("UPDATE playlist SET title='中文 纪录片' WHERE hash='hash-0'").run();
+    db.db.prepare("UPDATE playlist SET title='中文 教程' WHERE hash='hash-1'").run();
+    assert.equal(repo.getLibraryByPage({ search: "纪录片" }).total, 1);
+    assert.equal(repo.getLibraryByPage({ search: "中文 教程" }).total, 1);
+    assert.equal(repo.getLibraryByPage({ search: "中文" }).total, 2);
+  } finally {
+    db.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("grouped IPC returns data and the renderer uses the full grouped dataset", () => {
   const fs2 = require("fs");
   const path2 = require("path");

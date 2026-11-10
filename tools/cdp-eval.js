@@ -5,7 +5,10 @@ const WebSocket = require(require("path").join(__dirname, "..", "app", "node_mod
 const [port, expression] = process.argv.slice(2);
 (async () => {
   const targets = await (await fetch("http://127.0.0.1:" + port + "/json/list")).json();
-  const page = targets.find((t) => t.type === "page");
+  const match = process.env.CDP_MATCH;
+  const pages = targets.filter((t) => t.type === "page");
+  const page = match ? pages.find((t) => t.url.includes(match)) : pages[0];
+  if (!page) throw new Error("No matching page target");
   const socket = new WebSocket(page.webSocketDebuggerUrl);
   let id = 0;
   const pending = new Map();

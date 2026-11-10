@@ -105,7 +105,11 @@ class LocalServerService {
       else this.sendJson(response, 200, { data: { status: record.status } });
       return;
     }
-    const device = this.bearerDevice(request);
+    let device = this.bearerDevice(request);
+    if (!device && pathname.startsWith("/api/v1/media/")) {
+      // <video>/<img> 无法设置 Authorization 头，仅媒体流与缩略图允许查询参数令牌。
+      device = this.deviceStore?.findByToken?.(url.searchParams.get("token") || "") || null;
+    }
     if (!device) { this.sendJson(response, 401, { error: { code: "UNAUTHORIZED", message: "Missing or invalid bearer token" } }); return; }
     this.deviceStore.touch(device.id);
     if (pathname === "/api/v1/auth/revoke" && method === "POST") {

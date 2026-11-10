@@ -13,6 +13,7 @@ const [port, output, expression = "null"] = process.argv.slice(2);
   const page = match
     ? pages.find((target) => target.url.includes(match))
     : pages.find((target) => !target.url.includes("page=")) || pages[pages.length - 1];
+  if (!page) throw new Error("No matching page target on port " + port);
   if (!page) throw new Error("No page target on port " + port);
   const socket = new WebSocket(page.webSocketDebuggerUrl);
   let id = 0;

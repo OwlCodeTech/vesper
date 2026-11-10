@@ -1,5 +1,12 @@
 "use strict";
 
+const CJK_PATTERN = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+
+function tokenizeSearchText(input) {
+  const tokens = String(input || "").split(/[^\p{L}\p{N}]+/u).map((value) => value.toLowerCase()).filter(Boolean);
+  return tokens.filter((value) => value.length >= 2 || CJK_PATTERN.test(value)).filter((value) => !["and", "or", "not", "near"].includes(value));
+}
+
 function parseLibraryQuery(input = "", initialTags = [], initialCategories = []) {
   const filters = [];
   const params = [];
@@ -76,14 +83,14 @@ function parseLibraryQuery(input = "", initialTags = [], initialCategories = [])
     }
   });
 
-  const tokens = text.split(/[^0-9A-Za-z]+/u).map((value) => value.toLowerCase()).filter((value) => value.length >= 2 && !["and", "or", "not", "near"].includes(value));
+  const tokens = tokenizeSearchText(text);
   return { text, tokens, filters, params, tags, categories, bookmarks, subtitles, has };
 }
 
 function buildSafeFtsQuery(input, orMode = false) {
   if (!input) return null;
-  const tokens = String(input).trim().split(/[^0-9A-Za-z]+/u).map((value) => value.toLowerCase()).filter((value) => value.length >= 2 && !["and", "or", "not", "near"].includes(value));
+  const tokens = tokenizeSearchText(input);
   return tokens.length ? tokens.map((value) => (value.includes("*") ? value : value + "*")).join(orMode ? " OR " : " ") : null;
 }
 
-module.exports = { parseLibraryQuery, buildSafeFtsQuery };
+module.exports = { parseLibraryQuery, buildSafeFtsQuery, tokenizeSearchText };
