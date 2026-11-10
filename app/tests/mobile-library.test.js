@@ -23,7 +23,8 @@ function sampleLibrary(pages) {
     },
     getAllTags: () => [],
     getAllCategories: () => [],
-    getLibraryItem: (hash) => ({ id: 1, hash, title: "Video", filename: path.join(__dirname, "..", "..", "test-media", "sample-5s.mp4"), thumbnail: null }),
+    getLibraryItem: (hash) => hash === "missing" ? null : ({ id: 1, hash, title: "Video", filename: path.join(__dirname, "..", "..", "test-media", "sample-5s.mp4"), thumbnail: null }),
+    getPlaybackQueue: (hash) => [{ hash, title: "Episode 1", filename: "ep1.mp4", playlist_index: 1, parentHash: "p" }, { hash: hash + "-next", title: "Episode 2", filename: "ep2.mp4", playlist_index: 2, parentHash: "p" }],
     getPointsOfInterestForPlaylist: () => [],
   };
 }
@@ -90,6 +91,40 @@ test("mobile media stream accepts a query token while APIs still require the hea
     const badToken = await fetch(server.url("/api/v1/media/a/stream?token=wrong"), { headers: { Range: "bytes=0-9" } });
     assert.equal(badToken.status, 401);
   } finally { await server.stop(); }
+});
+
+test("mobile playback queue endpoint is authenticated and ordered", async () => {
+  const store = tempStore();
+  const pairing = new PairingService({ deviceStore: store });
+  const library = sampleLibrary({});
+  const server = new LocalServerService({ port: 0, deviceStore: store, pairing, services: { library } });
+  await server.start();
+  try {
+    const record = pairing.start("Phone", "Android");
+    pairing.approveByCode(record.code);
+    const token = pairing.poll(record.pairingId).issuedToken;
+    const unauthorized = await fetch(server.url("/api/v1/media/a/queue"));
+    assert.equal(unauthorized.status, 401);
+    const response = await fetch(server.url("/api/v1/media/a/queue"), { headers: { Authorization: "Bearer " + token } });
+    assert.equal(response.status, 200);
+    const payload = await response.json();
+    assert.deepEqual(payload.data.map((entry) => entry.hash), ["a", "a-next"]);
+    assert.equal(payload.data[1].playlist_index, 2);
+    assert.equal((await fetch(server.url("/api/v1/media/missing/queue"), { headers: { Authorization: "Bearer " + token } })).status, 404);
+  } finally { await server.stop(); }
+});
+
+test("mobile player exposes playlist controls and autoplay", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "src", "mobile", "index.html"), "utf8");
+  for (const id of ["playerPrev", "playerNext", "playerQueueInfo", "playerAuto", "playerQueueBar"]) {
+    assert.ok(html.includes('id="' + id + '"'), "missing mobile queue control: " + id);
+  }
+  assert.match(html, /\/queue/);
+  assert.match(html, /function playQueueItem/);
+  assert.match(html, /function navigateQueue/);
+  assert.match(html, /addEventListener\("ended"/);
+  assert.match(html, /state\.autoNext/);
+  assert.match(html, /vesper\.mobile\.autonext/);
 });
 
 test("mobile media stream remains authenticated and range-capable", async () => {

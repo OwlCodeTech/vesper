@@ -157,6 +157,13 @@ class LocalServerService {
       this.sendJson(response, 200, { data: library.getPointsOfInterestForPlaylist(item.id) });
       return;
     }
+    match = pathname.match(/^\/api\/v1\/media\/([^/]+)\/queue$/);
+    if (match && method === "GET") {
+      const item = library.getLibraryItem(decodeURIComponent(match[1]));
+      if (!item) { this.sendJson(response, 404, { error: { code: "NOT_FOUND", message: "Library item not found" } }); return; }
+      this.sendJson(response, 200, { data: library.getPlaybackQueue?.(item.hash) || [item] });
+      return;
+    }
     match = pathname.match(/^\/api\/v1\/media\/([^/]+)\/(stream|thumbnail)$/);
     if (match && method === "GET") {
       const item = library.getLibraryItem(decodeURIComponent(match[1]));

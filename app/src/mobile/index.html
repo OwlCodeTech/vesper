@@ -54,6 +54,12 @@ select { flex:1; min-width:130px; padding:12px; border-radius:10px; border:1px s
 #player .stage { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; background:#000; }
 #player .stage img { max-width:100%; max-height:100%; object-fit:contain; }
 #player .stage audio { width:90%; }
+#player .queuebar { display:flex; align-items:center; justify-content:center; gap:10px; padding:10px 12px; background:var(--bg); border-top:1px solid var(--line); }
+#player .queuebar button { min-width:72px; padding:8px 12px; }
+#player .queuebar span { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+#player .queuebar label { display:flex; align-items:center; gap:6px; margin:0; text-transform:none; letter-spacing:0; font-size:12px; color:var(--muted); }
+#player .queuebar input { width:auto; accent-color:var(--accent); }
+#player .queuebar button:disabled { opacity:.45; }
 </style>
 </head>
 <body>
@@ -105,13 +111,19 @@ select { flex:1; min-width:130px; padding:12px; border-radius:10px; border:1px s
   </div>
   <div id="playerStage" class="stage"></div>
   <div id="playerError" class="status error hidden"></div>
+  <div id="playerQueueBar" class="queuebar hidden">
+    <button id="playerPrev">上一条</button>
+    <span id="playerQueueInfo"></span>
+    <label><input id="playerAuto" type="checkbox" checked /> 连播</label>
+    <button id="playerNext">下一条</button>
+  </div>
 </div>
 
 <script>
 (function () {
   "use strict";
   var STORAGE_KEY = "vesper.mobile.device";
-  var state = { device: null, items: [], page: 1, pageSize: 50, total: 0, totalPages: 1, favorite: false, sort: "createdAt:DESC", current: null };
+  var state = { device: null, items: [], page: 1, pageSize: 50, total: 0, totalPages: 1, favorite: false, sort: "createdAt:DESC", current: null, queue: [], queueIndex: -1, autoNext: localStorage.getItem("vesper.mobile.autonext") !== "0" };
 
   function $(id) { return document.getElementById(id); }
   function show(id, visible) { $(id).classList.toggle("hidden", !visible); }
@@ -278,32 +290,69 @@ select { flex:1; min-width:130px; padding:12px; border-radius:10px; border:1px s
     }
   }
 
-  function openPlayer(item) {
+  function updateQueueControls() {
+    var total = state.queue.length;
+    var position = state.queueIndex + 1;
+    var hasQueue = total > 1 && position > 0;
+    $("playerQueueBar").classList.toggle("hidden", !hasQueue);
+    $("playerQueueInfo").textContent = hasQueue ? position + " / " + total : "";
+    $("playerPrev").disabled = !hasQueue || state.queueIndex <= 0;
+    $("playerNext").disabled = !hasQueue || state.queueIndex >= total - 1;
+    $("playerAuto").checked = state.autoNext;
+  }
+
+  function playQueueItem(index) {
+    var item = state.queue[index];
+    if (!item) return;
+    state.queueIndex = index;
     state.current = item;
+    updateQueueControls();
     var stage = $("playerStage");
     stage.innerHTML = "";
     $("playerError").classList.add("hidden");
     $("playerTitle").textContent = item.title || "Vesper";
     var kind = mediaKind(item.filename);
-    var source = mediaUrl(item.hash, "stream");
     var media;
     if (kind === "image") {
       media = document.createElement("img");
       media.alt = item.title || "";
-      media.src = source;
+      media.src = mediaUrl(item.hash, "stream");
     } else {
       media = document.createElement(kind === "audio" ? "audio" : "video");
       media.controls = true;
       media.playsInline = true;
       media.autoplay = true;
-      media.src = source;
+      media.src = mediaUrl(item.hash, "stream");
+      media.addEventListener("ended", function () {
+        if (state.autoNext && state.queueIndex < state.queue.length - 1) playQueueItem(state.queueIndex + 1);
+      });
     }
     media.addEventListener("error", function () {
       text("playerError", "无法播放该文件，可能已被移动或格式暂不支持。", true);
     });
     stage.appendChild(media);
-    show("player", true);
     if (media.play) media.play().catch(function () {});
+  }
+
+  async function openPlayer(item) {
+    state.current = item;
+    show("player", true);
+    $("playerTitle").textContent = item.title || "Vesper";
+    $("playerQueueBar").classList.add("hidden");
+    try {
+      var result = await api("/api/v1/media/" + encodeURIComponent(item.hash) + "/queue");
+      state.queue = Array.isArray(result.data) && result.data.length ? result.data : [item];
+    } catch (error) {
+      state.queue = [item];
+    }
+    state.queueIndex = state.queue.findIndex(function (entry) { return entry.hash === item.hash; });
+    if (state.queueIndex < 0) { state.queue = [item]; state.queueIndex = 0; }
+    playQueueItem(state.queueIndex);
+  }
+
+  function navigateQueue(step) {
+    var next = state.queueIndex + step;
+    if (next >= 0 && next < state.queue.length) playQueueItem(next);
   }
 
   async function enterLibrary() {
@@ -341,6 +390,12 @@ select { flex:1; min-width:130px; padding:12px; border-radius:10px; border:1px s
   $("prevPage").addEventListener("click", function () { if (state.page > 1) { state.page -= 1; loadLibrary(); } });
   $("nextPage").addEventListener("click", function () { if (state.page < state.totalPages) { state.page += 1; loadLibrary(); } });
   $("logout").addEventListener("click", signOut);
+  $("playerPrev").addEventListener("click", function () { navigateQueue(-1); });
+  $("playerNext").addEventListener("click", function () { navigateQueue(1); });
+  $("playerAuto").addEventListener("change", function () {
+    state.autoNext = $("playerAuto").checked;
+    localStorage.setItem("vesper.mobile.autonext", state.autoNext ? "1" : "0");
+  });
   $("playerBack").addEventListener("click", function () { $("playerStage").innerHTML = ""; show("player", false); });
   $("playerOpen").addEventListener("click", function () {
     if (state.current) window.open(mediaUrl(state.current.hash, "stream"), "_blank");
