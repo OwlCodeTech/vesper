@@ -6,6 +6,19 @@ const os = require("os");
 const { exportBundle, readBundle, applyBundle, isPathSetting, fromPortablePath } = require("./bundle");
 const { atomicWriteFile } = require("./atomic-file");
 
+// 配置包读写网址规则时用到的列表接口：读取时取媒体库数据库中的最新规则，push 时写回数据库。
+function createUrlPatternList(library) {
+  const items = () => library.getAllURLDetectionPatterns();
+  return {
+    get length() { return items().length; },
+    filter: (...args) => items().filter(...args),
+    map: (...args) => items().map(...args),
+    some: (...args) => items().some(...args),
+    push: (item) => { library.saveURLDetectionPattern(item); return items().length; },
+    [Symbol.iterator]: () => items()[Symbol.iterator](),
+  };
+}
+
 class BundleService {
   constructor(options) {
     this.configStore = options.configStore;
@@ -122,4 +135,4 @@ class BundleService {
   }
 }
 
-module.exports = { BundleService };
+module.exports = { BundleService, createUrlPatternList };

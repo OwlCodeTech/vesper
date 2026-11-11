@@ -3,11 +3,14 @@
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
+const { EventEmitter } = require("events");
 
 const IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp", ".gif"];
 
-class SimulatedDownload {
+// 模拟下载：与 DownloadTask 使用同样的事件（change / progress），便于在没有网络时检查界面。
+class SimulatedDownload extends EventEmitter {
   constructor(options = {}) {
+    super();
     this.id = crypto.randomUUID();
     this.mode = options.mode === "playlist" ? "playlist" : "single";
     this.fixtureDir = options.fixtureDir !== undefined ? options.fixtureDir : null;
@@ -21,14 +24,12 @@ class SimulatedDownload {
     this.sub_state = "downloading_video";
     this.metadata = { id: this.id, title: "", filename: "", thumbnail: "", is_cleared: false };
     this.status = { percent_complete: 0, current_download: 0, total_downloads: this.mode === "playlist" ? this.items.length : 1, speed: "~", eta: "~", total: "~", filename: "" };
-    this.callbacks = new Map();
     this.timer = null;
   }
 
-  on(event, callback) { this.callbacks.set(callback, event); return this; }
-  emit(event) { for (const [cb, wanted] of this.callbacks) if (wanted === event) cb(this, event); }
+  getProgressState() { return { metadata: { id: this.metadata.id }, hash: this.id, state: this.state, status: { ...this.status } }; }
   getState() { return { metadata: { ...this.metadata }, sub_state: this.sub_state, hash: this.id, file_count: 0, playlist_items: [], status: { ...this.status }, state: this.state, log: [...this.log] }; }
-  appendLog(message) { this.log.push(message); this.emit("log"); }
+  appendLog(message) { this.log.push(message); this.emit("log", message); }
 
   resolveFixtureDir(appPath = null) {
     const relative = path.join("faux-db", "faux-data", "echos-of-lumina");
@@ -80,16 +81,19 @@ class SimulatedDownload {
       this.status.total_downloads = visible.length;
       this.status.current_download = 1;
       this.status.filename = first.filename;
+      this.state = "downloading";
+      this.emit("change");
       const tick = () => {
+        if (this.state !== "downloading") return;
         this.status.percent_complete = Math.min(100, this.status.percent_complete + 25);
-        if (this.status.percent_complete >= 100) this.state = "complete";
-        this.emit("change");
+        if (this.status.percent_complete >= 100) { this.state = "complete"; this.emit("change"); }
+        else this.emit("progress", this);
         if (this.state === "complete") { clearInterval(this.timer); this.timer = null; }
       };
       return new Promise((resolve) => {
         this.timer = setInterval(tick, 20);
         const doneCheck = setInterval(() => {
-          if (this.state === "complete" || this.state === "error" || this.state === "canceled") {
+          if (["complete", "error", "canceled", "paused"].includes(this.state)) {
             clearInterval(this.timer);
             clearInterval(doneCheck);
             this.timer = null;
@@ -100,7 +104,7 @@ class SimulatedDownload {
     };
     return run();
   }
-  pause() { this.state = "paused"; this.emit("change"); }
+  pause() { if (this.timer) clearInterval(this.timer); this.timer = null; this.state = "paused"; this.emit("change"); }
   cancel() { if (this.timer) clearInterval(this.timer); this.state = "canceled"; this.emit("change"); }
   restart() {
     this.state = "ready";

@@ -24,6 +24,7 @@ class AppService {
     this.queue = options.queue;
     this.browserWindows = options.browserWindows;
     this.Notification = options.Notification || null;
+    this.onNotificationsChange = options.onNotificationsChange || null;
     this.vesperHome = options.vesperHome || require("path").join(require("os").homedir(), ".vesper");
   }
 
@@ -127,6 +128,7 @@ class AppService {
   }
 
   setNotifications(enabled, primaryWindow) {
+    this.onNotificationsChange?.(Boolean(enabled));
     if (this.notificationsEnabled === Boolean(enabled)) return { enabled: this.notificationsEnabled };
     this.notificationsEnabled = Boolean(enabled);
     if (primaryWindow) this.primaryWindowRef = primaryWindow;

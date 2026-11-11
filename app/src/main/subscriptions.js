@@ -53,6 +53,8 @@ class SubscriptionStore {
     this.intervalMs = options.intervalMs ?? 5 * 60 * 1000;
     this.timer = null;
     this.onDue = options.onDue || (() => {});
+    this.onError = options.onError || ((error) => console.error("[subscriptions] check failed:", error));
+    this.checking = false;
     fs.mkdirSync(directory, { recursive: true });
     this.deserialize();
   }
@@ -60,16 +62,25 @@ class SubscriptionStore {
   start(onDue = this.onDue) {
     this.stop();
     this.onDue = onDue;
-    this.timer = setInterval(() => {
-      try {
-        const dueItems = this.due();
-        if (dueItems.length) this.onDue(dueItems);
-      } catch {
-        this.onDue = this.onDue;
-      }
-    }, this.intervalMs);
+    this.timer = setInterval(() => this.tick(), this.intervalMs);
     if (this.timer.unref) this.timer.unref();
     return this.timer;
+  }
+
+  // 一次检查：上一轮还没跑完时跳过，避免同一订阅被重复下载；异常写日志而不是吞掉。
+  async tick() {
+    if (this.checking) return { skipped: true };
+    this.checking = true;
+    try {
+      const dueItems = this.due();
+      if (dueItems.length) await this.onDue(dueItems);
+      return { skipped: false, count: dueItems.length };
+    } catch (error) {
+      this.onError(error);
+      return { skipped: false, error };
+    } finally {
+      this.checking = false;
+    }
   }
 
   stop() {

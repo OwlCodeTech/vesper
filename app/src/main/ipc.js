@@ -609,13 +609,23 @@ function createEventForwarder(broadcast, queue, options = {}) {
 
   };
   queue.downloadQueue.forEach(attach);
-  const originalAdd = queue.addDownload.bind(queue);
-  queue.addDownload = (task) => {
-    const result = originalAdd(task);
+  const onAdded = (task) => {
     attach(task);
     broadcastStatus(task.getState());
-    return result;
   };
+  if (queue.emitsTaskAdded && typeof queue.on === "function") {
+    // DownloadQueue 入队时发出 task-added，这里只订阅，不改写 addDownload。
+    queue.on("task-added", onAdded);
+    cleanups.push(() => queue.off("task-added", onAdded));
+  } else {
+    // 兼容只提供 addDownload 的简易队列（测试替身等）。
+    const originalAdd = queue.addDownload.bind(queue);
+    queue.addDownload = (task) => {
+      const result = originalAdd(task);
+      onAdded(task);
+      return result;
+    };
+  }
   return () => cleanups.forEach((cleanup) => cleanup());
 }
 

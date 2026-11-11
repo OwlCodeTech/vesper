@@ -2,6 +2,7 @@
 
 const { spawn } = require("child_process");
 const { EventEmitter } = require("events");
+const { killProcessTree } = require("./process-tree");
 
 class DownloadError extends Error {
   constructor(message, task, options = {}) {
@@ -29,6 +30,7 @@ class YtDlpExecutor {
   constructor(options = {}) {
     this.binary = options.binary || "yt-dlp";
     this.spawn = options.spawn || spawn;
+    this.killSpawn = options.killSpawn;
   }
 
   setBinary(binary) {
@@ -90,7 +92,7 @@ class YtDlpExecutor {
         }
       });
     });
-    return { done, kill: (signal) => child.kill(signal), child };
+    return { done, kill: (signal) => killProcessTree(child, signal, { spawn: this.killSpawn }), child };
   }
 
   async runCustom(binary, args, task) {

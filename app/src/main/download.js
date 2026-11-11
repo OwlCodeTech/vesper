@@ -131,6 +131,8 @@ class DownloadTask extends EventEmitter {
       this.emit("change", this);
       this.process = await this.executor.start(this);
       const result = await this.process.done;
+      // 暂停或取消会结束进程并让 done 正常返回，此时不能把任务改成完成。
+      if (this.state === "paused" || this.state === "canceled") return;
       this.metadata = { ...this.metadata, ...(result?.metadata || {}) };
       this.status = { ...this.status, ...(result?.status || {}), percent_complete: 100 };
       if (result?.error) throw result.error;
@@ -152,7 +154,8 @@ class DownloadTask extends EventEmitter {
         if (this.listenerCount("error") > 0) this.emit("error", error, this);
       }
     } finally {
-      if (this.postscript.length) {
+      // 后置脚本只在下载真正结束（完成或失败）时执行；暂停、取消时文件尚未完成，不执行。
+      if (this.postscript.length && (this.state === "complete" || this.state === "error")) {
         const outputDirectory = this.metadata.filename ? path.dirname(this.metadata.filename) : "";
         const values = {
           "$url": this.url,
@@ -226,10 +229,17 @@ class DownloadTask extends EventEmitter {
   }
 }
 
-class DownloadQueue {
+class DownloadQueue extends EventEmitter {
   constructor(options = {}) {
+    super();
+    // 让事件转发器可以监听 task-added，而不必改写 addDownload。
+    this.emitsTaskAdded = true;
     this.downloadQueue = [];
-    this.maxConcurrentDownloads = options.maxConcurrentDownloads ?? 8;
+    this.maxConcurrentDownloads = options.maxConcurrentDownloads ?? 3;
+    // 默认在入队和任务结束时立即调度；定时器只作兜底。
+    this.autoSchedule = options.autoSchedule ?? true;
+    this.scheduled = null;
+    this.taskDefaults = {};
     this.clearFromQueueOnComplete = options.clearFromQueueOnComplete ?? false;
     this.intervalMs = options.intervalMs ?? 1000;
     this.onTick = options.onTick || null;
@@ -243,6 +253,20 @@ class DownloadQueue {
     this.sleepBlockerActive = false;
     this.timer = null;
     this.startManager();
+  }
+
+  // 新任务缺少执行器或完成回调时使用的默认值（由程序启动时设置）。
+  setTaskDefaults(defaults = {}) {
+    this.taskDefaults = { ...this.taskDefaults, ...defaults };
+  }
+
+  scheduleProcess() {
+    if (!this.autoSchedule || this.scheduled || !this.timer) return;
+    this.scheduled = setImmediate(() => {
+      this.scheduled = null;
+      this.process();
+    });
+    if (this.scheduled.unref) this.scheduled.unref();
   }
 
   setPrimaryWindow(window) {
@@ -279,6 +303,8 @@ class DownloadQueue {
   stopManager() {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+    if (this.scheduled) clearImmediate(this.scheduled);
+    this.scheduled = null;
   }
 
   process() {
@@ -289,9 +315,11 @@ class DownloadQueue {
     if (this.clearFromQueueOnComplete) {
       this.downloadQueue.filter((task) => task.state === "complete").forEach((task) => task.clear());
     }
-    const running = this.downloadQueue.filter((task) => task.state === "downloading" || task.state === "preprocessing");
-    if (running.length >= this.maxConcurrentDownloads) return;
-    const next = this.downloadQueue.find((task) => task.state === "ready");
+    const isBusy = (task) => task._queueRunning || task.state === "downloading" || task.state === "preprocessing";
+    let running = this.downloadQueue.filter(isBusy).length;
+    if (running >= this.maxConcurrentDownloads) return;
+    // 有空位就连续启动，直到并发数用满；正在执行前置脚本的任务也算占位，避免重复启动。
+    const next = this.downloadQueue.find((task) => task.state === "ready" && !task._queueRunning);
     if (!next) {
       if (this.areAllDownloadsComplete()) {
         this.endSleepBlocker();
@@ -303,15 +331,35 @@ class DownloadQueue {
       return;
     }
     this.beginSleepBlocker();
-    const started = next.start();
-    if (started && typeof started.then === "function") {
-      started.then(() => {
-        if (this.onTick) this.onTick(this);
-      }).catch(() => {});
+    while (running < this.maxConcurrentDownloads) {
+      const task = this.downloadQueue.find((item) => item.state === "ready" && !item._queueRunning);
+      if (!task) break;
+      this.startTask(task);
+      running += 1;
     }
   }
 
+  startTask(task) {
+    task._queueRunning = true;
+    let started;
+    try {
+      started = task.start();
+    } catch {
+      task._queueRunning = false;
+      return;
+    }
+    const settle = () => {
+      task._queueRunning = false;
+      if (this.onTick) this.onTick(this);
+      this.scheduleProcess();
+    };
+    if (started && typeof started.then === "function") started.then(settle, settle);
+    else task._queueRunning = false;
+  }
+
   addDownload(task) {
+    if (!task.executor && this.taskDefaults.executor) task.executor = this.taskDefaults.executor;
+    if (!task.onComplete && this.taskDefaults.onComplete) task.onComplete = this.taskDefaults.onComplete;
     this.notify("Download Added", "Download " + task.url + " has been added to the queue.");
     this.completeNotified = false;
     this.downloadQueue.push(task);
@@ -319,6 +367,14 @@ class DownloadQueue {
       const { recordFromTask } = require("./download-history");
       this.historyStore.upsert(recordFromTask(task));
     }
+    // 任务进入终态或回到 ready 时立即调度下一个。
+    if (typeof task.on === "function") {
+      task.on("change", () => {
+        if (["ready", "complete", "error", "canceled", "paused"].includes(task.state)) this.scheduleProcess();
+      });
+    }
+    this.emit("task-added", task);
+    this.scheduleProcess();
     return task;
   }
 
@@ -347,6 +403,7 @@ class DownloadQueue {
     if (!task || task.state !== "paused") return false;
     // 清掉已结束的旧进程，避免恢复时复用失效句柄。
     task.process = null;
+    task.activeError = null;
     task.state = "ready";
     task.appendLog("Download resumed by user");
     task.emit("change", task);
@@ -379,7 +436,8 @@ class DownloadQueue {
   }
 
   resumeAllDownloads() {
-    this.downloadQueue.filter((task) => task.state === "paused").forEach((task) => (task.state = "ready"));
+    // 与单个继续走同一逻辑：清掉旧进程句柄、写日志并通知界面。
+    this.downloadQueue.filter((task) => task.state === "paused").forEach((task) => this.resumeDownloadById(task.id));
   }
 
   clearAllFromQueue(state = "all") {

@@ -19,7 +19,7 @@ const { DownloadHistoryStore, recordFromTask } = require("./download-history");
 const { DiagnosticsService } = require("./diagnostics");
 let fileLogger = null;
 const { YtDlpExecutor } = require("./ytdlp");
-const { BundleService } = require("./bundle-service");
+const { BundleService, createUrlPatternList } = require("./bundle-service");
 const { BackupService } = require("./backup-service");
 const { ClipboardUrlWatcher, renameMediaFile } = require("./system");
 const { LibraryRepository } = require("./library-repository");
@@ -122,16 +122,14 @@ if (singleInstance.acquired) runStartup(() => app.whenReady().then(() => {
   }));
   const { createLogger } = require("./file-logger");
   fileLogger = createLogger(path.join(dataDir, "logs", "vesper.log"));
-  const downloadHistory = new DownloadHistoryStore(path.join(dataDir, "download-history.json"));
+  const downloadHistory = new DownloadHistoryStore(path.join(dataDir, "download-history.json"), { debounceMs: 1000 });
   windowCache = new JsonCache(path.join(dataDir, "window-cache.json"));
   const configDir = process.env.VESPER_CONFIG_DIR || process.env.STACHER_CONFIG_DIR || ((process.env.VESPER_DATA || legacyDataEnv) ? app.getPath("userData") : dataDir);
   config = new ConfigStore(configDir);
   database = new VesperDatabase({ dir: path.join(dataDir, "storage") });
   subscriptions = new SubscriptionStore(path.join(dataDir, "subscriptions"), {
     intervalMs: Number(process.env.VESPER_SUBSCRIPTION_INTERVAL_MS || process.env.STACHER_SUBSCRIPTION_INTERVAL_MS || 5 * 60 * 1000),
-    onDue: (dueItems) => {
-      for (const win of BrowserWindow.getAllWindows()) win.webContents?.send?.("subscriptions:due", dueItems);
-    },
+    onError: (error) => { console.error("Subscription check failed", error); fileLogger?.write("error", ["subscription check failed", error]); },
   });
   let downloadPowerSaveId;
   let notificationsForDownloads = { enabled: false };
@@ -206,11 +204,7 @@ if (singleInstance.acquired) runStartup(() => app.whenReady().then(() => {
       shouldAutoImport: (configuration) => shouldAutoImport(configuration),
     });
   };
-  queue.addDownload = ((original) => (task) => {
-    if (!task.executor) task.executor = fakeExecutor;
-    if (!task.onComplete) task.onComplete = autoImportCompletedDownload;
-    return original(task);
-  })(queue.addDownload.bind(queue));
+  queue.setTaskDefaults({ executor: fakeExecutor, onComplete: autoImportCompletedDownload });
   const subscriptionRunner = new SubscriptionRunner({
     subscriptions,
     config,
@@ -243,17 +237,7 @@ if (singleInstance.acquired) runStartup(() => app.whenReady().then(() => {
     appVersion: app.getVersion(),
     homeDir: os.homedir(),
   });
-  bundle.urlPatterns = new Proxy([], {
-    get(target, property) {
-      if (property === "filter" || property === "map" || property === "some" || property === "length" || property === Symbol.iterator) {
-        const items = library.getAllURLDetectionPatterns();
-        const value = items[property];
-        return typeof value === "function" ? value.bind(items) : value;
-      }
-      if (property === "push") return (item) => { library.saveURLDetectionPattern(item); return library.getAllURLDetectionPatterns().length; };
-      return target[property];
-    },
-  });
+  bundle.urlPatterns = createUrlPatternList(library);
   const backup = new BackupService(database, {
     isBusy: () => queue.downloadQueue.some((task) => task.state === "downloading"),
     emitProgress: (state) => BrowserWindow.getAllWindows().forEach((win) => win.webContents?.send?.("dbbackup:progress", state)),
@@ -267,11 +251,7 @@ if (singleInstance.acquired) runStartup(() => app.whenReady().then(() => {
   });
   const expandHome = (value) => (value === "~" ? os.homedir() : (typeof value === "string" && value.startsWith("~/") ? path.join(os.homedir(), value.slice(2)) : value));
   const system = { renameMediaFile, exists: (filePath) => fs.existsSync(expandHome(filePath)), openFileWithApp: (filePath, appName) => openFileWithApp(filePath, appName, shell) };
-  const appService = new AppService({ dialog, shell, app, queue, browserWindows: BrowserWindow, vesperHome: dataDir });
-  appService.setNotifications = ((original) => (enabled, primaryWindow) => {
-    notificationsForDownloads.enabled = Boolean(enabled);
-    return original.call(appService, enabled, primaryWindow);
-  })(appService.setNotifications.bind(appService));
+  const appService = new AppService({ dialog, shell, app, queue, browserWindows: BrowserWindow, vesperHome: dataDir, onNotificationsChange: (enabled) => { notificationsForDownloads.enabled = enabled; } });
   const trayController = new TrayController({
     Tray, Menu, nativeImage, app, browserWindows: BrowserWindow,
     primaryWindow: mainWindow,
@@ -351,6 +331,7 @@ module.exports = {
 
 app.on("before-quit", () => {
   try { queue?.markInterrupted(); } catch (error) { console.error("download history mark failed:", error); }
+  try { queue?.historyStore?.flush?.(); } catch (error) { console.error("download history flush failed:", error); }
   try { subscriptions?.stop(); } catch (error) { console.error("subscriptions stop failed:", error); }
   try { queue?.stopManager(); } catch (error) { console.error("queue stop failed:", error); }
   try { if (server?.stop) server.stop().catch(() => {}); } catch (error) { console.error("server stop failed:", error); }

@@ -28,6 +28,10 @@ class DownloadHistoryStore {
   constructor(filePath, options = {}) {
     this.filePath = filePath;
     this.limit = Math.max(1, Number(options.limit) || 200);
+    // debounceMs > 0 时合并短时间内的多次写盘；默认 0 保持立即写入。
+    this.debounceMs = Math.max(0, Number(options.debounceMs) || 0);
+    this.writer = options.writer || atomicWriteFile;
+    this.saveTimer = null;
     this.records = this.load();
   }
 
@@ -38,7 +42,17 @@ class DownloadHistoryStore {
   }
 
   save() {
-    atomicWriteFile(this.filePath, JSON.stringify(this.records, null, 2), { encoding: "utf8" });
+    if (!this.debounceMs) return this.flush();
+    if (this.saveTimer) return;
+    this.saveTimer = setTimeout(() => this.flush(), this.debounceMs);
+    if (this.saveTimer.unref) this.saveTimer.unref();
+  }
+
+  // 立即写盘；退出前必须调用，保证防抖期间的修改不丢。
+  flush() {
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.saveTimer = null;
+    this.writer(this.filePath, JSON.stringify(this.records, null, 2), { encoding: "utf8" });
   }
 
   list() {
