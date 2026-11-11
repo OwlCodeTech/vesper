@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "generatedAt": "2026-11-11T08:31:52.705Z",
+  "binary": "C:\\Users\\lenovo\\.stacher\\yt-dlp.exe",
+  "scope": "metadata-only",
+  "results": [
+    {
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+      "status": "network",
+      "durationMs": 90017,
+      "title": "",
+      "extractor": "",
+      "playlist": false,
+      "entryCount": 0,
+      "error": "spawnSync C:\\Users\\lenovo\\.stacher\\yt-dlp.exe ETIMEDOUT"
+    },
+    {
+      "platform": "bilibili",
+      "url": "https://www.bilibili.com/video/BV1xx411c7mD/",
+      "status": "ok",
+      "durationMs": 2854,
+      "title": "字幕君交流场所",
+      "extractor": "BiliBili",
+      "playlist": false,
+      "entryCount": 0,
+      "error": ""
+    },
+    {
+      "platform": "soundcloud",
+      "url": "https://soundcloud.com/forss/flickermood",
+      "status": "network",
+      "durationMs": 42387,
+      "title": "",
+      "extractor": "",
+      "playlist": false,
+      "entryCount": 0,
+      "error": "ERROR: [soundcloud] Unable to download webpage: (<HTTPSConnection(host='soundcloud.com', port=443) at 0x1f1edb417f0>, 'Connection to soundcloud.com timed out. (connect timeout=20.0)') (caused by TransportError(\"(<HTTPSConnection(host='soundcloud.com', port=443) at 0x1f1edb417f0>, 'Connection to soundcloud.com timed out. (connect timeout=20.0)')\"))"
+    }
+  ]
+}

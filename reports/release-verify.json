@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-11T08:20:05.031Z",
+  "generatedAt": "2026-11-11T08:39:08.283Z",
   "ok": true,
   "tests": {
-    "files": 99,
-    "total": 350,
-    "pass": 350,
+    "files": 100,
+    "total": 353,
+    "pass": 353,
     "fail": 0
   },
   "hostScan": {
@@ -21,25 +21,25 @@
   },
   "packagedSmoke": {
     "checks": 9,
-    "durationMs": 2551,
+    "durationMs": 2641,
     "report": "reports\\packaged-smoke.json"
   },
   "artifact": {
     "path": "app/Vesper-0.1.0-Portable-latest.exe",
-    "sizeBytes": 98258443,
-    "sha256": "cc0f00ba4eef584d1b9a64c45786dd5d04ec8e6da92f24eb267429ef049c3ce3"
+    "sizeBytes": 98253384,
+    "sha256": "f489ed24b778270f252ce7de38e04922b0322c0f4f8bdbee6261344bcd2963ad"
   },
   "checks": [
     {
       "name": "automated-tests",
       "ok": true,
       "detail": {
-        "files": 99,
-        "total": 350,
-        "pass": 350,
+        "files": 100,
+        "total": 353,
+        "pass": 353,
         "fail": 0
       },
-      "ms": 1881
+      "ms": 1981
     },
     {
       "name": "original-host-scan",
@@ -48,7 +48,7 @@
         "files": 199,
         "findings": 0
       },
-      "ms": 1150
+      "ms": 127
     },
     {
       "name": "packaged-content",
@@ -58,7 +58,7 @@
         "required": 6,
         "findings": 0
       },
-      "ms": 191
+      "ms": 127
     },
     {
       "name": "packaged-source-current",
@@ -66,27 +66,27 @@
       "detail": {
         "files": 95
       },
-      "ms": 91
+      "ms": 37
     },
     {
       "name": "packaged-runtime-smoke",
       "ok": true,
       "detail": {
         "checks": 9,
-        "durationMs": 2551,
+        "durationMs": 2641,
         "report": "reports\\packaged-smoke.json"
       },
-      "ms": 4020
+      "ms": 4220
     },
     {
       "name": "artifact-integrity",
       "ok": true,
       "detail": {
         "path": "app/Vesper-0.1.0-Portable-latest.exe",
-        "sizeBytes": 98258443,
-        "sha256": "cc0f00ba4eef584d1b9a64c45786dd5d04ec8e6da92f24eb267429ef049c3ce3"
+        "sizeBytes": 98253384,
+        "sha256": "f489ed24b778270f252ce7de38e04922b0322c0f4f8bdbee6261344bcd2963ad"
       },
-      "ms": 223
+      "ms": 237
     }
   ]
 }

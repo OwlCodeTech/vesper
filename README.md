@@ -34,7 +34,7 @@ npm run verify:release
 
 | 项目 | 结果 |
 |---|---|
-| 自动化测试 | 99 个测试文件，350 个用例，全部通过 |
+| 自动化测试 | 100 个测试文件，353 个用例，全部通过 |
 | IPC 接口 | 主进程注册 136 个处理器/监听器；preload 对应 136 个调用通道，缺失 0 |
 | 原作者域名扫描 | 199 个发布源码文件，0 处命中 |
 | 本地日志 | `~/.vesper/logs/vesper.log`，批量写入、退出前刷新、自动滚动，单文件上限 2 MB |
@@ -43,12 +43,12 @@ npm run verify:release
 | 付费授权开关 | `requiresPremium` / `requiresPatron` / `requiresTrial` / `isPremium`：0 处 |
 | 局域网付费检查 | 无 402；已配对 200、未配对 401 |
 | 媒体库 | 本地 SQLite，无许可证文件也可使用 |
-| 真实下载 | MP4 下载、进度与完成状态正常 |
+| 真实下载 | MP4 下载、进度与完成状态正常；Bilibili 元数据探测通过 |
 | FFmpeg 处理 | MP4、MP3、GIF、修复、Remux、双轨合成实际生成成功 |
 | 界面 | 自研五页导航、窗口最小化/最大化/关闭、设置搜索、快捷键、Compose 实测可用 |
 | 品牌 | 应用、窗口、托盘与界面图标均为 Vesper；左上角仅显示图标 |
 | 旧数据 | 已有 `.stacher/storage/stacher.db` 自动沿用，媒体库、标签与分类不丢失 |
-| 正式产物 | 98,258,443 字节；SHA256 `CC0F00BA4EEF584D1B9A64C45786DD5D04EC8E6DA92F24EB267429EF049C3CE3` |
+| 正式产物 | 98,253,384 字节；SHA256 `F489ED24B778270F252CE7DE38E04922B0322C0F4F8BDBEE6261344BCD2963AD` |
 
 ## 目录
 
@@ -102,8 +102,8 @@ npm run verify:release
 
 - `F:\Stacher-Reverse-Project\app\dist\Vesper-0.1.0-Portable.exe`
 - `F:\Stacher-Reverse-Project\app\Vesper-0.1.0-Portable-latest.exe`
-- 大小：**98,258,443 字节**
-- SHA256：`CC0F00BA4EEF584D1B9A64C45786DD5D04EC8E6DA92F24EB267429EF049C3CE3`
+- 大小：**98,253,384 字节**
+- SHA256：`F489ED24B778270F252CE7DE38E04922B0322C0F4F8BDBEE6261344BCD2963AD`
 
 ## 版本控制
 
@@ -119,4 +119,6 @@ npm run verify:release
 - 本地更新日志：`app/src/docs/changelog.html`
 - 依赖说明：`app/src/docs/dependencies.html`
 - 原作范围与阶段计划：`PLAN.md`
+
+
 

@@ -1800,7 +1800,7 @@ flowchart LR
 | 旧环境变量 | `STACHER_*` 继续兼容，同时新增 `VESPER_*` 优先 |
 | 旧配置包 | 旧 `stacher-config-bundle` 仍可导入，新导出使用 `vesper-config-bundle` |
 | 测试 | 新增旧库复用、新库命名、数据目录选择和通道一致性测试；共 83 个测试文件、296 个用例通过 |
-| 产物 | 98,258,443 字节；SHA256 `CC0F00BA4EEF584D1B9A64C45786DD5D04EC8E6DA92F24EB267429EF049C3CE3` |
+| 产物 | 98,253,384 字节；SHA256 `F489ED24B778270F252CE7DE38E04922B0322C0F4F8BDBEE6261344BCD2963AD` |
 | 实机兼容验证 | 全新目录仅放旧 `stacher.db`：启动后媒体库显示 1 条媒体，标签 `legacy-verify-tag` 保留 |
 | 截图 | `reports/assets/ui-20261109/45-vesper-brand.png` |
 
@@ -2264,6 +2264,16 @@ flowchart LR
 | 界面 | 设置 → 依赖新增“安装/更新 yt-dlp”“安装 FFmpeg”“安装 Deno”，安装期间禁用按钮并显示进度 |
 | 验证 | yt-dlp 与 FFmpeg 验证统一返回 `{ok, path}`，兼容原布尔调用；安装完成后自动验证并显示路径 |
 | 验证结果 | 真实界面三个安装按钮均显示；当前机器无 yt-dlp/FFmpeg 时正确显示不可用；测试总数 350 |
+### 15.2.85 平台兼容只读探测（追加）
+
+| 项目 | 结果 |
+|---|---|
+| 工具 | 新增 `tools/platform-probe.js`，使用 yt-dlp `--dump-single-json --skip-download`，只读取元数据，不下载视频 |
+| 平台 | 默认覆盖 YouTube、Bilibili、SoundCloud；可用 `VESPER_PROBE_*` 环境变量替换测试链接 |
+| 分类 | 将错误区分为登录、地区限制、不支持、网络超时、私密和一般错误 |
+| 实测（2026-11-11） | Bilibili：成功，提取器 `BiliBili`，标题“字幕君交流场所”；YouTube：当前网络连接超时；SoundCloud：当前网络连接超时 |
+| 报告 | `reports/platform-probe.json`；单次探测不修改媒体库，也不产生下载文件 |
+| 测试 | 新增 3 个分类与二进制查找用例；测试总数增至 353 |
 ### 15.3 尚未完成
 
 | 项目 | 现状 | 下一步（可选） |
@@ -2358,5 +2368,7 @@ flowchart LR
 - `npm run verify:release` 已把测试、域名扫描、打包内容、源码一致性与产物 SHA256 合并为单一交付门槛；发布前必须通过。
 - 如需完全离线，先在有网络时执行一次媒体库“本地化缩略图”。
 - 如需多设备同步，使用自建同步服务或用户自己的网盘，不要把任何数据发往原作者服务器。
+
+
 
 
