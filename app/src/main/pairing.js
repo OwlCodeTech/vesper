@@ -107,7 +107,7 @@ class PairingService {
     return String(crypto.randomBytes(4).readUInt32BE(0) % 1000000).padStart(6, "0");
   }
 
-  start(deviceName, deviceModel) {
+  start(deviceName, deviceModel, details = {}) {
     this.purgeExpired();
     if (this.pending.size >= this.maxPending) throw new Error("Too many pending pairings — try again shortly");
     const pairingId = crypto.randomBytes(12).toString("base64url");
@@ -117,6 +117,7 @@ class PairingService {
       code: this.code(),
       deviceName: String(deviceName || "Unknown device").slice(0, 80),
       deviceModel: String(deviceModel || "").slice(0, 80),
+      remoteAddress: String(details.remoteAddress || "").slice(0, 64),
       createdAt: now,
       expiresAt: now + PAIRING_TTL_MS,
       status: "pending",

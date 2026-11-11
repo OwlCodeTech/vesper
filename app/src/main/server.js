@@ -8,6 +8,7 @@ const path = require("path");
 const QRCode = require("qrcode");
 const mime = require("mime-types");
 const { parseRange } = require("./local-protocol");
+const { createRateLimiter } = require("./rate-limit");
 
 const DOWNLOAD_ROUTE = /^\/download\/([A-Za-z0-9_-]+)$/;
 
@@ -36,6 +37,8 @@ class LocalServerService {
     this.services = options.services || {};
     this.isLibrarySharingEnabled = options.isLibrarySharingEnabled || null;
     this.appVersion = options.appVersion || "0.1.0";
+    // 配对接口不需要令牌，按来源 IP 限流，防止枚举或刷请求。
+    this.pairLimiter = options.pairLimiter || createRateLimiter({ windowMs: 60_000, max: options.pairRateLimit ?? 10 });
   }
 
   on(event, listener) { this.events.add(listener); }
@@ -81,6 +84,11 @@ class LocalServerService {
       this.sendJson(response, 200, { data: { name: "Vesper", product: "Vesper", apiVersion: "v1", appVersion: this.appVersion || "0.1.0", capabilities: { library: true, mediaStreaming: true, pointsOfInterest: true, rangeRequests: true, pairing: true } } });
       return;
     }
+    const remoteAddress = String(request.socket?.remoteAddress || "").replace(/^::ffff:/, "");
+    if ((pathname === "/api/v1/auth/pair/lookup" || pathname === "/api/v1/auth/pair/start") && method === "POST" && !this.pairLimiter(remoteAddress || "unknown")) {
+      this.sendJson(response, 429, { error: { code: "RATE_LIMITED", message: "Too many pairing requests, try again in a minute" } });
+      return;
+    }
     if (pathname === "/api/v1/auth/pair/lookup" && method === "POST") {
       const body = await this.readJson(request);
       const code = String(body.code || "").trim();
@@ -92,7 +100,7 @@ class LocalServerService {
     }
     if (pathname === "/api/v1/auth/pair/start" && method === "POST") {
       const body = await this.readJson(request);
-      const record = this.pairing.start(body.deviceName, body.deviceModel);
+      const record = this.pairing.start(body.deviceName, body.deviceModel, { remoteAddress });
       this.sendJson(response, 200, { data: { pairingId: record.pairingId, code: record.code, expiresAt: record.expiresAt } });
       return;
     }

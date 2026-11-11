@@ -907,7 +907,7 @@ function confirmModal({ title, text, ok, danger, onOk }) {
   modal.replaceChildren();
   const box = el('<div class="lib-modal-box"></div>');
   box.append(el("<h3>" + esc(title) + "</h3>"));
-  box.append(el('<div style="font-size:13px;line-height:1.6">' + esc(text) + "</div>"));
+  box.append(el('<div style="font-size:13px;line-height:1.6;white-space:pre-line">' + esc(text) + "</div>"));
   const acts = el('<div class="lib-modal-actions"></div>');
   const cancel = el("<button>取消</button>");
   cancel.onclick = () => modal.classList.add("hidden");
@@ -2062,13 +2062,29 @@ function bindSettingsControls() {
   document.getElementById("set-server-show").onclick = showMobileInfo;
   document.getElementById("set-pair-approve").onclick = async () => {
     const code = document.getElementById("set-pair-code").value.trim();
-    if (!code) return;
-    const result = await window.API.runServerTool("approve_pairing", { code });
-    toast(result?.success ? "已批准配对" : "配对失败：" + (result?.error || "未知错误"));
-    if (result?.success) {
-      document.getElementById("set-pair-code").value = "";
-      await loadPairedDevices();
-    }
+    if (!/^\d{6}$/.test(code)) { toast("请输入手机上显示的 6 位配对码"); return; }
+    // 批准前先显示请求方的设备名、型号和 IP，避免误批准陌生设备。
+    const pending = await window.API.runServerTool("list_pending_pairings", {});
+    const record = (pending?.data || []).find((item) => item.code === code);
+    if (!record) { toast("没有找到这个配对码对应的请求，可能已过期，请在手机上重新发起"); return; }
+    const details = [
+      "设备名称：" + (record.deviceName || "未知设备"),
+      record.deviceModel ? "设备型号：" + record.deviceModel : "",
+      record.remoteAddress ? "来源 IP：" + record.remoteAddress : "",
+    ].filter(Boolean).join("\n");
+    confirmModal({
+      title: "批准这台设备访问媒体库？",
+      text: details + "\n\n请确认这是你自己的设备。",
+      ok: "批准",
+      onOk: async () => {
+        const result = await window.API.runServerTool("approve_pairing", { code });
+        toast(result?.success ? "已批准配对" : "配对失败：" + (result?.error || "未知错误"));
+        if (result?.success) {
+          document.getElementById("set-pair-code").value = "";
+          await loadPairedDevices();
+        }
+      },
+    });
   };
   document.getElementById("set-devices-refresh").onclick = () => loadPairedDevices();
   const depStatus = document.getElementById("set-dep-status");
