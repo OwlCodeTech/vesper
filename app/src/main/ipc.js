@@ -574,7 +574,7 @@ function createEventForwarder(broadcast, queue, options = {}) {
     setTrayIcon(!queue.areAllDownloadsComplete?.());
   };
   const broadcastError = (error, downloadId) => {
-    broadcast("download:error", { message: error.message, type: error.type || "unknown_error", name: error.name || "", downloadId });
+    broadcast("download:error", { message: error.message, type: error.type || "unknown_error", code: error.errorCode || "", name: error.name || "", downloadId });
   };
   const cleanups = [];
   const attach = (task) => {

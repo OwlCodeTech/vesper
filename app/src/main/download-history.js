@@ -19,6 +19,8 @@ function recordFromTask(task, stateOverride) {
     state: stateOverride || state.state,
     sub_state: state.sub_state,
     status: { ...state.status },
+    error_code: state.error_code || "",
+    error_message: state.error_message || "",
     log: state.log.slice(-40),
     updatedAt: new Date().toISOString(),
   };
@@ -110,6 +112,8 @@ class DownloadHistoryStore {
       state: ACTIVE_STATES.has(record.state) ? "interrupted" : record.state,
       sub_state: record.sub_state || "",
       status: { ...(record.status || {}) },
+      error_code: record.error_code || "",
+      error_message: record.error_message || "",
       log: Array.isArray(record.log) ? [...record.log] : [],
       restored: true,
       history: true,

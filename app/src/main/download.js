@@ -88,6 +88,8 @@ class DownloadTask extends EventEmitter {
       playlist_items: [...this.playlistItems],
       status: { ...this.status },
       state: this.state,
+      error_code: this.errorCode || "",
+      error_message: this.activeError ? String(this.activeError.message || this.activeError) : "",
       log: [...this.log],
     };
   }
@@ -149,6 +151,7 @@ class DownloadTask extends EventEmitter {
     } catch (error) {
       if (this.state !== "paused" && this.state !== "canceled") {
         this.activeError = error;
+        this.errorCode = error?.errorCode || "";
         this.state = "error";
         this.appendLog(error.message);
         if (this.listenerCount("error") > 0) this.emit("error", error, this);
@@ -219,6 +222,7 @@ class DownloadTask extends EventEmitter {
   restart() {
     this.state = "ready";
     this.activeError = null;
+    this.errorCode = "";
     this.appendLog("Restarting download for " + this.url);
     this.emit("change", this);
   }

@@ -943,18 +943,20 @@ async function importMedia(pathsOverride = null) {
 
 /* ---------- 下载输入：链接整理 / 解析预览 / 批量 ---------- */
 function classifyPreviewError(error) {
-  const message = String(error?.message || error || "")
-    .replace(/^Error invoking remote method '[^']+': (?:Error: )?/, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (!message) return "解析失败，请检查链接后重试。";
-  if (/unsupported url|no suitable extractor|not a valid url/i.test(message)) return "未能识别该链接的媒体内容。可能是普通网页、短链失效或站点不受支持。";
-  if (/login|cookies|sign in|account|private|members/i.test(message)) return "内容可能需要登录状态或访问权限，请在下载配置中检查浏览器登录设置。";
-  if (/403|forbidden|access denied/i.test(message)) return "访问被拒绝，链接可能过期或需要授权。";
-  if (/404|not found/i.test(message)) return "链接指向的内容不存在或已删除。";
-  if (/timed? ?out|network|getaddrinfo|connection/i.test(message)) return "网络连接失败，请检查网络或代理设置。";
-  if (/未能解析/.test(message)) return "未能解析该链接的媒体内容。请确认它是受支持的视频或播放列表，并检查登录状态。";
-  return message.length > 220 ? message.slice(0, 220) + "…" : message;
+  // 与下载卡片共用 error-codes.js 的分类；未识别的错误直接显示原文。
+  const info = window.VesperErrors.describeError(error);
+  if (!info.detail) return "解析失败，请检查链接后重试。";
+  if (/未能解析/.test(info.detail)) return "未能解析该链接的媒体内容。请确认它是受支持的视频或播放列表，并检查登录状态。";
+  if (info.code === "UNKNOWN") return info.detail;
+  return info.message + "。" + info.hint;
+}
+
+// 下载任务的错误：优先用主进程给的分类，没有时从日志最后一条错误推断。
+function downloadErrorInfo(item) {
+  const fromLog = Array.isArray(item.log) ? [...item.log].reverse().find((line) => /^ERROR|error|失败|Failed/i.test(String(line || ""))) : "";
+  const raw = item.error_message || fromLog || item.activeError || "";
+  const info = window.VesperErrors.describeError({ message: raw, code: item.error_code });
+  return { ...info, raw: String(raw || "") };
 }
 
 function previewEntryUrl(entry) {
@@ -1266,7 +1268,7 @@ async function requeueHistory(item) {
 function updateDownloadProgress(card, item) {
   const stateName = downloadState(item);
   const percent = Number(item.status?.percent_complete || 0);
-  const lastError = Array.isArray(item.log) ? [...item.log].reverse().find((line) => /^ERROR|error|失败|Failed/i.test(String(line || ""))) : "";
+  const errorInfo = item.state === "error" || item.state === "failed" ? downloadErrorInfo(item) : null;
   const total = Number(item.status?.total_downloads) || 1;
   const current = Number(item.status?.current_download) || 0;
   card.querySelector(".meta").textContent = [
@@ -1277,8 +1279,9 @@ function updateDownloadProgress(card, item) {
     stateName !== "complete" && item.status?.speed && item.status.speed !== "~" ? item.status.speed : "",
     stateName !== "complete" && item.status?.eta && item.status.eta !== "~" ? "剩余 " + item.status.eta : "",
     item.status?.total && item.status.total !== "~" ? item.status.total : "",
-    item.state === "error" || item.state === "failed" ? lastError : "",
+    errorInfo ? errorInfo.message + "：" + errorInfo.hint : "",
   ].filter(Boolean).join(" · ") || item.url || "";
+  card.querySelector(".meta").title = errorInfo?.raw || "";
   card.querySelector(".progress").classList.toggle("hidden", ["failed", "error", "canceled", "interrupted"].includes(stateName));
   card.querySelector(".progress > div").style.width = (stateName === "complete" ? 100 : Math.min(100, Math.max(0, percent))) + "%";
 }
@@ -1291,7 +1294,7 @@ function updateDownloadCard(card, item) {
   const badge = card.querySelector(".state-badge");
   badge.textContent = ({ ready: "排队中", downloading: "下载中", preprocessing: "解析中", complete: "已完成", error: "失败", interrupted: "已中断", paused: "已暂停", canceled: "已取消" })[stateName] || stateName;
   badge.className = "state-badge " + stateName;
-  const errorDetail = Array.isArray(item.log) ? [...item.log].reverse().find((line) => /^ERROR|error|失败|Failed/i.test(String(line || ""))) || item.activeError || "" : item.activeError || "";
+  const errorDetail = downloadErrorInfo(item).raw;
   updateDownloadProgress(card, item);
   const actions = card.querySelector(".actions");
   actions.replaceChildren();
@@ -2585,7 +2588,7 @@ async function boot() {
       pendingProgress.clear();
     });
   });
-  window.API.onDownloadError((error) => toast("下载失败：" + (error?.message || error), 4000));
+  window.API.onDownloadError((error) => { const info = window.VesperErrors.describeError(error); toast(info.message + "：" + info.hint, 5000); });
   window.API.onSubscriptionsLoaded((items) => {
     if (!Array.isArray(items)) return;
     state.subscriptions = items;

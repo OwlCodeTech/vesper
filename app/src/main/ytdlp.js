@@ -3,6 +3,7 @@
 const { spawn } = require("child_process");
 const { EventEmitter } = require("events");
 const { killProcessTree } = require("./process-tree");
+const { classifyErrorCode } = require("../renderer/error-codes");
 
 class DownloadError extends Error {
   constructor(message, task, options = {}) {
@@ -11,6 +12,8 @@ class DownloadError extends Error {
     this.downloadId = task?.metadata?.id;
     this.type = options.type || "unknown_error";
     this.code = options.code;
+    // errorCode 是给界面用的分类（LOGIN_REQUIRED、NETWORK 等），code 仍是进程退出码。
+    this.errorCode = options.errorCode || classifyErrorCode(message);
     this.download = task;
   }
 }
