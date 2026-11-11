@@ -4,6 +4,9 @@ const crypto = require("crypto");
 const path = require("path");
 const { EventEmitter } = require("events");
 
+// 进度事件的最小间隔：yt-dlp 每秒可能输出很多行，界面每秒最多刷新 4 次就够了。
+const PROGRESS_INTERVAL_MS = 250;
+
 function sha256(value) {
   return crypto.createHash("sha256").update(value).digest("hex");
 }
@@ -32,6 +35,43 @@ class DownloadTask extends EventEmitter {
     this.status = { current_download: 0, total_downloads: 1, percent_complete: 0, speed: "~", eta: "~", total: "~", filename: "" };
     this.pid = null;
     this.process = null;
+    this._lastProgressAt = 0;
+    this._progressTimer = null;
+  }
+
+  emit(event, ...args) {
+    // 状态切换时丢弃尚未发出的进度，避免任务结束后又推送一条旧进度。
+    if (event === "change") this._clearPendingProgress();
+    return super.emit(event, ...args);
+  }
+
+  _clearPendingProgress() {
+    if (this._progressTimer) clearTimeout(this._progressTimer);
+    this._progressTimer = null;
+  }
+
+  // 下载输出解析到新进度时调用；按 PROGRESS_INTERVAL_MS 节流，最后一次进度不会丢。
+  emitProgress() {
+    const wait = PROGRESS_INTERVAL_MS - (Date.now() - this._lastProgressAt);
+    if (wait <= 0) {
+      this._clearPendingProgress();
+      this._lastProgressAt = Date.now();
+      super.emit("progress", this);
+      return;
+    }
+    if (this._progressTimer) return;
+    this._progressTimer = setTimeout(() => {
+      this._progressTimer = null;
+      if (this.state !== "downloading") return;
+      this._lastProgressAt = Date.now();
+      super.emit("progress", this);
+    }, wait);
+    if (this._progressTimer.unref) this._progressTimer.unref();
+  }
+
+  // 进度推送只带界面需要的字段，不带日志。
+  getProgressState() {
+    return { metadata: { id: this.metadata.id }, hash: this.hash, state: this.state, status: { ...this.status } };
   }
 
   appendLog(message) {
@@ -381,4 +421,4 @@ class DownloadQueue {
   }
 }
 
-module.exports = { DownloadTask, DownloadQueue, sha256 };
+module.exports = { DownloadTask, DownloadQueue, sha256, PROGRESS_INTERVAL_MS };

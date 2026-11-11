@@ -174,6 +174,7 @@ class YtDlpExecutor {
           const done = Number.parseInt(ratio[0], 10);
           const total = Number.parseInt(ratio[1], 10);
           if (total > 0) task.status.percent_complete = Number(((done / total) * 100).toFixed(2));
+          task.emitProgress?.();
         }
       }
       return;
@@ -248,6 +249,7 @@ class YtDlpExecutor {
         const filename = filenameRaw.replace(/\]\s*$/, "").trim();
         if (filename) task.status.filename = filename;
       }
+      task.emitProgress?.();
       return;
     }
     const percent = line.match(/(\d+(?:\.\d+)?)%/);
@@ -258,6 +260,7 @@ class YtDlpExecutor {
     if (eta) task.status.eta = eta[1];
     const total = line.match(/of\s+~?\s*([^\s]+)/i);
     if (total) task.status.total = total[1];
+    if (percent || speed || eta) task.emitProgress?.();
   }
 }
 

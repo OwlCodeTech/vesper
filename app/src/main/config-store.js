@@ -25,6 +25,11 @@ class ConfigStore {
     return path.join(this.baseDir, safe + ".stacfg");
   }
 
+  // conf 按原始名称写文件，旧的回退逻辑按清洗后的名称写文件；删除和判断存在时两者都要看。
+  filesFor(name) {
+    return [...new Set([path.join(this.baseDir, String(name) + ".stacfg"), this.fileFor(name)])];
+  }
+
   openStore(name) {
     if (!this.Conf) return null;
     return new this.Conf({
@@ -60,7 +65,7 @@ class ConfigStore {
     }
     const value = trueUpConfiguration(saved);
     this.cache.set(name, value);
-    if (!fs.existsSync(file)) {
+    if (!this.filesFor(name).some((candidate) => fs.existsSync(candidate))) {
       try { this.save(name, value); } catch {}
     }
     return value;
@@ -96,8 +101,9 @@ class ConfigStore {
     return configuration;
   }
 
-  update(configuration, event) {
-    this.save(this.currentName, configuration);
+  update(configuration, event, name) {
+    // 调用方传了配置名时写入该配置；否则沿用最近一次 config:load 选中的配置。
+    this.save(name || this.currentName, configuration);
     if (event?.sender?.getAllWindows) {
       const windows = event.sender.getAllWindows() || [];
       for (const win of windows) win.webContents?.send("config:updated", configuration);
@@ -119,8 +125,9 @@ class ConfigStore {
 
   delete(name) {
     if (name === "default-configuration") return this.load();
-    const file = this.fileFor(name);
-    if (fs.existsSync(file)) fs.unlinkSync(file);
+    for (const file of this.filesFor(name)) {
+      if (fs.existsSync(file)) fs.unlinkSync(file);
+    }
     this.cache.delete(name);
     return this.load();
   }

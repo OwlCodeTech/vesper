@@ -76,6 +76,8 @@ function buildContext() {
       upsertLibraryItem: (item) => item,
       updateLibraryItem: () => null,
       removeItemByHash: () => true,
+      // vesper:deleteFile 只允许删除媒体库登记的文件；测试里把临时文件视为已登记。
+      findByFilename: (filePath) => ({ hash: "h", filename: filePath }),
       relocateFile: () => ({}),
       getDerivedItems: () => [],
       findMissingFiles: () => [],
@@ -241,6 +243,7 @@ const ARGS = {
   "vesper:showFile": ["C:/x.mp4"],
   "vesper:navigate": ["https://example.com"],
   "vesper:deleteFile": ["@delete"],
+  "library:deleteFileByHash": ["missing-hash"],
   "vesper:powerSaveBlocker": [true],
   "vesper:notifications": [true],
   "vesperstorage:setItem": ["k", "v"],
@@ -260,7 +263,7 @@ for (const key of ["vesper:quit", "window:quit", "vesper:minimize", "vesper:maxi
 test("all registered IPC channels are callable without missing-service crashes", async () => {
   const ctx = buildContext();
   const channels = [...ctx.ipcMain.handlers.keys()].sort();
-  assert.equal(channels.length, 136);
+  assert.equal(channels.length, 137);
   const failures = [];
   const invoked = [];
   for (const channel of channels) {
@@ -283,5 +286,5 @@ test("all registered IPC channels are callable without missing-service crashes",
   try { ctx.queue.stopManager(); } catch {}
   assert.deepEqual(failures, []);
   assert.equal(invoked.length, channels.length);
-  fs.writeFileSync(path.join(__dirname, "..", "..", "reports", "ipc-all-channels.json"), JSON.stringify({ ok: true, total: channels.length, invoked: invoked.length, failures }, null, 2));
+  fs.writeFileSync(require("./helpers/report-path").reportPath("ipc-all-channels.json"), JSON.stringify({ ok: true, total: channels.length, invoked: invoked.length, failures }, null, 2));
 });

@@ -2,7 +2,19 @@
 
 const fs = require("fs");
 const crypto = require("crypto");
+const path = require("path");
 const { parseLibraryQuery, buildSafeFtsQuery } = require("./library-query");
+const MEDIA_KINDS = require("../renderer/media-kind");
+
+// 按扩展名生成类型筛选条件。媒体库没有单独的类型列，这里与界面使用同一份扩展名表。
+function mediaKindClause(kind, params) {
+  const lists = { video: MEDIA_KINDS.VIDEO, audio: MEDIA_KINDS.AUDIO, image: MEDIA_KINDS.IMAGE };
+  const known = [...MEDIA_KINDS.VIDEO, ...MEDIA_KINDS.AUDIO, ...MEDIA_KINDS.IMAGE];
+  const like = (ext) => { params.push("%." + ext); return "lower(playlist.filename) LIKE ?"; };
+  if (lists[kind]) return "(" + lists[kind].map(like).join(" OR ") + ")";
+  if (kind === "other") return "(playlist.filename IS NULL OR NOT (" + known.map(like).join(" OR ") + "))";
+  return null;
+}
 
 class LibraryRepository {
   constructor(database) {
@@ -324,6 +336,17 @@ class LibraryRepository {
     return this.getLibraryItem(hash);
   }
 
+  // 按磁盘路径查找条目；Windows 路径不区分大小写。
+  findByFilename(filePath) {
+    if (!filePath) return null;
+    const target = path.resolve(String(filePath));
+    const exact = this.db.prepare("SELECT hash, filename FROM playlist WHERE filename = ? LIMIT 1").get(target)
+      || this.db.prepare("SELECT hash, filename FROM playlist WHERE filename = ? LIMIT 1").get(String(filePath));
+    if (exact) return exact;
+    if (process.platform !== "win32") return null;
+    return this.db.prepare("SELECT hash, filename FROM playlist WHERE lower(filename) = lower(?) LIMIT 1").get(target) || null;
+  }
+
   getLibraryByPage(options = {}) {
     const {
       configuration = null,
@@ -365,6 +388,10 @@ class LibraryRepository {
     }
     if (filters?.favorite) where.push("playlist.is_favorite = 1");
     if (filters?.missing) where.push("playlist.file_missing = 1");
+    if (filters?.kind && filters.kind !== "all") {
+      const clause = mediaKindClause(filters.kind, params);
+      if (clause) where.push(clause);
+    }
     if (filters?.source === "derived") where.push("playlist.source_hash IS NOT NULL");
     else if (filters?.source === "local") where.push("playlist.source_hash IS NULL AND playlist.url LIKE 'file://%'");
     else if (filters?.source === "download") where.push("playlist.source_hash IS NULL AND (playlist.url LIKE 'http%' OR playlist.url LIKE 'https%')");

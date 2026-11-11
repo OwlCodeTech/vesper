@@ -41,6 +41,56 @@ function highlightText(value, query) {
   if (!terms.length) return escaped;
   return escaped.replace(new RegExp("(" + terms.join("|") + ")", "gi"), "<mark>$1</mark>");
 }
+// 去掉 Electron 给 IPC 错误加的前缀，只保留可读原因。
+function cleanError(error) {
+  return String(error?.message || error).replace(/^Error invoking remote method '[^']+': (?:Error: )?/, "");
+}
+
+// 应用内输入对话框。Electron 不支持 window.prompt()，调用会直接抛错。
+// 返回 Promise：确认时得到去掉首尾空格的文字，取消时得到 null。
+function promptDialog({ title, label, value = "", ok = "确定", validate = () => "" }) {
+  return new Promise((resolve) => {
+    const overlay = el('<div class="lib-modal prompt-dialog" role="dialog" aria-modal="true"><div class="lib-modal-box"><h3></h3><label></label><input type="text" /><div class="field-error" aria-live="polite"></div><div class="lib-modal-actions"><button data-act="cancel">取消</button><button data-act="ok" class="primary"></button></div></div></div>');
+    overlay.querySelector("h3").textContent = title;
+    overlay.querySelector("label").textContent = label;
+    overlay.querySelector('[data-act="ok"]').textContent = ok;
+    const input = overlay.querySelector("input");
+    const error = overlay.querySelector(".field-error");
+    input.value = value;
+    const close = (result) => { overlay.remove(); resolve(result); };
+    const submit = () => {
+      const text = input.value.trim();
+      const message = validate(text);
+      if (message) { error.textContent = message; input.focus(); return; }
+      close(text);
+    };
+    overlay.querySelector('[data-act="cancel"]').onclick = () => close(null);
+    overlay.querySelector('[data-act="ok"]').onclick = submit;
+    overlay.addEventListener("click", (event) => { if (event.target === overlay) close(null); });
+    overlay.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") { event.preventDefault(); submit(); }
+      if (event.key === "Escape") { event.preventDefault(); close(null); }
+      event.stopPropagation();
+    });
+    input.addEventListener("input", () => { error.textContent = ""; });
+    document.body.append(overlay);
+    input.focus();
+    input.select();
+  });
+}
+
+// 与主进程 ConfigStore.validateName 的规则保持一致，提前在界面上提示。
+function validateConfigName(existing, current = "") {
+  return (name) => {
+    if (!name) return "请输入名称";
+    if (name === "default-configuration") return "不能使用默认配置的名称";
+    if (name.length > 100) return "名称不能超过 100 个字符";
+    if (/[\\/:*?"<>|]/.test(name)) return '名称不能包含 \\ / : * ? " < > |';
+    if (name !== current && existing.includes(name)) return "已有同名配置";
+    return "";
+  };
+}
+
 function toast(message, ms = 2400) {
   let box = document.getElementById("lib-toast");
   if (!box) { box = el('<div id="lib-toast" class="lib-toast"></div>'); document.body.append(box); }
@@ -116,7 +166,7 @@ async function fetchLibraryPage() {
       null, q.group, q.page, 20, q.search,
       q.tag ? [q.tag] : [], q.category ? [q.category] : [],
       q.sort, q.dir,
-      { favorite: q.favOnly, missing: q.missingOnly, source: q.source === "all" ? null : q.source },
+      { favorite: q.favOnly, missing: q.missingOnly, source: q.source === "all" ? null : q.source, kind: q.type },
     );
     const groups = Array.isArray(grouped?.groups) ? grouped.groups : [];
     q.groups = groups;
@@ -132,7 +182,7 @@ async function fetchLibraryPage() {
       configuration: null, page: q.page, pageSize: q.pageSize, search: q.search,
       tags: q.tag ? [q.tag] : [], categories: q.category ? [q.category] : [],
       sort: q.sort, direction: q.dir,
-      filters: { favorite: q.favOnly, missing: q.missingOnly, source: q.source === "all" ? null : q.source },
+      filters: { favorite: q.favOnly, missing: q.missingOnly, source: q.source === "all" ? null : q.source, kind: q.type },
     }),
     (h) => window.API.onLibraryDataFetched(h),
     () => window.API.removeLibraryDataFetched(),
@@ -720,10 +770,18 @@ function openDetail(item) {
     text: "将从磁盘删除该文件并移出资料库：“" + (item.filename || "") + "”。此操作不可恢复，确定继续？",
     ok: "永久删除",
     danger: true,
-    onOk: () => {
-      try { window.API.deleteFile(item.filename); } catch (error) { toast("删除失败：" + error.message); return; }
-      window.API.removeItemByHash(item.hash);
-      toast("文件已删除");
+    onOk: async () => {
+      try {
+        const result = await window.API.deleteFileByHash(item.hash);
+        if (!result?.ok) {
+          const reason = result?.error?.hint || result?.error?.message || "未知原因";
+          toast("删除失败，条目已保留：" + reason, 5000);
+          return;
+        }
+        toast("文件已删除");
+      } catch (error) {
+        toast("删除失败，条目已保留：" + cleanError(error), 5000);
+      }
     },
   }), "danger");
   box.append(actions);
@@ -1191,29 +1249,30 @@ function renderDownloads() {
 }
 
 async function requeueHistory(item) {
+  const name = item.configuration || "default-configuration";
   try {
-    const built = await window.API.buildArgs(item.configuration || "default-configuration");
-    await window.API.download(item.url, built.args, built.metadata_args, item.configuration || "default-configuration", false, built.prescript, built.postscript);
+    // buildArgs 需要配置对象；直接传配置名会生成空参数，保存位置、格式等设置全部失效。
+    if (name !== "default-configuration" && !state.configs.includes(name)) throw new Error("找不到下载配置“" + name + "”，可能已被删除");
+    const config = await window.API.loadConfigQuiet(name);
+    const built = await window.API.buildArgs(config);
+    await window.API.download(item.url, built.args, built.metadata_args, name, false, built.prescript, built.postscript);
     toast("已重新加入下载队列", 3000);
   } catch (error) {
-    toast("重新下载失败：" + error.message, 4000);
+    toast("重新下载失败：" + cleanError(error), 4000);
   }
 }
 
-function updateDownloadCard(card, item) {
+// 只更新进度条和说明文字，供高频的进度推送使用。
+function updateDownloadProgress(card, item) {
   const stateName = downloadState(item);
-  const isHistory = Boolean(item.history || item.restored);
   const percent = Number(item.status?.percent_complete || 0);
-  const displayTitle = item.metadata?.title && item.metadata.title !== "Unknown" ? item.metadata.title : (item.metadata?.url || item.url || "未命名下载");
-  card.querySelector("h3").textContent = displayTitle;
-  const badge = card.querySelector(".state-badge");
-  badge.textContent = ({ ready: "排队中", downloading: "下载中", preprocessing: "解析中", complete: "已完成", error: "失败", interrupted: "已中断", paused: "已暂停", canceled: "已取消" })[stateName] || stateName;
-  badge.className = "state-badge " + stateName;
-  const meta = card.querySelector(".meta");
   const lastError = Array.isArray(item.log) ? [...item.log].reverse().find((line) => /^ERROR|error|失败|Failed/i.test(String(line || ""))) : "";
-  const errorDetail = Array.isArray(item.log) ? [...item.log].reverse().find((line) => /^ERROR|error|失败|Failed/i.test(String(line || ""))) || item.activeError || "" : item.activeError || "";
-  meta.textContent = [
+  const total = Number(item.status?.total_downloads) || 1;
+  const current = Number(item.status?.current_download) || 0;
+  card.querySelector(".meta").textContent = [
     stateName === "downloading" && !percent ? "正在解析网页并准备下载…" : "",
+    stateName === "downloading" && percent ? percent.toFixed(1) + "%" : "",
+    stateName === "downloading" && total > 1 && current ? "第 " + current + "/" + total + " 项" : "",
     item.metadata?.filename,
     stateName !== "complete" && item.status?.speed && item.status.speed !== "~" ? item.status.speed : "",
     stateName !== "complete" && item.status?.eta && item.status.eta !== "~" ? "剩余 " + item.status.eta : "",
@@ -1221,7 +1280,19 @@ function updateDownloadCard(card, item) {
     item.state === "error" || item.state === "failed" ? lastError : "",
   ].filter(Boolean).join(" · ") || item.url || "";
   card.querySelector(".progress").classList.toggle("hidden", ["failed", "error", "canceled", "interrupted"].includes(stateName));
-  card.querySelector(".progress > div").style.width = (stateName === "complete" ? 100 : percent) + "%";
+  card.querySelector(".progress > div").style.width = (stateName === "complete" ? 100 : Math.min(100, Math.max(0, percent))) + "%";
+}
+
+function updateDownloadCard(card, item) {
+  const stateName = downloadState(item);
+  const isHistory = Boolean(item.history || item.restored);
+  const displayTitle = item.metadata?.title && item.metadata.title !== "Unknown" ? item.metadata.title : (item.metadata?.url || item.url || "未命名下载");
+  card.querySelector("h3").textContent = displayTitle;
+  const badge = card.querySelector(".state-badge");
+  badge.textContent = ({ ready: "排队中", downloading: "下载中", preprocessing: "解析中", complete: "已完成", error: "失败", interrupted: "已中断", paused: "已暂停", canceled: "已取消" })[stateName] || stateName;
+  badge.className = "state-badge " + stateName;
+  const errorDetail = Array.isArray(item.log) ? [...item.log].reverse().find((line) => /^ERROR|error|失败|Failed/i.test(String(line || ""))) || item.activeError || "" : item.activeError || "";
+  updateDownloadProgress(card, item);
   const actions = card.querySelector(".actions");
   actions.replaceChildren();
   const id = item.metadata?.id;
@@ -1874,40 +1945,54 @@ function bindSettingsControls() {
     if (names.includes(current)) select.value = current;
     return names;
   };
+  const configNames = () => [...document.getElementById("set-config-select").options].map((option) => option.value);
+  // 配置列表变化后，同步下载页和订阅页的配置下拉框。
+  const syncConfigPickers = (names) => {
+    state.configs = names;
+    for (const select of [document.getElementById("config"), document.getElementById("sub-config")]) {
+      if (!select) continue;
+      const current = select.value;
+      select.replaceChildren(...names.map((name) => new Option(name, name)));
+      select.value = names.includes(current) ? current : "default-configuration";
+    }
+  };
+  const afterConfigChange = async (selectName) => {
+    const names = await refreshConfigSelect();
+    syncConfigPickers(names);
+    if (selectName && names.includes(selectName)) document.getElementById("set-config-select").value = selectName;
+  };
   document.getElementById("set-config-new").onclick = async () => {
-    const name = prompt("新配置名称");
-    if (!name || !name.trim()) return;
     const status = document.getElementById("set-config-status");
+    const name = await promptDialog({ title: "新建下载配置", label: "配置名称（以默认配置为模板）", ok: "新建", validate: validateConfigName(configNames()) });
+    if (!name) return;
     try {
-      const clean = name.trim();
-      await window.API.duplicateConfig("default-configuration", clean);
-      await refreshConfigSelect();
-      document.getElementById("set-config-select").value = clean;
-      status.textContent = "已新建配置：" + clean;
-    } catch (error) { status.textContent = "新建失败：" + String(error.message || error).replace(/^Error invoking remote method '[^']+': (?:Error: )?/, ""); }
+      await window.API.duplicateConfig("default-configuration", name);
+      await afterConfigChange(name);
+      status.textContent = "已新建配置：" + name;
+    } catch (error) { status.textContent = "新建失败：" + cleanError(error); }
   };
   document.getElementById("set-config-copy").onclick = async () => {
     const from = document.getElementById("set-config-select").value;
-    const name = prompt("复制为");
-    if (!name || !name.trim()) return;
     const status = document.getElementById("set-config-status");
+    const name = await promptDialog({ title: "复制下载配置", label: "把“" + from + "”复制为", value: from === "default-configuration" ? "" : from + " 副本", ok: "复制", validate: validateConfigName(configNames()) });
+    if (!name) return;
     try {
-      await window.API.duplicateConfig(from, name.trim());
-      await refreshConfigSelect();
-      status.textContent = "已复制为：" + name.trim();
-    } catch (error) { status.textContent = "复制失败：" + String(error.message || error).replace(/^Error invoking remote method '[^']+': (?:Error: )?/, ""); }
+      await window.API.duplicateConfig(from, name);
+      await afterConfigChange(name);
+      status.textContent = "已复制为：" + name;
+    } catch (error) { status.textContent = "复制失败：" + cleanError(error); }
   };
   document.getElementById("set-config-rename").onclick = async () => {
     const from = document.getElementById("set-config-select").value;
-    if (from === "default-configuration") { document.getElementById("set-config-status").textContent = "默认配置不能重命名"; return; }
-    const name = prompt("新名称", from);
-    if (!name || !name.trim() || name.trim() === from) return;
     const status = document.getElementById("set-config-status");
+    if (from === "default-configuration") { status.textContent = "默认配置不能重命名"; return; }
+    const name = await promptDialog({ title: "重命名下载配置", label: "新名称", value: from, ok: "重命名", validate: validateConfigName(configNames(), from) });
+    if (!name || name === from) return;
     try {
-      await window.API.renameConfig(from, name.trim());
-      await refreshConfigSelect();
-      status.textContent = "已重命名为：" + name.trim();
-    } catch (error) { status.textContent = "重命名失败：" + String(error.message || error).replace(/^Error invoking remote method '[^']+': (?:Error: )?/, ""); }
+      await window.API.renameConfig(from, name);
+      await afterConfigChange(name);
+      status.textContent = "已重命名为：" + name;
+    } catch (error) { status.textContent = "重命名失败：" + cleanError(error); }
   };
   document.getElementById("set-config-delete").onclick = async () => {
     const name = document.getElementById("set-config-select").value;
@@ -1916,10 +2001,9 @@ function bindSettingsControls() {
     confirmModal({ title: "删除下载配置", text: "删除配置“" + name + "”？已下载媒体文件不会删除。", ok: "删除", danger: true, onOk: async () => {
       try {
         await window.API.deleteConfig(name);
-        const names = await refreshConfigSelect();
+        await afterConfigChange("default-configuration");
         status.textContent = "已删除配置：" + name;
-        if (names.length) document.getElementById("set-config-select").value = names[0];
-      } catch (error) { status.textContent = "删除失败：" + error.message; }
+      } catch (error) { status.textContent = "删除失败：" + cleanError(error); }
     } });
   };
   refreshConfigSelect().catch(() => {});
@@ -2098,7 +2182,7 @@ function bindLibraryControls() {
     }
     q.search = text; q.page = 1; saveLibraryViewState(); loadLibrary();
   }, 350));
-  document.getElementById("lib-type").onchange = () => { q.type = value("lib-type"); q.page = 1; saveLibraryViewState(); renderLibrary(); };
+  document.getElementById("lib-type").onchange = () => { q.type = value("lib-type"); q.page = 1; saveLibraryViewState(); loadLibrary(); };
   document.getElementById("lib-source").onchange = () => { q.source = value("lib-source"); q.page = 1; saveLibraryViewState(); loadLibrary(); };
   document.getElementById("lib-group").onchange = () => { q.group = value("lib-group"); q.page = 1; saveLibraryViewState(); loadLibrary(); };
   document.getElementById("lib-tag").onchange = () => { q.tag = value("lib-tag"); q.page = 1; saveLibraryViewState(); loadLibrary(); };
@@ -2478,6 +2562,28 @@ async function boot() {
     state.downloads[item.metadata.id] = item;
     renderDownloads();
     if (item.state === "complete") loadLibrary();
+  });
+  const pendingProgress = new Map();
+  let progressFrame = 0;
+  window.API.onDownloadProgress((progress) => {
+    const id = progress?.metadata?.id;
+    if (!id) return;
+    pendingProgress.set(id, progress);
+    if (progressFrame) return;
+    progressFrame = requestAnimationFrame(() => {
+      progressFrame = 0;
+      const list = document.getElementById("download-list");
+      for (const [key, update] of pendingProgress) {
+        const item = state.downloads[key];
+        // 已经结束的任务不再接受进度，避免旧进度覆盖最终状态。
+        if (!item || ["complete", "error", "canceled", "paused"].includes(item.state)) continue;
+        item.state = update.state;
+        item.status = { ...item.status, ...update.status };
+        const card = list.querySelector('[data-id="' + CSS.escape(String(key)) + '"]');
+        if (card) updateDownloadProgress(card, item);
+      }
+      pendingProgress.clear();
+    });
   });
   window.API.onDownloadError((error) => toast("下载失败：" + (error?.message || error), 4000));
   window.API.onSubscriptionsLoaded((items) => {

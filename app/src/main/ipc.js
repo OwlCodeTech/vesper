@@ -1,6 +1,18 @@
 "use strict";
 
+const fs = require("fs");
 const path = require("path");
+
+// 删除失败的常见原因，转换成用户能看懂的提示。
+function deleteFailureHint(code) {
+  if (code === "EBUSY" || code === "EPERM" || code === "EACCES") return "文件可能正被播放器或其他程序占用，关闭后再试";
+  return "";
+}
+
+function samePath(a, b) {
+  const norm = (value) => path.resolve(String(value || ""));
+  return process.platform === "win32" ? norm(a).toLowerCase() === norm(b).toLowerCase() : norm(a) === norm(b);
+}
 
 function registerIpc({ ipcMain, services, senderFor }) {
   const allWindows = () => {
@@ -18,12 +30,10 @@ function registerIpc({ ipcMain, services, senderFor }) {
       return undefined;
     },
     "config:available": () => services.config.list().filter((name) => name !== "default-configuration"),
-    "config:load-quiet": (_event, name = "default-configuration") => {
-      services.config.currentName = name;
-      return services.config.load(name);
-    },
-    "config:update": (event, configuration) => {
-      services.config.update(configuration, event);
+    // 只读取，不改变“当前配置”；否则一次下载就会让后续的 config:update 写进别的配置文件。
+    "config:load-quiet": (_event, name = "default-configuration") => services.config.load(name),
+    "config:update": (event, configuration, name) => {
+      services.config.update(configuration, event, name);
       return undefined;
     },
     "config:delete": (_event, name) => services.config.delete(name),
@@ -36,7 +46,14 @@ function registerIpc({ ipcMain, services, senderFor }) {
       services.queue.addDownload(task);
       return undefined;
     },
-    "ytdlp:buildArgs": (_event, configuration) => services.buildArgs(configuration),
+    "ytdlp:buildArgs": (_event, configuration) => {
+      // 兼容传入配置名的旧调用：先加载配置，否则会生成空参数列表。
+      if (typeof configuration === "string") {
+        console.warn("[ipc] ytdlp:buildArgs received a configuration name; loading", configuration);
+        configuration = services.config.load(configuration);
+      }
+      return services.buildArgs(configuration);
+    },
     "ytdlp:version": (_event, ffmpegPath) => services.ytdlp.version(ffmpegPath),
     "ytdlp:formats": (_event, url, metadataArgs) => services.ytdlp.getFormats(url, metadataArgs),
     "ytdlp:preview": (_event, url, metadataArgs) => services.ytdlp.preview(url, metadataArgs),
@@ -44,7 +61,11 @@ function registerIpc({ ipcMain, services, senderFor }) {
     "ytdlp:classifyBatchUrls": (_event, text) => require("./link-utils").classifyBatchUrls(text),
     "ytdlp:playlistitems": (_event, url, metadataArgs) => services.ytdlp.getPlaylistItems(url, metadataArgs),
     "ytdlp:videourl": (_event, url, metadataArgs) => services.ytdlp.getVideoUrl(url, metadataArgs),
-    "ytdlp:update": (_event, branch, tag) => services.ytdlp.execute(["--update", `${branch}@${tag}`]),
+    "ytdlp:update": (_event, branch, tag) => {
+      // yt-dlp 的 --update 不带参数；指定渠道或版本时用 --update-to CHANNEL[@TAG]。
+      if (!branch && !tag) return services.ytdlp.execute(["--update"]);
+      return services.ytdlp.execute(["--update-to", (branch || "") + (tag ? "@" + tag : "")]);
+    },
     "ytdlp:install": async (event) => services.installer.installYtDlp((progress) => event.sender.send("ytdlp:installprogress", progress)),
     "ytdlp:installDeno": async (event) => services.installer.installDeno((progress) => event.sender.send("ytdlp:installprogress", progress)),
     "ytdlp:simulate": async (_event, mode) => {
@@ -466,7 +487,31 @@ function registerIpc({ ipcMain, services, senderFor }) {
     "vesper:copyText": (_event, value) => services.app.copyText(value),
     "vesper:navigate": (_event, url) => services.app.openExternal(url),
     "vesper:openHome": () => services.app.openHome(),
-    "vesper:deleteFile": (_event, filePath) => require("fs").unlinkSync(filePath),
+    // 兼容旧调用：只允许删除媒体库中登记过的文件。
+    "vesper:deleteFile": async (_event, filePath) => {
+      const owned = filePath && services.library?.findByFilename?.(filePath);
+      if (!owned || !samePath(owned.filename, filePath)) throw new Error("拒绝删除媒体库以外的文件");
+      await fs.promises.unlink(filePath);
+      return true;
+    },
+    // 删除磁盘文件并移出媒体库。删除失败时保留条目，并返回原因。
+    "library:deleteFileByHash": async (event, hash) => {
+      const item = hash ? services.library.getLibraryItem(hash) : null;
+      if (!item) return { ok: false, error: { code: "NOT_FOUND", message: "媒体库中没有这条记录", hint: "" } };
+      if (item.filename) {
+        try {
+          await fs.promises.unlink(item.filename);
+        } catch (error) {
+          if (error.code !== "ENOENT") {
+            return { ok: false, error: { code: error.code || "UNLINK_FAILED", message: error.message, hint: deleteFailureHint(error.code) } };
+          }
+        }
+      }
+      const removed = services.library.removeItemByHash(hash);
+      for (const win of allWindows()) win.webContents?.send?.("db:itemRemoved", hash, removed);
+      if (!allWindows().some((win) => win.webContents === event?.sender)) event?.sender?.send?.("db:itemRemoved", hash, removed);
+      return { ok: true, data: { hash } };
+    },
     "vesper:powerSaveBlocker": (_event, value) => services.app.setPowerSaveBlocker(value),
     "vesper:notifications": (_event, value) => services.app.setNotifications(value, services.mainWindow || null),
     "vesper:minimize": () => services.app.minimize(),
@@ -533,6 +578,12 @@ function createEventForwarder(broadcast, queue, options = {}) {
   };
   const cleanups = [];
   const attach = (task) => {
+    // 下载中的进度单独走 download:progress，只带进度字段，不带日志。
+    const progress = () => {
+      const state = typeof task.getProgressState === "function" ? task.getProgressState() : task.getState();
+      broadcast("download:progress", state);
+      try { onTaskUpdate(task); } catch {}
+    };
     const forward = () => {
       broadcastStatus(task.getState());
       try { onTaskUpdate(task); } catch {}
@@ -543,14 +594,17 @@ function createEventForwarder(broadcast, queue, options = {}) {
     task.on("complete", forward);
     task.on("pause", forward);
     task.on("cancel", forward);
-    task.on("error", (error) => { fail(error); forward(); });
+    const onError = (error) => { fail(error); forward(); };
+    task.on("error", onError);
+    task.on("progress", progress);
     cleanups.push(() => {
       task.off("change", forward);
       task.off("download", forward);
       task.off("complete", forward);
       task.off("pause", forward);
       task.off("cancel", forward);
-      task.off("error", fail);
+      task.off("error", onError);
+      task.off("progress", progress);
     });
 
   };

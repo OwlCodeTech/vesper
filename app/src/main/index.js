@@ -23,7 +23,7 @@ const { BundleService } = require("./bundle-service");
 const { BackupService } = require("./backup-service");
 const { ClipboardUrlWatcher, renameMediaFile } = require("./system");
 const { LibraryRepository } = require("./library-repository");
-const { createLocalFileResponse } = require("./local-protocol");
+const { createLocalProtocolHandler, isInside } = require("./local-protocol");
 const { openPlayer, openLog } = require("./windows");
 const { LocalStorage } = require("./storage");
 const { ElectronStoreAdapter } = require("./storage");
@@ -108,9 +108,18 @@ if (singleInstance.acquired) runStartup(() => app.whenReady().then(() => {
     console.warn("network guard setup failed:", error.message);
     fileLogger?.write("error", ["network guard setup failed", error]);
   }
-  protocol.handle("local", (request) => createLocalFileResponse(request.url, request));
   const resolvedDataHome = resolveDataHome({ home: os.homedir(), env: process.env });
   const dataDir = resolvedDataHome.dir;
+  // local:// 只读应用文档、数据目录、媒体库登记的文件和当前下载任务产生的文件。
+  let localLibrary = null;
+  const docsDir = path.join(__dirname, "..", "docs");
+  protocol.handle("local", createLocalProtocolHandler({
+    isAllowed: (filePath) => {
+      if (isInside(filePath, docsDir) || isInside(filePath, dataDir)) return true;
+      if (localLibrary?.findByFilename(filePath)) return true;
+      return (queue?.downloadQueue || []).some((task) => [task.metadata?.filename, task.metadata?.thumbnail].some((value) => value && isInside(filePath, String(value).replace(/^local:\/\//, ""))));
+    },
+  }));
   const { createLogger } = require("./file-logger");
   fileLogger = createLogger(path.join(dataDir, "logs", "vesper.log"));
   const downloadHistory = new DownloadHistoryStore(path.join(dataDir, "download-history.json"));
@@ -162,6 +171,7 @@ if (singleInstance.acquired) runStartup(() => app.whenReady().then(() => {
   const ytdlp = new YtDlpMetadataService({ binary: ytdlpPath });
 
   const library = new LibraryRepository(database);
+  localLibrary = library;
   const diagnostics = new DiagnosticsService({ app, version: app.getVersion(), dataDir, library, subscriptions, queue, config });
   const thumbnailService = new ThumbnailService({
     library,

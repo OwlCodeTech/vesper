@@ -10,7 +10,7 @@ function fakeIpc() {
   return { handlers, handle(c, f) { handlers.set(c, f); }, on() {} };
 }
 
-test("ytdlp:update sends --update branch@tag like original", async () => {
+test("ytdlp:update uses --update-to CHANNEL@TAG when a channel is given", async () => {
   let captured = null;
   const service = new YtDlpMetadataService({ binary: "fake-ytdlp" });
   service.spawn = (bin, args) => {
@@ -24,7 +24,10 @@ test("ytdlp:update sends --update branch@tag like original", async () => {
   const ipc = fakeIpc();
   registerIpc({ ipcMain: ipc, services: { ytdlp: service, browserWindows: { getAllWindows: () => [] } }, senderFor: (e) => e.sender });
   await ipc.handlers.get("ytdlp:update")({}, "nightly", "latest");
-  assert.deepEqual(captured, ["--update", "nightly@latest"]);
+  // yt-dlp 的 --update 不接受参数，指定渠道必须用 --update-to。
+  assert.deepEqual(captured, ["--update-to", "nightly@latest"]);
+  await ipc.handlers.get("ytdlp:update")({});
+  assert.deepEqual(captured, ["--update"]);
 });
 
 test("ytdlp:version passes --ffmpeg-location when provided", async () => {
