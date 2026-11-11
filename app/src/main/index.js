@@ -46,6 +46,7 @@ const { registerIpc, createEventForwarder } = require("./ipc");
 const { buildArgs } = require("./args");
 const { AppMenu } = require("./app-menu");
 const { installMainProcessFetchGuard, installSessionGuard } = require("./network-guard");
+const { installWindowGuard } = require("./window-guard");
 
 let mainWindow;
 const singleInstance = installSingleInstance(app, () => mainWindow);
@@ -99,6 +100,7 @@ function createWindow() {
 protocol.registerSchemesAsPrivileged([{ scheme: "local", privileges: { secure: true, standard: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 
 if (!singleInstance.acquired) app.quit();
+installWindowGuard(app, { openExternal: (url) => { const { isBlockedUrl } = require("./network-guard"); if (!isBlockedUrl(url)) return shell.openExternal(url); } });
 if (singleInstance.acquired) runStartup(() => app.whenReady().then(() => {
   // 运行期守住“不连接原作者服务器”的边界：主进程 fetch 与渲染进程请求均被阻断。
   installMainProcessFetchGuard({ onBlocked: (event) => { console.warn("[network-guard] blocked fetch:", event.url); fileLogger?.write("warn", ["network-guard blocked fetch", event]); } });

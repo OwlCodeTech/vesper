@@ -1,6 +1,6 @@
 "use strict";
 
-const { contextBridge, ipcRenderer } = require("electron");
+const { contextBridge, ipcRenderer, webUtils } = require("electron");
 const { createApi } = require("./api");
 
-contextBridge.exposeInMainWorld("API", createApi(ipcRenderer));
+contextBridge.exposeInMainWorld("API", createApi(ipcRenderer, { webUtils }));

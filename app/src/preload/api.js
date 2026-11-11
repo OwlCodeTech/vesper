@@ -1,6 +1,11 @@
 "use strict";
 
-function createApi(ipcRenderer) {
+function createApi(ipcRenderer, extras = {}) {
+  // Electron 32 起 File.path 被移除，拖入文件的路径只能在 preload 中用 webUtils 获取。
+  const pathForFile = (file) => {
+    try { const value = extras.webUtils?.getPathForFile?.(file); if (value) return Promise.resolve(value); } catch {}
+    return ipcRenderer.invoke("vesper:getFileDropPath", file);
+  };
   const on = (channel, callback) => ipcRenderer.on(channel, (_event, value) => callback(value));
   return {
     loadConfig: (name) => ipcRenderer.invoke("config:load", name),
@@ -170,11 +175,11 @@ function createApi(ipcRenderer) {
     sendMediaCommand: (command, payload) => ipcRenderer.invoke("media:command", command, payload),
     onMediaCommand: (cb) => ipcRenderer.on("media:onCommand", (_e, command, payload) => cb(command, payload)),
     removeOnMediaCommand: () => ipcRenderer.removeAllListeners?.("media:onCommand"),
-    receiveFileDropPath: (file) => ipcRenderer.invoke("vesper:getFileDropPath", file),
+    receiveFileDropPath: (file) => pathForFile(file),
     onDragOut: (files, icon) => ipcRenderer.invoke("vesper:onDragStart", files, icon),
     onDragDrop: (cb) => on("tray:dragdrop", cb),
     stopOnDragDrop: () => ipcRenderer.removeAllListeners?.("tray:dragdrop"),
-    getFileDropPath: (file) => ipcRenderer.invoke("vesper:getFileDropPath", file),
+    getFileDropPath: (file) => pathForFile(file),
     expandMediaPaths: (paths) => ipcRenderer.invoke("vesper:expandMediaPaths", paths),
     exportDiagnostics: (targetPath) => ipcRenderer.invoke("vesper:exportDiagnostics", targetPath),
 
