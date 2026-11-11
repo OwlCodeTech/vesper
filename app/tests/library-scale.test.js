@@ -95,7 +95,7 @@ test("Chinese titles are searchable and multi-token search stays AND-based", { s
 test("grouped IPC returns data and the renderer uses the full grouped dataset", () => {
   const fs2 = require("fs");
   const path2 = require("path");
-  const ipc = fs2.readFileSync(path2.join(__dirname, "..", "src", "main", "ipc.js"), "utf8");
+  const ipc = require("./helpers/ipc-source").ipcSource();
   const renderer = fs2.readFileSync(path2.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
   assert.match(ipc, /"db:getLibraryGrouped"[\s\S]*?return result;/);
   assert.match(renderer, /getLibraryGrouped\([\s\S]*?total_items/);
@@ -122,7 +122,7 @@ test("media-library filters are persisted and restored", () => {
 });
 
 test("library settings IPC returns data while retaining legacy events", () => {
-  const ipc = fs.readFileSync(path.join(__dirname, "..", "src", "main", "ipc.js"), "utf8");
+  const ipc = require("./helpers/ipc-source").ipcSource();
   const settingsBlock = ipc.slice(ipc.indexOf('"db:getAllLibrarySettings"'), ipc.indexOf('"db:getLibrarySettingValue"'));
   assert.match(settingsBlock, /db:allLibrarySettingsFetched/);
   assert.match(settingsBlock, /db:allLibrarySettingStateFetched/);

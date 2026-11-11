@@ -1,5 +1,7 @@
 "use strict";
 
+// 包在函数里，避免与页面其他经典脚本的全局名冲突。
+(function () {
 // 下载与解析错误的统一分类。主进程给错误对象打上 errorCode，界面按 code 显示中文提示和建议。
 // 规则按顺序匹配，越具体的放越前面。
 const ERROR_RULES = [
@@ -31,6 +33,11 @@ const ERROR_TEXT = {
   UNKNOWN: { message: "下载失败", hint: "可以复制错误信息或查看日志了解原因。" },
 };
 
+// 去掉 Electron 给 IPC 错误加的前缀，只保留可读原因。全项目只在这里写这条正则。
+function cleanError(error) {
+  return String(error?.message || error || "").replace(/^Error invoking remote method '[^']+': (?:Error: )?/, "");
+}
+
 function classifyErrorCode(message) {
   const text = String(message || "");
   for (const rule of ERROR_RULES) if (rule.test.test(text)) return rule.code;
@@ -39,8 +46,7 @@ function classifyErrorCode(message) {
 
 // 返回 { code, message, hint, detail }。detail 是去掉 IPC 前缀后的原始错误，最多 220 字。
 function describeError(error) {
-  const raw = String(error?.message || error || "")
-    .replace(/^Error invoking remote method '[^']+': (?:Error: )?/, "")
+  const raw = cleanError(error)
     .replace(/\s+/g, " ")
     .trim();
   const given = error && typeof error === "object" ? error.code : "";
@@ -49,5 +55,6 @@ function describeError(error) {
   return { code, message: text.message, hint: text.hint, detail: raw.length > 220 ? raw.slice(0, 220) + "…" : raw };
 }
 
-if (typeof module !== "undefined" && module.exports) module.exports = { ERROR_RULES, ERROR_TEXT, classifyErrorCode, describeError };
-if (typeof window !== "undefined") window.VesperErrors = { classifyErrorCode, describeError, ERROR_TEXT };
+if (typeof module !== "undefined" && module.exports) module.exports = { ERROR_RULES, ERROR_TEXT, cleanError, classifyErrorCode, describeError };
+if (typeof window !== "undefined") window.VesperErrors = { cleanError, classifyErrorCode, describeError, ERROR_TEXT };
+})();

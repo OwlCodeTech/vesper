@@ -42,9 +42,7 @@ function highlightText(value, query) {
   return escaped.replace(new RegExp("(" + terms.join("|") + ")", "gi"), "<mark>$1</mark>");
 }
 // 去掉 Electron 给 IPC 错误加的前缀，只保留可读原因。
-function cleanError(error) {
-  return String(error?.message || error).replace(/^Error invoking remote method '[^']+': (?:Error: )?/, "");
-}
+const cleanError = (error) => window.VesperErrors.cleanError(error);
 
 // 应用内输入对话框。Electron 不支持 window.prompt()，调用会直接抛错。
 // 返回 Promise：确认时得到去掉首尾空格的文字，取消时得到 null。
@@ -1530,8 +1528,7 @@ async function runTool() {
     }
     status.textContent = "处理完成。";
   } catch (error) {
-    const message = String(error?.message || error || "")
-      .replace(/^Error invoking remote method '[^']+': (?:Error: )?/, "");
+    const message = cleanError(error);
     if (/cancel(?:led|ed)|aborted/i.test(message)) {
       status.textContent = "已取消处理。";
     } else {
@@ -2156,7 +2153,7 @@ function bindSettingsControls() {
       depStatus.textContent = "✓ " + label + " 已就绪" + (result.filePath ? "：" + result.filePath : "");
       toast(label + " 安装完成");
     } catch (error) {
-      depStatus.textContent = label + " 安装失败：" + String(error.message || error).replace(/^Error invoking remote method '[^']+': (?:Error: )?/, "");
+      depStatus.textContent = label + " 安装失败：" + cleanError(error);
     } finally { setDependencyBusy(""); }
   };
   document.getElementById("set-check-deps").onclick = async () => {

@@ -7,7 +7,7 @@ const path = require("path");
 
 const app = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
 const preload = fs.readFileSync(path.join(__dirname, "..", "src", "preload", "api.js"), "utf8");
-const ipc = fs.readFileSync(path.join(__dirname, "..", "src", "main", "ipc.js"), "utf8");
+const ipc = require("./helpers/ipc-source").ipcSource();
 
 test("bookmark UI supports time input, playback seek and deletion", () => {
   assert.ok(app.includes('id="mark-time"'));
