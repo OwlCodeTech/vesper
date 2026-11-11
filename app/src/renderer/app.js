@@ -23,15 +23,8 @@ const state = {
   serverPort: null,
 };
 
-/* 工具 */
-function el(html) {
-  const template = document.createElement("template");
-  template.innerHTML = html.trim();
-  return template.content.firstElementChild;
-}
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
+/* 工具：DOM 辅助来自 core/dom.js */
+const { el, esc, h } = window.VesperDom;
 function highlightText(value, query) {
   const escaped = esc(value);
   const terms = String(query || "")
@@ -150,6 +143,7 @@ function showView(name) {
   for (const button of document.querySelectorAll("#main-nav button, .topbar-actions button[data-view]")) {
     button.classList.toggle("active", button.dataset.view === name);
   }
+  window.VesperStore.app.set({ view: name });
   try { localStorage.setItem("vesper-last-view", name); window.API.setItem("vesper-last-view", name); } catch {}
   if (name === "library") loadLibrary();
   if (name === "subscriptions") loadSubscriptions();
@@ -2614,28 +2608,20 @@ async function boot() {
     renderDownloads();
     if (item.state === "complete") loadLibrary();
   });
-  const pendingProgress = new Map();
-  let progressFrame = 0;
-  window.API.onDownloadProgress((progress) => {
-    const id = progress?.metadata?.id;
-    if (!id) return;
-    pendingProgress.set(id, progress);
-    if (progressFrame) return;
-    progressFrame = requestAnimationFrame(() => {
-      progressFrame = 0;
-      const list = document.getElementById("download-list");
-      for (const [key, update] of pendingProgress) {
-        const item = state.downloads[key];
-        // 已经结束的任务不再接受进度，避免旧进度覆盖最终状态。
-        if (!item || ["complete", "error", "canceled", "paused"].includes(item.state)) continue;
-        item.state = update.state;
-        item.status = { ...item.status, ...update.status };
-        const card = list.querySelector('[data-id="' + CSS.escape(String(key)) + '"]');
-        if (card) updateDownloadProgress(card, item);
-      }
-      pendingProgress.clear();
-    });
+  // 进度推送按帧合并（core/events.js），每帧每个任务只更新一次。
+  const progressBatcher = window.VesperEvents.createBatcher((batch) => {
+    const list = document.getElementById("download-list");
+    for (const [key, update] of batch) {
+      const item = state.downloads[key];
+      // 已经结束的任务不再接受进度，避免旧进度覆盖最终状态。
+      if (!item || ["complete", "error", "canceled", "paused"].includes(item.state)) continue;
+      item.state = update.state;
+      item.status = { ...item.status, ...update.status };
+      const card = list.querySelector('[data-id="' + CSS.escape(String(key)) + '"]');
+      if (card) updateDownloadProgress(card, item);
+    }
   });
+  window.API.onDownloadProgress((progress) => progressBatcher.push(progress?.metadata?.id, progress));
   window.API.onDownloadError((error) => { const info = window.VesperErrors.describeError(error); toast(info.message + "：" + info.hint, 5000); });
   window.API.onSubscriptionsLoaded((items) => {
     if (!Array.isArray(items)) return;
