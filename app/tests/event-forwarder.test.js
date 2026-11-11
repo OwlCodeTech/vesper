@@ -15,7 +15,8 @@ class FakeWindow {
 test("event forwarder broadcasts to all windows and updates tray icon", () => {
   const queue = new EventEmitter();
   queue.downloadQueue = [];
-  queue.addDownload = (task) => { queue.downloadQueue.push(task); return task; };
+  queue.emitsTaskAdded = true;
+  queue.addDownload = (task) => { queue.downloadQueue.push(task); queue.emit("task-added", task); return task; };
   queue.areAllDownloadsComplete = () => queue.downloadQueue.every((t) => ["complete", "error", "canceled"].includes(t.state));
   const broadcasts = [];
   const iconCalls = [];
@@ -47,7 +48,8 @@ test("event forwarder broadcasts to all windows and updates tray icon", () => {
 test("event forwarder forwards download:error with original payload", () => {
   const queue = new EventEmitter();
   queue.downloadQueue = [];
-  queue.addDownload = (task) => { queue.downloadQueue.push(task); return task; };
+  queue.emitsTaskAdded = true;
+  queue.addDownload = (task) => { queue.downloadQueue.push(task); queue.emit("task-added", task); return task; };
   queue.areAllDownloadsComplete = () => false;
   const win = new FakeWindow();
   createEventForwarder((channel, ...args) => win.webContents.send(channel, ...args), queue, { setTrayIcon: () => {} });
@@ -68,7 +70,8 @@ test("event forwarder forwards download:error with original payload", () => {
 test("forwarder skips destroyed windows safely", () => {
   const queue = new EventEmitter();
   queue.downloadQueue = [];
-  queue.addDownload = (task) => { queue.downloadQueue.push(task); return task; };
+  queue.emitsTaskAdded = true;
+  queue.addDownload = (task) => { queue.downloadQueue.push(task); queue.emit("task-added", task); return task; };
   queue.areAllDownloadsComplete = () => true;
   const destroyed = new FakeWindow();
   destroyed.destroyed = true;

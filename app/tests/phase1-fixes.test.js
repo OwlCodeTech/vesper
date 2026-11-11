@@ -32,7 +32,7 @@ test("download progress is pushed while downloading, throttled, and ends at 100"
   child.kill = () => {};
   const executor = new YtDlpExecutor({ binary: "fake", spawn: () => child });
   const task = new DownloadTask({ url: "https://example.com/v", executor });
-  const queue = { downloadQueue: [], addDownload(t) { this.downloadQueue.push(t); return t; }, areAllDownloadsComplete: () => false };
+  const queue = Object.assign(new EventEmitter(), { emitsTaskAdded: true, downloadQueue: [], addDownload(t) { this.downloadQueue.push(t); this.emit("task-added", t); return t; }, areAllDownloadsComplete: () => false });
   const sent = [];
   createEventForwarder((channel, payload) => sent.push({ channel, payload, at: Date.now() }), queue, {});
   queue.addDownload(task);

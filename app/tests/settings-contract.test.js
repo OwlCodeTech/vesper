@@ -35,9 +35,9 @@ test("every visible media-library setting has code outside the control list", ()
   const end = renderer.indexOf("];", start);
   const block = renderer.slice(start, end);
   const pairs = controlPairs().map((pair) => pair.key);
-  const mainSources = fs.readdirSync(path.join(SRC, "main"))
-    .filter((name) => name.endsWith(".js"))
-    .map((name) => fs.readFileSync(path.join(SRC, "main", name), "utf8"))
+  const mainSources = fs.readdirSync(path.join(SRC, "main"), { recursive: true })
+    .filter((name) => String(name).endsWith(".js"))
+    .map((name) => fs.readFileSync(path.join(SRC, "main", String(name)), "utf8"))
     .join("\n");
   const rendererWithoutControls = renderer.replace(block, "");
   const all = mainSources + "\n" + rendererWithoutControls;

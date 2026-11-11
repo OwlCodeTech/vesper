@@ -3,13 +3,16 @@
 const path = require("path");
 
 class TrayController {
+  get primaryWindow() { return this.getPrimaryWindow(); }
+  set primaryWindow(value) { this.getPrimaryWindow = () => value; }
+
   constructor(options) {
     this.Tray = options.Tray;
     this.Menu = options.Menu;
     this.nativeImage = options.nativeImage;
     this.app = options.app;
     this.browserWindows = options.browserWindows;
-    this.primaryWindow = options.primaryWindow;
+    this.getPrimaryWindow = options.getPrimaryWindow || (() => options.primaryWindow);
     this.trayPath = path.join(__dirname, "..", "assets", "tray");
     this.iconPath = options.iconPath || path.join(this.trayPath, process.platform === "win32" ? "stache.ico" : "stacheTemplate@1x.png");
     this.inProgressIconPath = path.join(this.trayPath, process.platform === "win32" ? "inProgress.ico" : "inProgressTemplate@1x.png");
