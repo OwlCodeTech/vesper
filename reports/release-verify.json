@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-11T08:57:51.869Z",
+  "generatedAt": "2026-11-11T09:27:00.791Z",
   "ok": true,
   "tests": {
     "files": 100,
-    "total": 353,
-    "pass": 353,
+    "total": 354,
+    "pass": 354,
     "fail": 0
   },
   "hostScan": {
@@ -20,14 +20,14 @@
     "files": 95
   },
   "packagedSmoke": {
-    "checks": 9,
-    "durationMs": 2855,
+    "checks": 10,
+    "durationMs": 2725,
     "report": "reports\\packaged-smoke.json"
   },
   "artifact": {
     "path": "app/Vesper-0.1.0-Portable-latest.exe",
     "sizeBytes": 98253383,
-    "sha256": "da1cc5b13fc2590c9a0f773ca83f3cebd634e05def064e1a91ea22f9978d1658"
+    "sha256": "bf2c22636d2d939e879ca804c62f09cd4191520a9e688e50866755393228185d"
   },
   "checks": [
     {
@@ -35,11 +35,11 @@
       "ok": true,
       "detail": {
         "files": 100,
-        "total": 353,
-        "pass": 353,
+        "total": 354,
+        "pass": 354,
         "fail": 0
       },
-      "ms": 1815
+      "ms": 1967
     },
     {
       "name": "original-host-scan",
@@ -48,7 +48,7 @@
         "files": 199,
         "findings": 0
       },
-      "ms": 122
+      "ms": 131
     },
     {
       "name": "packaged-content",
@@ -58,7 +58,7 @@
         "required": 6,
         "findings": 0
       },
-      "ms": 124
+      "ms": 133
     },
     {
       "name": "packaged-source-current",
@@ -66,17 +66,17 @@
       "detail": {
         "files": 95
       },
-      "ms": 41
+      "ms": 43
     },
     {
       "name": "packaged-runtime-smoke",
       "ok": true,
       "detail": {
-        "checks": 9,
-        "durationMs": 2855,
+        "checks": 10,
+        "durationMs": 2725,
         "report": "reports\\packaged-smoke.json"
       },
-      "ms": 4388
+      "ms": 4195
     },
     {
       "name": "artifact-integrity",
@@ -84,9 +84,9 @@
       "detail": {
         "path": "app/Vesper-0.1.0-Portable-latest.exe",
         "sizeBytes": 98253383,
-        "sha256": "da1cc5b13fc2590c9a0f773ca83f3cebd634e05def064e1a91ea22f9978d1658"
+        "sha256": "bf2c22636d2d939e879ca804c62f09cd4191520a9e688e50866755393228185d"
       },
-      "ms": 254
+      "ms": 214
     }
   ]
 }

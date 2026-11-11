@@ -95,7 +95,17 @@ function terminateTree(pid) {
       "  if (document.querySelector('.view.active')?.id !== 'library' && typeof showView === 'function') showView('library');",
       "  await new Promise((resolve) => setTimeout(resolve, 900));",
       "  const active = document.querySelector('.view.active');",
-      "  return { title: document.title, packagedPath: location.pathname, activeView: active ? active.id : '', settingsCount: Array.isArray(settings) ? settings.length : 0, settingRoundTrip: after === true, groupedTotal: Number(grouped && grouped.total_items !== undefined ? grouped.total_items : -1), appApi: typeof window.API === 'object' };",
+      "  const started = await window.API.runServerTool('start_server', 0);",
+      "  const mobilePort = started && started.success ? (typeof started.data === 'number' ? started.data : started.data.port) : null;",
+      "  let mobile = { ok: false, error: 'server did not start', response: started };",
+      "  if (mobilePort) {",
+      "    const metaResponse = await fetch('http://127.0.0.1:' + mobilePort + '/api/v1/meta');",
+      "    const meta = await metaResponse.json();",
+      "    const mobileHtml = await fetch('http://127.0.0.1:' + mobilePort + '/').then((response) => response.text());",
+      "    mobile = { ok: metaResponse.ok && meta.data && meta.data.product === 'Vesper' && mobileHtml.includes('playerQueueBar') && mobileHtml.includes('/queue'), status: metaResponse.status, product: meta.data && meta.data.product };",
+      "    await window.API.runServerTool('stop_server', {});",
+      "  }",
+      "  return { title: document.title, packagedPath: location.pathname, activeView: active ? active.id : '', settingsCount: Array.isArray(settings) ? settings.length : 0, settingRoundTrip: after === true, groupedTotal: Number(grouped && grouped.total_items !== undefined ? grouped.total_items : -1), appApi: typeof window.API === 'object', mobile };",
       "})();",
       "window.__vesperSmoke"
     ].join("\n");
@@ -111,6 +121,7 @@ function terminateTree(pid) {
     check("grouped-query-returns-data", result && result.groupedTotal >= 0, result && result.groupedTotal);
     check("database-created", dbFiles.some((name) => name === "vesper.db" || name === "vesper.db-wal" || name === "vesper.db-shm"), dbFiles);
     check("preload-api", result && result.appApi === true, result && result.appApi);
+    check("mobile-server-and-queue-ui", result && result.mobile && result.mobile.ok === true, result && result.mobile);
     const ok = checks.every((item) => item.ok);
     const report = { ok, generatedAt: new Date().toISOString(), exe: path.relative(ROOT, EXE), durationMs: Date.now() - startedAt, checks };
     fs.mkdirSync(path.dirname(OUTPUT), { recursive: true });
@@ -129,3 +140,7 @@ function terminateTree(pid) {
   console.error(error.stack || error.message || error);
   process.exitCode = 1;
 });
+
+
+
+

@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "generatedAt": "2026-11-11T08:57:50.176Z",
+  "generatedAt": "2026-11-11T09:26:59.202Z",
   "exe": "app\\dist\\win-unpacked\\Vesper.exe",
-  "durationMs": 2855,
+  "durationMs": 2725,
   "checks": [
     {
       "name": "executable-exists",
@@ -51,6 +51,15 @@
       "name": "preload-api",
       "ok": true,
       "detail": true
+    },
+    {
+      "name": "mobile-server-and-queue-ui",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "status": 200,
+        "product": "Vesper"
+      }
     }
   ]
 }

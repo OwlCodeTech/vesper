@@ -50,3 +50,16 @@ test("release verifier includes a real packaged runtime smoke gate", () => {
   assert.match(smoke, /database-created/);
   assert.match(smoke, /terminateTree\(child\.pid\)/);
 });
+
+test("packaged smoke includes the mobile queue UI and server", () => {
+  const fs2 = require("fs");
+  const path2 = require("path");
+  const smoke = fs2.readFileSync(path2.join(__dirname, "..", "..", "tools", "verify-packaged-smoke.js"), "utf8");
+  assert.match(smoke, /mobile-server-and-queue-ui/);
+  assert.match(smoke, /playerQueueBar/);
+  assert.match(smoke, /start_server/);
+  assert.match(smoke, /stop_server/);
+  assert.ok(smoke.includes("typeof started.data === 'number'"));
+});
+
+
