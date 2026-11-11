@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "dataDir": "C:\\Users\\lenovo\\AppData\\Local\\Temp\\stacher-ffmpeg-tools-6IZH79",
+  "dataDir": "C:\\Users\\lenovo\\AppData\\Local\\Temp\\stacher-ffmpeg-tools-fDmMqo",
   "outputs": [
     {
       "file": "clip-converted.mp4",
@@ -35,10 +35,19 @@
         "h264",
         "aac"
       ]
+    },
+    {
+      "file": "clip-remux.mkv",
+      "bytes": 2844443,
+      "format": "matroska,webm",
+      "codecs": [
+        "h264",
+        "aac"
+      ]
     }
   ],
   "progress": {
-    "count": 23,
+    "count": 22,
     "states": [
       "starting",
       "running",
@@ -46,7 +55,8 @@
     ],
     "tools": [
       "convert",
-      "repair"
+      "repair",
+      "remux"
     ],
     "maxPercent": 100
   }

@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "generatedAt": "2026-11-11T08:39:06.553Z",
+  "generatedAt": "2026-11-11T08:57:50.176Z",
   "exe": "app\\dist\\win-unpacked\\Vesper.exe",
-  "durationMs": 2641,
+  "durationMs": 2855,
   "checks": [
     {
       "name": "executable-exists",

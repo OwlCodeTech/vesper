@@ -8,7 +8,7 @@ process.env.PATH = toolsDir + path.delimiter + process.env.PATH;
 process.env.STACHER_FFMPEG = path.join(toolsDir, "ffmpeg.exe");
 process.env.STACHER_FFPROBE = path.join(toolsDir, "ffprobe.exe");
 
-const { StacherDatabase } = require("../src/main/database");
+const { VesperDatabase } = require("../src/main/database");
 const { LibraryRepository } = require("../src/main/library-repository");
 const { FFmpegManager, FFmpegCommand } = require("../src/main/ffmpeg");
 const { FfmpegTools } = require("../src/main/ffmpeg-tools");
@@ -18,7 +18,7 @@ const { probeMedia } = require("../src/main/media-tools");
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "stacher-ffmpeg-tools-"));
   const media = path.join(dataDir, "clip.mp4");
   fs.copyFileSync(path.join(root, "test-media", "sample-5s.mp4"), media);
-  const db = new StacherDatabase({ dir: path.join(dataDir, "storage") });
+  const db = new VesperDatabase({ dir: path.join(dataDir, "storage") });
   const library = new LibraryRepository(db);
   const ffmpeg = new FFmpegManager({ binary: process.env.STACHER_FFMPEG });
   const tools = new FfmpegTools({ ffmpeg, FFmpegCommand, FFmpegManager, database: db, library });
@@ -30,6 +30,7 @@ const { probeMedia } = require("../src/main/media-tools");
   const mp3 = await tools.convert(sender, { ...item }, { outputFormat: "mp3" });
   const gif = await tools.convert(sender, { ...item }, { outputFormat: "gif", gifFps: 5, gifWidth: 160 });
   const repaired = await tools.repair(sender, { ...item });
+  const remuxed = await tools.remux(sender, { ...item }, { outputFormat: "mkv" });
 
   const inspect = async (file) => {
     const probe = await probeMedia(file);
@@ -40,7 +41,7 @@ const { probeMedia } = require("../src/main/media-tools");
       codecs: (probe.streams || []).map((s) => s.codec_name),
     };
   };
-  const outputs = [await inspect(mp4), await inspect(mp3), await inspect(gif), await inspect(repaired)];
+  const outputs = [await inspect(mp4), await inspect(mp3), await inspect(gif), await inspect(repaired), await inspect(remuxed)];
   const result = {
     ok: outputs.every((o) => o.bytes > 0),
     dataDir,
@@ -62,3 +63,6 @@ const { probeMedia } = require("../src/main/media-tools");
   fs.writeFileSync("F:/Stacher-Reverse-Project/reports/ffmpeg-tools-e2e.json", JSON.stringify({ ok: false, error: error.stack }, null, 2));
   process.exit(1);
 });
+
+
+

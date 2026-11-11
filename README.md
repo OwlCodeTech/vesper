@@ -48,7 +48,7 @@ npm run verify:release
 | 界面 | 自研五页导航、窗口最小化/最大化/关闭、设置搜索、快捷键、Compose 实测可用 |
 | 品牌 | 应用、窗口、托盘与界面图标均为 Vesper；左上角仅显示图标 |
 | 旧数据 | 已有 `.stacher/storage/stacher.db` 自动沿用，媒体库、标签与分类不丢失 |
-| 正式产物 | 98,253,384 字节；SHA256 `F489ED24B778270F252CE7DE38E04922B0322C0F4F8BDBEE6261344BCD2963AD` |
+| 正式产物 | 98,253,383 字节；SHA256 `DA1CC5B13FC2590C9A0F773CA83F3CEBD634E05DEF064E1A91EA22F9978D1658` |
 
 ## 目录
 
@@ -102,8 +102,8 @@ npm run verify:release
 
 - `F:\Stacher-Reverse-Project\app\dist\Vesper-0.1.0-Portable.exe`
 - `F:\Stacher-Reverse-Project\app\Vesper-0.1.0-Portable-latest.exe`
-- 大小：**98,253,384 字节**
-- SHA256：`F489ED24B778270F252CE7DE38E04922B0322C0F4F8BDBEE6261344BCD2963AD`
+- 大小：**98,253,383 字节**
+- SHA256：`DA1CC5B13FC2590C9A0F773CA83F3CEBD634E05DEF064E1A91EA22F9978D1658`
 
 ## 版本控制
 
@@ -119,6 +119,8 @@ npm run verify:release
 - 本地更新日志：`app/src/docs/changelog.html`
 - 依赖说明：`app/src/docs/dependencies.html`
 - 原作范围与阶段计划：`PLAN.md`
+
+
 
 
 
