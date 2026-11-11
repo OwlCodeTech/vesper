@@ -1984,15 +1984,54 @@ function bindSettingsControls() {
     }
   };
   document.getElementById("set-devices-refresh").onclick = () => loadPairedDevices();
-  document.getElementById("set-check-deps").onclick = async () => {
-    const status = document.getElementById("set-dep-status");
-    status.textContent = "检查中…";
-    try {
-      const ytdlp = await window.API.verifyYtdlp();
-      const ffmpeg = await window.API.verifyFfmpeg();
-      status.textContent = "yt-dlp：" + (ytdlp?.ok ? "可用" : "不可用") + " · FFmpeg：" + (ffmpeg?.ok ? "可用" : "不可用");
-    } catch (error) { status.textContent = "检查失败：" + error.message; }
+  const depStatus = document.getElementById("set-dep-status");
+  const depButtons = [...document.querySelectorAll("#set-check-deps, #set-install-ytdlp, #set-install-ffmpeg, #set-install-deno")];
+  let dependencyBusy = "";
+  const setDependencyBusy = (key) => {
+    dependencyBusy = key;
+    for (const button of depButtons) button.disabled = Boolean(key);
   };
+  const dependencyProgress = (label, value) => {
+    if (dependencyBusy === "") return;
+    if (typeof value === "number" && value >= 0) depStatus.textContent = "正在下载 " + label + "：" + Math.round(value) + "%";
+    else if (value && typeof value === "object" && Number.isFinite(Number(value.percent))) depStatus.textContent = "正在下载 " + label + "：" + Math.round(Number(value.percent)) + "%";
+  };
+  window.API.onYtdlpInstallProgress((value) => {
+    if (dependencyBusy === "yt-dlp") dependencyProgress("yt-dlp", value);
+    else if (dependencyBusy === "deno") dependencyProgress("Deno", value);
+  });
+  window.API.onFfmpegDownloadStatus((value) => {
+    if (dependencyBusy === "ffmpeg") dependencyProgress("FFmpeg", value);
+  });
+  const dependencyReady = async (fn) => {
+    try { const value = await fn(); return value === true || Boolean(value?.ok); } catch { return false; }
+  };
+  const runDependencyInstall = async (key, label, action, verify) => {
+    if (dependencyBusy) return;
+    setDependencyBusy(key);
+    depStatus.textContent = "正在安装 " + label + "…";
+    try {
+      const result = await action();
+      if (!result || result.ok === false) throw new Error(result?.error || "安装未完成");
+      depStatus.textContent = "正在验证 " + label + "…";
+      if (verify && !(await verify())) throw new Error(label + " 已下载，但验证未通过");
+      depStatus.textContent = "✓ " + label + " 已就绪" + (result.filePath ? "：" + result.filePath : "");
+      toast(label + " 安装完成");
+    } catch (error) {
+      depStatus.textContent = label + " 安装失败：" + String(error.message || error).replace(/^Error invoking remote method '[^']+': (?:Error: )?/, "");
+    } finally { setDependencyBusy(""); }
+  };
+  document.getElementById("set-check-deps").onclick = async () => {
+    depStatus.textContent = "检查中…";
+    const [ytdlp, ffmpeg] = await Promise.all([
+      dependencyReady(() => window.API.verifyYtdlp()),
+      dependencyReady(() => window.API.verifyFfmpeg()),
+    ]);
+    depStatus.textContent = "yt-dlp：" + (ytdlp ? "可用" : "不可用") + " · FFmpeg：" + (ffmpeg ? "可用" : "不可用");
+  };
+  document.getElementById("set-install-ytdlp").onclick = () => runDependencyInstall("yt-dlp", "yt-dlp", () => window.API.installYtdlp(), () => dependencyReady(() => window.API.verifyYtdlp()));
+  document.getElementById("set-install-ffmpeg").onclick = () => runDependencyInstall("ffmpeg", "FFmpeg", () => window.API.downloadFFmpeg(), () => dependencyReady(() => window.API.verifyFfmpeg()));
+  document.getElementById("set-install-deno").onclick = () => runDependencyInstall("deno", "Deno", () => window.API.installDeno(), () => true);
   document.getElementById("set-deps-doc").onclick = () => window.API.navigate("local:///docs/dependencies.html");
   document.getElementById("set-changelog").onclick = () => window.API.navigate("local:///docs/changelog.html");
   document.getElementById("set-open-home").onclick = () => window.API.openVesperHome();
@@ -2500,5 +2539,6 @@ async function boot() {
 }
 
 boot();
+
 
 

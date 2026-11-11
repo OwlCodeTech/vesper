@@ -34,7 +34,7 @@ npm run verify:release
 
 | 项目 | 结果 |
 |---|---|
-| 自动化测试 | 99 个测试文件，349 个用例，全部通过 |
+| 自动化测试 | 99 个测试文件，350 个用例，全部通过 |
 | IPC 接口 | 主进程注册 136 个处理器/监听器；preload 对应 136 个调用通道，缺失 0 |
 | 原作者域名扫描 | 199 个发布源码文件，0 处命中 |
 | 本地日志 | `~/.vesper/logs/vesper.log`，批量写入、退出前刷新、自动滚动，单文件上限 2 MB |
@@ -48,7 +48,7 @@ npm run verify:release
 | 界面 | 自研五页导航、窗口最小化/最大化/关闭、设置搜索、快捷键、Compose 实测可用 |
 | 品牌 | 应用、窗口、托盘与界面图标均为 Vesper；左上角仅显示图标 |
 | 旧数据 | 已有 `.stacher/storage/stacher.db` 自动沿用，媒体库、标签与分类不丢失 |
-| 正式产物 | 98,256,091 字节；SHA256 `BCDE45B6880FA97B10388C4C11B01452E49A0635580298DE9A0011D2C6E896AB` |
+| 正式产物 | 98,258,443 字节；SHA256 `CC0F00BA4EEF584D1B9A64C45786DD5D04EC8E6DA92F24EB267429EF049C3CE3` |
 
 ## 目录
 
@@ -102,8 +102,8 @@ npm run verify:release
 
 - `F:\Stacher-Reverse-Project\app\dist\Vesper-0.1.0-Portable.exe`
 - `F:\Stacher-Reverse-Project\app\Vesper-0.1.0-Portable-latest.exe`
-- 大小：**98,256,091 字节**
-- SHA256：`BCDE45B6880FA97B10388C4C11B01452E49A0635580298DE9A0011D2C6E896AB`
+- 大小：**98,258,443 字节**
+- SHA256：`CC0F00BA4EEF584D1B9A64C45786DD5D04EC8E6DA92F24EB267429EF049C3CE3`
 
 ## 版本控制
 
@@ -119,3 +119,4 @@ npm run verify:release
 - 本地更新日志：`app/src/docs/changelog.html`
 - 依赖说明：`app/src/docs/dependencies.html`
 - 原作范围与阶段计划：`PLAN.md`
+

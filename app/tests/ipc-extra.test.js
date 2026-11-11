@@ -162,3 +162,19 @@ test("clearDownload marks cleared and preserves queue entry", async () => {
   assert.equal(ctx.queue.downloadQueue.length, 1);
   ctx.queue.stopManager();
 });
+test("dependency verification IPC returns structured ok and path values", async () => {
+  const services = {
+    ytdlp: { binary: "yt-dlp", verify: async () => true },
+    executor: { setBinary() {} },
+    ffmpeg: { binary: "ffmpeg", verify: async () => true },
+    installer: { installYtDlp: async () => ({ ok: true }), installDeno: async () => ({ ok: true }), installFFmpeg: async () => ({ ok: true }) },
+  };
+  const ipcMain = fakeIpcMain();
+  registerIpc({ ipcMain, services, senderFor: () => ({ send() {} }) });
+  const ytdlp = await ipcMain.handlers.get("ytdlp:verify")({ sender: { send() {} } });
+  const ffmpeg = await ipcMain.handlers.get("ffmpegtools:verifyFfmpeg")({ sender: { send() {} } });
+  assert.equal(ytdlp.ok, true);
+  assert.equal(ytdlp.path, "yt-dlp");
+  assert.equal(ffmpeg.ok, true);
+  assert.equal(ffmpeg.path, "ffmpeg");
+});

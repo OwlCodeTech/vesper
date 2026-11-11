@@ -56,11 +56,27 @@ function registerIpc({ ipcMain, services, senderFor }) {
     "vesper:quietlyDownloadFFmpeg": async (event) => services.installer.installFFmpeg((progress) => event.sender.send("vesper:ffmpegdownloadstatus", progress)),
     "ytdlp:verify": async (event, binary) => {
       if (binary) services.executor?.setBinary?.(binary);
-      const verified = await services.ytdlp.verify(binary);
-      if (!binary) event?.sender?.send?.("ytdlp:installprogress", -1);
-      return verified;
+      let verified = false;
+      let pathValue = binary || services.ytdlp.binary || null;
+      try {
+        const result = await services.ytdlp.verify(binary);
+        verified = result === true || Boolean(result?.ok);
+        if (result?.path) pathValue = result.path;
+      } catch (error) {
+        return { ok: false, path: pathValue, error: error.message };
+      } finally {
+        if (!binary) event?.sender?.send?.("ytdlp:installprogress", -1);
+      }
+      return { ok: verified, path: pathValue };
     },
-    "ffmpegtools:verifyFfmpeg": (_event, binary) => services.ffmpeg.verify(binary),
+    "ffmpegtools:verifyFfmpeg": async (_event, binary) => {
+      try {
+        const result = await services.ffmpeg.verify(binary);
+        return { ok: result === true || Boolean(result?.ok), path: result?.path || binary || services.ffmpeg.binary || null };
+      } catch (error) {
+        return { ok: false, path: binary || services.ffmpeg.binary || null, error: error.message };
+      }
+    },
     "ffmpegtools:runTool": async (event, tool, item, options) => {
       const { FfmpegTools } = require("./ffmpeg-tools");
       const tools = new FfmpegTools({
@@ -550,3 +566,4 @@ function createEventForwarder(broadcast, queue, options = {}) {
 }
 
 module.exports = { registerIpc, createEventForwarder };
+
