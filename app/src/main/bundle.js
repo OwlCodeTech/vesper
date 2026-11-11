@@ -27,6 +27,29 @@ function fromPortablePath(value, homeDir) {
   return value;
 }
 
+// 会执行本机命令的设置项：pre/post 脚本数组和 yt-dlp 的 --exec 字符串。
+function isScriptSetting(item) {
+  if (!item || typeof item !== "object") return false;
+  return item.command === "prescript" || item.command === "postscript" || item.argument === "--exec";
+}
+
+function hasScriptValue(item) {
+  if (Array.isArray(item.value)) return item.value.some((line) => String(line ?? "").trim());
+  return typeof item.value === "string" && item.value.trim() !== "";
+}
+
+function listScripts(config) {
+  const scripts = [];
+  for (const [section, group] of Object.entries(config || {})) {
+    for (const [key, item] of Object.entries(group || {})) {
+      if (isScriptSetting(item) && hasScriptValue(item)) {
+        scripts.push({ section, key, title: item.title || key, value: Array.isArray(item.value) ? item.value.join("\n") : item.value });
+      }
+    }
+  }
+  return scripts;
+}
+
 function validateBundle(value) {
   if (!value || typeof value !== "object") return { error: "This file could not be read as a Vesper configuration bundle." };
   if (value.kind !== BUNDLE_KIND && value.kind !== LEGACY_BUNDLE_KIND) return { error: "This file is not a Vesper configuration bundle." };
@@ -110,6 +133,7 @@ function applyBundle(bundle, options) {
     subscriptions,
     subscriptionIds = [],
     homeDir = null,
+    includeScripts = false,
   } = options;
   const warnings = [];
   const imported = { configs: [], globals: 0, urlPatterns: 0, subscriptions: 0 };
@@ -130,6 +154,19 @@ function applyBundle(bundle, options) {
         if (!isPathSetting(item)) continue;
         const override = overrides[groupName + "." + key];
         item.value = override !== undefined ? override : fromPortablePath(item.value, homeDir);
+      }
+    }
+    if (!includeScripts) {
+      // 不导入脚本时：保留本机同名配置原有的脚本，新配置的脚本清空。
+      let existing = null;
+      try { if ((configStore.list?.() || []).includes(entry.targetName)) existing = configStore.load(entry.targetName); } catch { existing = null; }
+      for (const [groupName, group] of Object.entries(repaired)) {
+        for (const [key, item] of Object.entries(group)) {
+          if (!isScriptSetting(item)) continue;
+          const local = existing?.[groupName]?.[key];
+          if (local && isScriptSetting(local)) item.value = clone(local.value);
+          else item.value = Array.isArray(item.value) ? [] : "";
+        }
       }
     }
     configStore.save(entry.targetName, repaired);
@@ -173,4 +210,4 @@ function applyBundle(bundle, options) {
   return { ok: true, imported, warnings };
 }
 
-module.exports = { BUNDLE_KIND, LEGACY_BUNDLE_KIND, BUNDLE_VERSION, PATH_RENDERERS, isPathSetting, toPortablePath, fromPortablePath, validateBundle, readBundle, exportBundle, applyBundle };
+module.exports = { isScriptSetting, listScripts, BUNDLE_KIND, LEGACY_BUNDLE_KIND, BUNDLE_VERSION, PATH_RENDERERS, isPathSetting, toPortablePath, fromPortablePath, validateBundle, readBundle, exportBundle, applyBundle };

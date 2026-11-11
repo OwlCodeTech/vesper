@@ -918,6 +918,40 @@ function confirmModal({ title, text, ok, danger, onOk }) {
   modal.append(box);
 }
 
+// 导入配置包确认框：配置包里带有会在本机执行的命令时，逐条列出，默认不导入。
+function bundleImportModal({ count, scripts, onOk }) {
+  const modal = document.getElementById("lib-modal");
+  modal.classList.remove("hidden");
+  modal.replaceChildren();
+  const box = el('<div class="lib-modal-box"></div>');
+  box.append(el("<h3>导入配置包</h3>"));
+  box.append(el('<div style="font-size:13px;line-height:1.6">将导入 ' + count + " 个配置，同名配置会被覆盖。</div>"));
+  let check = null;
+  if (scripts.length) {
+    const warn = el('<div class="bundle-script-warn"><b>注意：这个配置包包含会在本机运行的命令</b><div class="bundle-script-list"></div></div>');
+    const list = warn.querySelector(".bundle-script-list");
+    for (const script of scripts) {
+      const row = el('<div class="bundle-script-item"><div class="bundle-script-title"></div><pre></pre></div>');
+      row.querySelector(".bundle-script-title").textContent = script.config + " · " + script.title;
+      row.querySelector("pre").textContent = script.value;
+      list.append(row);
+    }
+    box.append(warn);
+    const label = el('<label class="bundle-script-check"><input type="checkbox"> 我确认这些命令可信，同时导入脚本</label>');
+    check = label.querySelector("input");
+    box.append(label);
+    box.append(el('<div style="font-size:12px;opacity:.7">不勾选时只导入其他设置，脚本保持本机原样（新配置为空）。</div>'));
+  }
+  const acts = el('<div class="lib-modal-actions"></div>');
+  const cancel = el("<button>取消</button>");
+  cancel.onclick = () => modal.classList.add("hidden");
+  const okBtn = el("<button>导入</button>");
+  okBtn.onclick = () => { modal.classList.add("hidden"); onOk(Boolean(check?.checked)); };
+  acts.append(cancel, okBtn);
+  box.append(acts);
+  modal.append(box);
+}
+
 /* ---------- 导入 ---------- */
 async function importMedia(pathsOverride = null) {
   let paths = Array.isArray(pathsOverride) ? pathsOverride.filter(Boolean) : null;
@@ -2031,9 +2065,10 @@ function bindSettingsControls() {
       if (opened?.error) { status.textContent = "无法读取：" + opened.error; return; }
       const configs = (opened.manifest?.configurations || []).map((entry) => ({ bundleName: entry.name, targetName: entry.name, pathOverrides: {} }));
       if (!configs.length) { status.textContent = "配置包中没有配置"; return; }
-      confirmModal({ title: "导入配置包", text: "将导入 " + configs.length + " 个配置，同名配置会被覆盖。", ok: "导入", onOk: async () => {
+      const scripts = (opened.manifest?.configurations || []).flatMap((entry) => (entry.scripts || []).map((script) => ({ ...script, config: entry.name })));
+      bundleImportModal({ count: configs.length, scripts, onOk: async (includeScripts) => {
         try {
-          const result = await window.API.applyConfigBundle({ filePath: picked.filePaths[0], configs, includeGlobals: false, urlPatternIndexes: [], subscriptionIds: [] });
+          const result = await window.API.applyConfigBundle({ filePath: picked.filePaths[0], configs, includeGlobals: false, urlPatternIndexes: [], subscriptionIds: [], includeScripts });
           status.textContent = result?.ok ? "已导入 " + (result.imported?.configs?.length || 0) + " 个配置" : "导入失败";
           await loadSettings();
         } catch (error) { status.textContent = "导入失败：" + error.message; }

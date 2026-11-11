@@ -3,7 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
-const { exportBundle, readBundle, applyBundle, isPathSetting, fromPortablePath } = require("./bundle");
+const { exportBundle, readBundle, applyBundle, isPathSetting, fromPortablePath, listScripts } = require("./bundle");
 const { atomicWriteFile } = require("./atomic-file");
 
 // 配置包读写网址规则时用到的列表接口：读取时取媒体库数据库中的最新规则，push 时写回数据库。
@@ -60,6 +60,7 @@ class BundleService {
         name,
         clashes: this.configStore.list().includes(name),
         pathIssues: pathIssues.filter((issue) => (bundle.configurations[name] || {})[issue.section]?.[issue.key]),
+        scripts: listScripts(bundle.configurations[name]),
       })),
       globals: {
         present: Boolean(bundle.globals),
@@ -131,6 +132,7 @@ class BundleService {
       subscriptionIds: options.subscriptionIds || [],
       homeDir: this.homeDir,
       globalPathOverrides: options.globalPathOverrides || {},
+      includeScripts: options.includeScripts === true,
     });
   }
 }

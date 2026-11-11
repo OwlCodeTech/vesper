@@ -242,3 +242,8 @@ h2 { font-size: 14px; margin: 0 0 10px; }
 .detail-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; letter-spacing: .3px; }
 .detail-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .detail-notes { white-space: pre-wrap; word-break: break-word; font-size: 12px; line-height: 1.6; color: var(--text); background: #12151b; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.bundle-script-warn { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--warn); border-radius: 8px; font-size: 13px; }
+.bundle-script-list { margin-top: 8px; display: grid; gap: 8px; max-height: 220px; overflow: auto; }
+.bundle-script-title { color: var(--muted); font-size: 12px; }
+.bundle-script-item pre { margin: 4px 0 0; padding: 6px 8px; background: var(--bg); border-radius: 6px; white-space: pre-wrap; word-break: break-all; font-size: 12px; }
+.bundle-script-check { display: flex; gap: 8px; align-items: center; margin: 12px 0 4px; font-size: 13px; }
