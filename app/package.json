@@ -2,7 +2,7 @@
   "name": "vesper",
   "version": "0.1.0",
   "private": true,
-  "description": "Vesper personal media workbench",
+  "description": "Vesper local video downloader and media toolkit",
   "main": "src/main/index.js",
   "scripts": {
     "start": "electron .",

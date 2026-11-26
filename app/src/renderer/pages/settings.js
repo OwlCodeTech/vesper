@@ -167,7 +167,7 @@ window.selectSettingsGroup = selectSettingsGroup;
 function bindAboutAction() {
   window.API.onFileMenuSelection?.((value) => {
     if (value === "aboutVesper") {
-      toast("Vesper 0.1.0 · 个人媒体工作台 · 本地运行，不连接原作者服务器", 5000);
+      toast("Vesper 0.1.0 · 本地音视频下载与处理工具 · 不连接原作者服务器", 5000);
       return;
     }
     if (value === "enableAutoClear") {
