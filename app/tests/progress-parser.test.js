@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("events");
-const { YtDlpExecutor, PROGRESS_TEMPLATE, PROGRESS_TEMPLATE_FLAG, PROGRESS_DELTA } = require("../src/main/ytdlp");
+const { YtDlpExecutor, PROGRESS_TEMPLATE, PROGRESS_TEMPLATE_FLAG, PROGRESS_DELTA } = require("../src/main/download/ytdlp");
 
 function fakeChild(lines, code = 0) {
   const child = new EventEmitter();
@@ -62,6 +62,20 @@ test("parses original comma-separated [vesper] progress fields", async () => {
   assert.equal(task.status.status, "downloading");
   assert.equal(task.status.elapsed, "00:03");
   assert.equal(task.status.filename, "video.mp4");
+});
+
+test("publishes carriage-return separated progress before the process exits", async () => {
+  const child = new EventEmitter();
+  child.stdout = new EventEmitter();
+  const executor = new YtDlpExecutor({ binary: "fake", spawn: () => child });
+  const task = makeTask();
+  const run = executor.start(task);
+  child.stdout.emit("data", Buffer.from("\r[vesper] 12.5%, 1MiB/s, 00:08, 4MiB, downloading, 00:01, video.mp4]\r[vesper] 20"));
+  assert.equal(task.status.percent_complete, 12.5);
+  child.stdout.emit("data", Buffer.from(".0%, 1MiB/s, 00:07, 4MiB, downloading, 00:02, video.mp4]\r"));
+  assert.equal(task.status.percent_complete, 20);
+  child.emit("close", 0);
+  await run.done;
 });
 
 test("download_count increments when progress reaches 100.0%", async () => {

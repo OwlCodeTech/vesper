@@ -6,7 +6,7 @@ const fs = require("fs");
 const path = require("path");
 
 const html = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "index.html"), "utf8");
-const app = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
+const app = require("./helpers/renderer-source").rendererSource();
 
 test("tool results expose open, folder and reuse actions", () => {
   for (const id of ["tool-result-open", "tool-result-folder", "tool-result-reuse"]) {

@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { DownloadTask } = require("../src/main/download");
+const { DownloadTask } = require("../src/main/download/download");
 
 function executor(calls, options = {}) {
   return {

@@ -1,8 +1,8 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { SimulatedDownload } = require("../src/main/simulator");
-const { DownloadQueue } = require("../src/main/download");
+const { SimulatedDownload } = require("../src/main/diagnostics/simulator");
+const { DownloadQueue } = require("../src/main/download/download");
 
 test("simulated download restart returns promise and completes again", { timeout: 10000 }, async () => {
   const task = new SimulatedDownload({ mode: "single" });

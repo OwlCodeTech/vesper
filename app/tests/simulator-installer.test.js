@@ -5,8 +5,8 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { SimulatedDownload } = require("../src/main/simulator");
-const { InstallService } = require("../src/main/installer");
+const { SimulatedDownload } = require("../src/main/diagnostics/simulator");
+const { InstallService } = require("../src/main/platform/installer");
 
 test("simulated download completes and supports pause/cancel", async () => {
   const sim = new SimulatedDownload({ mode: "single" });

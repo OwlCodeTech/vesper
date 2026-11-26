@@ -10,7 +10,7 @@ const {
   createGuardedFetch,
   installMainProcessFetchGuard,
   installSessionGuard,
-} = require("../src/main/network-guard");
+} = require("../src/main/platform/network-guard");
 
 test("blocks original author domains and their subdomains", () => {
   assert.deepEqual([...DEFAULT_BLOCKED_DOMAINS], ["stacher.io", "patreon.com"]);

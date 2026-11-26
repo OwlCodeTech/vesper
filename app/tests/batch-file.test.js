@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("events");
-const { YtDlpExecutor } = require("../src/main/ytdlp");
+const { YtDlpExecutor } = require("../src/main/download/ytdlp");
 
 test("file:// url becomes --batch-file and is not passed as positional url", () => {
   let captured = null;

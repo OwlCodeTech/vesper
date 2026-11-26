@@ -1,8 +1,8 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { buildArgs } = require("../src/main/args");
-const { clone, DEFAULT_CONFIG } = require("../src/main/config");
+const { buildArgs } = require("../src/main/download/args");
+const { clone, DEFAULT_CONFIG } = require("../src/main/config/config");
 
 function argsFor(mutate) {
   const config = clone(DEFAULT_CONFIG);

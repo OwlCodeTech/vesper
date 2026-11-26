@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { parseLibraryQuery, buildSafeFtsQuery } = require("../src/main/library-query");
+const { parseLibraryQuery, buildSafeFtsQuery } = require("../src/main/library/library-query");
 
 test("library query supports structured filters and text tokens", () => {
   const parsed = parseLibraryQuery("from:Some_Uploader tag:music category:live bookmark:intro subtitle:hello Demo video");

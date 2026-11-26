@@ -5,8 +5,8 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { VesperDatabase, hasSqlite } = require("../src/main/database");
-const { LibraryRepository } = require("../src/main/library-repository");
+const { VesperDatabase, hasSqlite } = require("../src/main/library/database");
+const { LibraryRepository } = require("../src/main/library/library-repository");
 
 function seed(count) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vesper-scale-"));
@@ -96,7 +96,7 @@ test("grouped IPC returns data and the renderer uses the full grouped dataset", 
   const fs2 = require("fs");
   const path2 = require("path");
   const ipc = require("./helpers/ipc-source").ipcSource();
-  const renderer = fs2.readFileSync(path2.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
+  const renderer = require("./helpers/renderer-source").rendererSource();
   assert.match(ipc, /"db:getLibraryGrouped"[\s\S]*?return result;/);
   assert.match(renderer, /getLibraryGrouped\([\s\S]*?total_items/);
   assert.match(renderer, /q\.groups \|\| window\.LibraryGroups\.groupItems/);
@@ -104,7 +104,7 @@ test("grouped IPC returns data and the renderer uses the full grouped dataset", 
 });
 
 test("renderer guards stale searches and paginates grouped results by groups", () => {
-  const renderer = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
+  const renderer = require("./helpers/renderer-source").rendererSource();
   assert.match(renderer, /requestId: 0/);
   assert.match(renderer, /const requestId = \+\+state\.lib\.requestId/);
   assert.match(renderer, /if \(requestId !== state\.lib\.requestId\) return/);
@@ -113,7 +113,7 @@ test("renderer guards stale searches and paginates grouped results by groups", (
 });
 
 test("media-library filters are persisted and restored", () => {
-  const renderer = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
+  const renderer = require("./helpers/renderer-source").rendererSource();
   assert.match(renderer, /vesper-library-view/);
   assert.match(renderer, /function saveLibraryViewState/);
   assert.match(renderer, /function restoreLibraryViewState/);

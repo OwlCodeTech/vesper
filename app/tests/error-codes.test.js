@@ -4,7 +4,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { classifyErrorCode, describeError, ERROR_TEXT } = require("../src/renderer/error-codes");
-const { DownloadError } = require("../src/main/ytdlp");
+const { DownloadError } = require("../src/main/download/ytdlp");
 
 const SAMPLES = [
   ["ERROR: [youtube] abc: Sign in to confirm you're not a bot. Use --cookies-from-browser", "LOGIN_REQUIRED"],

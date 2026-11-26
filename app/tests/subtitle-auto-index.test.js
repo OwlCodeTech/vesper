@@ -5,9 +5,9 @@ const os = require("os");
 const path = require("path");
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { VesperDatabase } = require("../src/main/database");
-const { LibraryRepository } = require("../src/main/library-repository");
-const { SubtitleIndexer } = require("../src/main/subtitle-indexer");
+const { VesperDatabase } = require("../src/main/library/database");
+const { LibraryRepository } = require("../src/main/library/library-repository");
+const { SubtitleIndexer } = require("../src/main/library/subtitle-indexer");
 
 test("subtitle index persists cues after media import", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stacher-sub-auto-"));

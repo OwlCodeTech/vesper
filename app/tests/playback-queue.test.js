@@ -5,8 +5,8 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { VesperDatabase, hasSqlite } = require("../src/main/database");
-const { LibraryRepository } = require("../src/main/library-repository");
+const { VesperDatabase, hasSqlite } = require("../src/main/library/database");
+const { LibraryRepository } = require("../src/main/library/library-repository");
 const { createApi } = require("../src/preload/api");
 
 const SRC = path.join(__dirname, "..", "src");
@@ -51,12 +51,12 @@ test("preload exposes the playback queue on the Vesper IPC namespace", async () 
 });
 
 test("player wires previous/next, autoplay and keyboard shortcuts", () => {
-  const renderer = fs.readFileSync(path.join(SRC, "renderer", "app.js"), "utf8");
+  const renderer = require("./helpers/renderer-source").rendererSource();
   assert.match(renderer, /id="player-prev"/);
   assert.match(renderer, /id="player-next"/);
   assert.match(renderer, /id="player-autonext"/);
   assert.match(renderer, /getPlaybackQueue\(hash\)/);
   assert.match(renderer, /addEventListener\("ended", \(\) => \{\s*if \(queueState\.autonext\) navigate\(1\);/);
-  assert.match(renderer, /key === "n" && event\.shiftKey/);
-  assert.match(renderer, /key === "p" && event\.shiftKey/);
+  assert.match(renderer, /key === "n"\) \{\s*event\.preventDefault\(\);\s*navigate\(1\);/);
+  assert.match(renderer, /key === "p"\) \{\s*event\.preventDefault\(\);\s*navigate\(-1\);/);
 });

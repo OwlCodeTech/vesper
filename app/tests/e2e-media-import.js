@@ -4,16 +4,17 @@ const path = require("path");
 const os = require("os");
 const crypto = require("crypto");
 
-const root = "F:/Stacher-Reverse-Project";
-const toolsDir = "C:/Users/lenovo/.stacher";
+const root = path.resolve(__dirname, "../..");
+const toolsDir = path.join(os.homedir(), ".stacher");
+const report = path.join(root, "reports", "media-import-e2e.json");
 process.env.PATH = toolsDir + path.delimiter + process.env.PATH;
 process.env.STACHER_FFMPEG = path.join(toolsDir, "ffmpeg.exe");
 process.env.STACHER_FFPROBE = path.join(toolsDir, "ffprobe.exe");
 
-const { StacherDatabase } = require("../src/main/database");
-const { LibraryRepository } = require("../src/main/library-repository");
-const { FFmpegManager, FFmpegCommand } = require("../src/main/ffmpeg");
-const { MediaImporter } = require("../src/main/media-importer");
+const { VesperDatabase } = require("../src/main/library/database");
+const { LibraryRepository } = require("../src/main/library/library-repository");
+const { FFmpegManager, FFmpegCommand } = require("../src/main/media/ffmpeg");
+const { MediaImporter } = require("../src/main/library/media-importer");
 
 (async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "stacher-media-import-"));
@@ -35,7 +36,7 @@ const { MediaImporter } = require("../src/main/media-importer");
   const subtitlePath = path.join(mediaDir, "Imported Video.en.vtt");
   fs.writeFileSync(subtitlePath, "WEBVTT\n\n00:00:00.500 --> 00:00:02.000\nHello imported subtitle\n");
 
-  const db = new StacherDatabase({ dir: path.join(dataDir, "storage") });
+  const db = new VesperDatabase({ dir: path.join(dataDir, "storage") });
   const library = new LibraryRepository(db);
   const ffmpeg = new FFmpegManager({ binary: process.env.STACHER_FFMPEG });
   const importer = new MediaImporter({ library, ffmpeg, FFmpegCommand });
@@ -99,12 +100,12 @@ const { MediaImporter } = require("../src/main/media-importer");
   if (!result.sprite.present || result.sprite.bytes < 1000) result.ok = false;
   if (result.subtitles.count < 1) result.ok = false;
   if (!result.skipExisting) result.ok = false;
-  fs.writeFileSync("F:/Stacher-Reverse-Project/reports/media-import-e2e.json", JSON.stringify(result, null, 2));
+  fs.writeFileSync(report, JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result, null, 2));
   db.close();
   process.exit(result.ok ? 0 : 1);
 })().catch((error) => {
   console.error(error.stack);
-  fs.writeFileSync("F:/Stacher-Reverse-Project/reports/media-import-e2e.json", JSON.stringify({ ok: false, error: error.stack }, null, 2));
+  fs.writeFileSync(report, JSON.stringify({ ok: false, error: error.stack }, null, 2));
   process.exit(1);
 });

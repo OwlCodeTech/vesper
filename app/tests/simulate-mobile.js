@@ -4,10 +4,10 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { VesperDatabase } = require("../src/main/database");
-const { LibraryRepository } = require("../src/main/library-repository");
-const { DeviceStore, PairingService } = require("../src/main/pairing");
-const { LocalServerService } = require("../src/main/server");
+const { VesperDatabase } = require("../src/main/library/database");
+const { LibraryRepository } = require("../src/main/library/library-repository");
+const { DeviceStore, PairingService } = require("../src/main/server/pairing");
+const { LocalServerService } = require("../src/main/server/server");
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vesper-mobile-smoke-"));

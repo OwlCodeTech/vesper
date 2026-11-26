@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { DownloadTask, DownloadQueue } = require("../src/main/download");
+const { DownloadTask, DownloadQueue } = require("../src/main/download/download");
 
 function fakeExecutor(delay = 10) {
   return {

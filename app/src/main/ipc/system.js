@@ -38,7 +38,8 @@ module.exports = function systemHandlers({ services }) {
         event.sender.startDrag({ file: clean[0], files: clean, icon: icon && thumbnail ? thumbnail : logoPath });
       }
     },
-    "vesper:quit_and_install": () => services.updater.quitAndInstall(),
+    "vesper:quit_and_install": () => ({ error: "请打开下载页手动安装新版本" }),
+    "vesper:checkForUpdate": (_event, address) => services.updater.check(address),
     "bundle:exportables": () => services.bundle.exportables(),
     "bundle:export": (_event, options) => services.bundle.export(options),
     "bundle:open": (_event, filePath) => services.bundle.open(filePath),
@@ -55,7 +56,7 @@ module.exports = function systemHandlers({ services }) {
     "tray:showApp": () => services.tray.showApp(),
     "vesper:isAppInstalled": (_event, name) => services.isAppInstalled(name),
     "vesper:getFileDropPath": (_event, file) => services.appService.getPathForFile(file),
-    "vesper:expandMediaPaths": (_event, paths) => require("../media-path-expand").collectMediaFiles(paths),
+    "vesper:expandMediaPaths": (_event, paths) => require("../library/media-path-expand").collectMediaFiles(paths),
     "vesper:exportDiagnostics": (_event, targetPath) => services.diagnostics?.exportWithDialog(services.dialog || require("electron").dialog, targetPath) || { canceled: true },
     "vesper:openFileWithApp": (_event, filePath, appName) => services.system.openFileWithApp(filePath, appName),
     "vesper:importDialog": (event) => event.sender.send("vesper:triggerImport"),
@@ -70,6 +71,16 @@ module.exports = function systemHandlers({ services }) {
     "vesper:minimize": () => services.app.minimize(),
     "vesper:maximize": () => services.app.maximize(),
     "vesper:quit": () => services.app.quit(),
+    "vesper:setTitleBarTheme": (_event, resolvedTheme) => {
+      const isDark = resolvedTheme === "dark";
+      const overlay = isDark
+        ? { color: "#181B20", symbolColor: "#E5E7EB", height: 40 }
+        : { color: "#FFFFFF", symbolColor: "#172033", height: 40 };
+      for (const win of services.browserWindows?.getAllWindows?.() || []) {
+        try { if (!win.isDestroyed?.()) win.setTitleBarOverlay?.(overlay); } catch {}
+      }
+      return { ok: true, theme: isDark ? "dark" : "light" };
+    },
     "window:minimize": () => services.app.minimize(),
     "window:maximize": () => services.app.maximize(),
     "window:quit": () => services.app.close(),

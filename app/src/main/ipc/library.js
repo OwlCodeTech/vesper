@@ -28,7 +28,7 @@ module.exports = function libraryHandlers({ services, broadcast, allWindows }) {
       return undefined;
     },
     "db:importFileToLibrary": async (event, configuration, filePath, skipVideoPreviews, dontReimportExisting, tags, categories, sourceName, infoJsonPath, subtitlePaths) => {
-      const { MediaImporter } = require("../media-importer");
+      const { MediaImporter } = require("../library/media-importer");
       const importer = new MediaImporter({
         library: services.library,
         ffmpeg: services.ffmpeg,

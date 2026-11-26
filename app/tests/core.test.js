@@ -2,9 +2,9 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { DEFAULT_CONFIG, clone, trueUpConfiguration } = require("../src/main/config");
-const { buildArgs, applySectionTemplate } = require("../src/main/args");
-const { classify, periodMs, validateImported } = require("../src/main/subscriptions");
+const { DEFAULT_CONFIG, clone, trueUpConfiguration } = require("../src/main/config/config");
+const { buildArgs, applySectionTemplate } = require("../src/main/download/args");
+const { classify, periodMs, validateImported } = require("../src/main/subscriptions/subscriptions");
 
 test("default configuration is complete", () => {
   assert.equal(Object.keys(DEFAULT_CONFIG).length, 12);

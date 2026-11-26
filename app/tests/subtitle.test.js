@@ -5,9 +5,9 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { VesperDatabase } = require("../src/main/database");
-const { LibraryRepository } = require("../src/main/library-repository");
-const { SubtitleIndexer, MAX_SUBTITLE_BYTES } = require("../src/main/subtitle-indexer");
+const { VesperDatabase } = require("../src/main/library/database");
+const { LibraryRepository } = require("../src/main/library/library-repository");
+const { SubtitleIndexer, MAX_SUBTITLE_BYTES } = require("../src/main/library/subtitle-indexer");
 const { EventEmitter } = require("events");
 
 test("subtitle parser handles VTT and SRV3", () => {

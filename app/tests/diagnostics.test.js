@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { collectDiagnostics, DiagnosticsService } = require("../src/main/diagnostics");
+const { collectDiagnostics, DiagnosticsService } = require("../src/main/diagnostics/diagnostics");
 
 test("diagnostics contain counts and environment without media content", () => {
   const report = collectDiagnostics({

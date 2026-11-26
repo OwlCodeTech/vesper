@@ -6,8 +6,8 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const http = require("http");
-const { DeviceStore, PairingService } = require("../src/main/pairing");
-const { LocalServerService } = require("../src/main/server");
+const { DeviceStore, PairingService } = require("../src/main/server/pairing");
+const { LocalServerService } = require("../src/main/server/server");
 
 function tempStore() {
   return new DeviceStore(path.join(fs.mkdtempSync(path.join(os.tmpdir(), "stacher-dev-")), "api_devices.json"));

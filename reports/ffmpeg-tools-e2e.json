@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "dataDir": "C:\\Users\\lenovo\\AppData\\Local\\Temp\\stacher-ffmpeg-tools-fDmMqo",
+  "dataDir": "C:\\Users\\lenovo\\AppData\\Local\\Temp\\stacher-ffmpeg-tools-2FP7XN",
   "outputs": [
     {
       "file": "clip-converted.mp4",
@@ -47,7 +47,7 @@
     }
   ],
   "progress": {
-    "count": 22,
+    "count": 23,
     "states": [
       "starting",
       "running",

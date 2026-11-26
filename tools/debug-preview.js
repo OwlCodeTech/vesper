@@ -1,4 +1,4 @@
-const {YtDlpMetadataService}=require('../app/src/main/ytdlp-service');
+const {YtDlpMetadataService}=require('../app/src/main/download/ytdlp-service');
 const {EventEmitter}=require('events');
 const s=new YtDlpMetadataService({binary:'x'});
 const lines=['1,,"One",,https://img/1.jpg,,id1,,Youtube,,https://example.com/1','2,,"Two",,https://img/2.jpg,,id2,,Youtube,,https://example.com/2'];

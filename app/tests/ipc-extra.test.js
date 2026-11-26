@@ -5,9 +5,9 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { registerIpc } = require("../src/main/ipc");
-const { ConfigStore } = require("../src/main/config-store");
-const { DownloadQueue } = require("../src/main/download");
-const { LocalStorage } = require("../src/main/storage");
+const { ConfigStore } = require("../src/main/config/config-store");
+const { DownloadQueue } = require("../src/main/download/download");
+const { LocalStorage } = require("../src/main/storage/storage");
 
 function fakeIpcMain() {
   const handlers = new Map();
@@ -153,7 +153,7 @@ test("import dialog and file drop path channels respond", async () => {
 
 test("clearDownload marks cleared and preserves queue entry", async () => {
   const ctx = build();
-  const { DownloadTask } = require("../src/main/download");
+  const { DownloadTask } = require("../src/main/download/download");
   const task = new DownloadTask({ url: "https://example.com/clear", executor: { start: async () => ({ done: Promise.resolve({}) }) } });
   task.state = "complete";
   ctx.queue.addDownload(task);

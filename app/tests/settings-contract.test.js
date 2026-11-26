@@ -6,9 +6,9 @@ const fs = require("fs");
 const path = require("path");
 
 const SRC = path.join(__dirname, "..", "src");
-const renderer = fs.readFileSync(path.join(SRC, "renderer", "app.js"), "utf8");
+const renderer = require("./helpers/renderer-source").rendererSource();
 const html = fs.readFileSync(path.join(SRC, "renderer", "index.html"), "utf8");
-const defaults = JSON.parse(fs.readFileSync(path.join(SRC, "main", "library-settings-defaults.json"), "utf8"));
+const defaults = JSON.parse(fs.readFileSync(path.join(SRC, "main", "library", "library-settings-defaults.json"), "utf8"));
 
 function controlPairs() {
   const start = renderer.indexOf("const LIBRARY_SETTING_FIELDS = [");

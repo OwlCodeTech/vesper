@@ -6,8 +6,8 @@ const { EventEmitter } = require("events");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { FFmpegManager, FFmpegCommand } = require("../src/main/ffmpeg");
-const { FfmpegTools } = require("../src/main/ffmpeg-tools");
+const { FFmpegManager, FFmpegCommand } = require("../src/main/media/ffmpeg");
+const { FfmpegTools } = require("../src/main/media/ffmpeg-tools");
 
 function fakeSpawn() {
   const calls = [];

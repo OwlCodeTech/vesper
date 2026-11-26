@@ -9,6 +9,10 @@ const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..");
 const APP = path.join(ROOT, "app");
+const { version, build } = require(path.join(APP, "package.json"));
+const asar = require(require.resolve("@electron/asar", { paths: [APP] }));
+const dist = path.join(APP, "dist");
+const archive = path.join(dist, "win-unpacked", "resources", "app.asar");
 const checks = [];
 
 function check(name, fn) {
@@ -65,51 +69,61 @@ const hostScan = check("original-host-scan", () => {
 });
 
 const packaged = check("packaged-content", () => {
-  const root = path.join(APP, "dist", "win-unpacked", "resources", "app");
-  if (!fs.existsSync(root)) throw new Error("packaged app directory is missing: " + root);
+  if (!fs.existsSync(archive)) throw new Error("packaged ASAR is missing: " + archive);
+  const entries = asar.listPackage(archive).map((entry) => entry.slice(1));
+  const paths = new Set(entries);
   const required = [
-    "src/main/network-guard.js",
-    "src/main/thumbnail-service.js",
-    "src/main/download-history.js",
+    "src/main/platform/network-guard.js",
+    "src/main/library/thumbnail-service.js",
+    "src/main/download/download-history.js",
     "src/renderer/app.js",
     "src/renderer/index.html",
     "src/docs/changelog.html",
-  ];
-  const missing = required.filter((item) => !fs.existsSync(path.join(root, item)));
+  ].map((item) => path.normalize(item));
+  const missing = required.filter((item) => !paths.has(item));
   if (missing.length) throw new Error("missing packaged files: " + missing.join(", "));
   const forbiddenPaths = [
     "src/renderer-original",
     "src/preload-original",
     "src/main/license.js",
     "src/main/license-window.js",
-  ];
-  const present = forbiddenPaths.filter((item) => fs.existsSync(path.join(root, item)));
+  ].map((item) => path.normalize(item));
+  const present = forbiddenPaths.filter((item) => paths.has(item));
   if (present.length) throw new Error("forbidden packaged paths: " + present.join(", "));
-  const files = walk(root);
+  const files = entries.filter((entry) => typeof asar.statFile(archive, entry).size === "number");
   const backups = files.filter((file) => /bak/i.test(path.basename(file)));
-  if (backups.length) throw new Error("backup files packaged: " + backups.map((file) => path.relative(root, file)).join(", "));
+  if (backups.length) throw new Error("backup files packaged: " + backups.join(", "));
+  const electronNative = path.join("native", "electron", "better_sqlite3.node");
+  if (!paths.has(electronNative)) throw new Error("Electron SQLite binary is missing");
+  const nativeFiles = files.filter((file) => file.startsWith("native" + path.sep) || file.endsWith(".node"));
+  for (const file of nativeFiles) {
+    if (!asar.statFile(archive, file).unpacked || !fs.existsSync(path.join(archive + ".unpacked", file))) {
+      throw new Error("native file was not unpacked: " + file);
+    }
+  }
   const forbiddenTokens = ["requiresPremium", "requiresPatron", "requiresTrial", "isPremium", "license:activate", "license:get"];
   const findings = [];
   for (const file of files) {
     if (!/\.(js|mjs|cjs|json|html|css|sql|md|txt)$/i.test(file)) continue;
-    const text = fs.readFileSync(file, "utf8");
-    for (const token of forbiddenTokens) if (text.includes(token)) findings.push({ file: path.relative(root, file), token });
+    const text = asar.extractFile(archive, file).toString("utf8");
+    for (const token of forbiddenTokens) if (text.includes(token)) findings.push({ file, token });
   }
   if (findings.length) throw new Error("paid gating tokens in package: " + JSON.stringify(findings));
-  return { files: files.length, required: required.length, findings: 0 };
+  return { files: files.length, required: required.length, nativeUnpacked: nativeFiles.length, findings: 0 };
 });
 
 const sourceCurrent = check("packaged-source-current", () => {
   const srcRoot = path.join(APP, "src");
-  const pkgRoot = path.join(APP, "dist", "win-unpacked", "resources", "app", "src");
-  if (!fs.existsSync(pkgRoot)) throw new Error("packaged src directory is missing");
   const files = walk(srcRoot).filter((file) => !/bak/i.test(path.basename(file)));
   const mismatches = [];
   for (const file of files) {
     const relative = path.relative(srcRoot, file);
-    const target = path.join(pkgRoot, relative);
-    if (!fs.existsSync(target)) mismatches.push(relative + " missing");
-    else if (sha256File(file) !== sha256File(target)) mismatches.push(relative + " differs");
+    let contents;
+    try { contents = asar.extractFile(archive, path.join("src", relative)); } catch {
+      mismatches.push(relative + " missing");
+      continue;
+    }
+    if (!fs.readFileSync(file).equals(contents)) mismatches.push(relative + " differs");
   }
   if (mismatches.length) throw new Error("packaged source is stale: " + mismatches.slice(0, 8).join(", "));
   return { files: files.length };
@@ -125,22 +139,24 @@ const packagedSmoke = check("packaged-runtime-smoke", () => {
 });
 
 const artifact = check("artifact-integrity", () => {
-  const delivery = JSON.parse(fs.readFileSync(path.join(ROOT, "DELIVERY-CHECK.json"), "utf8"));
-  const expected = delivery.artifact || {};
-  if (delivery.ok !== true) throw new Error("DELIVERY-CHECK.json is not marked ok");
-  if (!tests || delivery.tests?.total !== tests.total) throw new Error("DELIVERY-CHECK test count does not match the live run");
-  if (!hostScan || delivery.domainAudit?.filesScanned !== hostScan.files) throw new Error("DELIVERY-CHECK host scan count does not match the live run");
-  if (delivery.domainAudit?.findings !== 0) throw new Error("DELIVERY-CHECK records domain findings");
-  const latest = path.join(APP, "Vesper-0.1.0-Portable-latest.exe");
-  const dist = path.join(APP, "dist", "Vesper-0.1.0-Portable.exe");
-  if (!fs.existsSync(latest) || !fs.existsSync(dist)) throw new Error("portable artifact is missing");
-  const latestSize = fs.statSync(latest).size;
-  const latestHash = sha256File(latest);
-  if (expected.sizeBytes && latestSize !== expected.sizeBytes) throw new Error("size mismatch: " + latestSize + " != " + expected.sizeBytes);
-  if (expected.sha256 && latestHash.toLowerCase() !== String(expected.sha256).toLowerCase()) throw new Error("sha256 mismatch: " + latestHash + " != " + expected.sha256);
-  const distHash = sha256File(dist);
-  if (distHash !== latestHash) throw new Error("dist copy and latest copy differ");
-  return { path: "app/Vesper-0.1.0-Portable-latest.exe", sizeBytes: latestSize, sha256: latestHash };
+  const readArtifact = (target) => {
+    const executable = path.join(dist, build[target].artifactName.replace("${version}", version));
+    if (!fs.existsSync(executable)) throw new Error(target + " artifact is missing: " + executable);
+    const fd = fs.openSync(executable, "r");
+    try {
+      const header = Buffer.alloc(2);
+      if (fs.readSync(fd, header, 0, header.length, 0) !== header.length || header.toString() !== "MZ") {
+        throw new Error(target + " artifact is not a Windows executable");
+      }
+    } finally {
+      fs.closeSync(fd);
+    }
+    return { path: path.relative(ROOT, executable), sizeBytes: fs.statSync(executable).size, sha256: sha256File(executable) };
+  };
+  const portable = readArtifact("portable");
+  const installer = readArtifact("nsis");
+  if (portable.sha256 === installer.sha256) throw new Error("installer and portable artifacts are identical");
+  return { version, portable, installer };
 });
 
 const ok = checks.every((item) => item.ok);

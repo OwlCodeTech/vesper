@@ -5,8 +5,8 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { ConfigStore } = require("../src/main/config-store");
-const { exportBundle, applyBundle, listScripts } = require("../src/main/bundle");
+const { ConfigStore } = require("../src/main/config/config-store");
+const { exportBundle, applyBundle, listScripts } = require("../src/main/config/bundle");
 
 function bundleWithScripts() {
   const store = new ConfigStore(fs.mkdtempSync(path.join(os.tmpdir(), "vesper-script-src-")));

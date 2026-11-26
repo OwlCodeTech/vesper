@@ -2,8 +2,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("events");
-const { YtDlpExecutor } = require("../src/main/ytdlp");
-const { DownloadTask } = require("../src/main/download");
+const { YtDlpExecutor } = require("../src/main/download/ytdlp");
+const { DownloadTask } = require("../src/main/download/download");
 
 function task() {
   return new DownloadTask({ url: "https://example.com/v", arguments: [], executor: { start: async () => ({ done: Promise.resolve({}) }) } });

@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { ThumbnailService, isRemoteImageUrl } = require("../src/main/thumbnail-service");
+const { ThumbnailService, isRemoteImageUrl } = require("../src/main/library/thumbnail-service");
 
 function response(body, options = {}) {
   const type = options.type === undefined ? "image/jpeg" : options.type;

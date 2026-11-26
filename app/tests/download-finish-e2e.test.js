@@ -5,11 +5,11 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const http = require("node:http");
-const { VesperDatabase, hasSqlite } = require("../src/main/database");
-const { LibraryRepository } = require("../src/main/library-repository");
-const { MediaImporter } = require("../src/main/media-importer");
-const { SubtitleIndexer } = require("../src/main/subtitle-indexer");
-const { finishDownload } = require("../src/main/download-finish");
+const { VesperDatabase, hasSqlite } = require("../src/main/library/database");
+const { LibraryRepository } = require("../src/main/library/library-repository");
+const { MediaImporter } = require("../src/main/library/media-importer");
+const { SubtitleIndexer } = require("../src/main/library/subtitle-indexer");
+const { finishDownload } = require("../src/main/download/download-finish");
 
 const MEDIA = path.join(__dirname, "..", "..", "test-media", "sample-5s.mp4");
 

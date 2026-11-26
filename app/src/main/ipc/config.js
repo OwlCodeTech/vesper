@@ -1,5 +1,7 @@
 "use strict";
 
+const { ok, fail } = require("./result");
+
 // IPC：下载配置。通道名不可修改，只能新增。
 module.exports = function configHandlers({ services }) {
   return {
@@ -15,6 +17,19 @@ module.exports = function configHandlers({ services }) {
     "config:update": (event, configuration, name) => {
       services.config.update(configuration, event, name);
       return undefined;
+    },
+    "config:save": (_event, name, configuration) => {
+      if (!name || typeof name !== "string") return fail("INVALID_NAME", "配置名称无效");
+      try {
+        if (name !== "default-configuration") services.config.validateName?.(name);
+        const saved = services.config.save(name, configuration);
+        for (const win of services.browserWindows?.getAllWindows?.() || []) {
+          try { if (!win.isDestroyed?.()) win.webContents?.send?.("config:updated", saved, name); } catch {}
+        }
+        return ok({ name, configuration: saved });
+      } catch (error) {
+        return fail("CONFIG_SAVE_FAILED", String(error?.message || error));
+      }
     },
     "config:delete": (_event, name) => services.config.delete(name),
     "config:duplicate": (_event, from, to) => services.config.duplicateConfig(from, to),

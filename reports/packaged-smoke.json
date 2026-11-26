@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "generatedAt": "2026-11-11T09:26:59.202Z",
+  "generatedAt": "2026-11-26T14:08:31.221Z",
   "exe": "app\\dist\\win-unpacked\\Vesper.exe",
-  "durationMs": 2725,
+  "durationMs": 3678,
   "checks": [
     {
       "name": "executable-exists",
@@ -17,7 +17,7 @@
     {
       "name": "packaged-renderer-path",
       "ok": true,
-      "detail": "/F:/Stacher-Reverse-Project/app/dist/win-unpacked/resources/app/src/renderer/index.html"
+      "detail": "/F:/Stacher-Reverse-Project/app/dist/win-unpacked/resources/app.asar/src/renderer/index.html"
     },
     {
       "name": "media-library-view",

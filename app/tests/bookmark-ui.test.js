@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 
-const app = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
+const app = require("./helpers/renderer-source").rendererSource();
 const preload = fs.readFileSync(path.join(__dirname, "..", "src", "preload", "api.js"), "utf8");
 const ipc = require("./helpers/ipc-source").ipcSource();
 

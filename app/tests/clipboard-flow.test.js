@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { ClipboardUrlWatcher } = require("../src/main/system");
+const { ClipboardUrlWatcher } = require("../src/main/platform/system");
 
 test("clipboard watcher sends URL and clears, ignores non-URLs", async () => {
   let text = "not a url";

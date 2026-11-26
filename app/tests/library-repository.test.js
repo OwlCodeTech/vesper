@@ -5,8 +5,8 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { VesperDatabase, hasSqlite } = require("../src/main/database");
-const { LibraryRepository } = require("../src/main/library-repository");
+const { VesperDatabase, hasSqlite } = require("../src/main/library/database");
+const { LibraryRepository } = require("../src/main/library/library-repository");
 
 test("library repository updates tags/categories and filters", { skip: !hasSqlite }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stacher-lib-"));

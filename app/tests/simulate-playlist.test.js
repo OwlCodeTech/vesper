@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { SimulatedDownload } = require("../src/main/simulator");
+const { SimulatedDownload } = require("../src/main/diagnostics/simulator");
 
 test("playlist mode reports total_downloads and item count in metadata", async (t) => {
   const task = new SimulatedDownload({

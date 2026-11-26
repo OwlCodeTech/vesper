@@ -4,7 +4,7 @@
 module.exports = function downloadHandlers({ services }) {
   return {
     "ytdlp:download": (_event, url, args, metadataArgs, configuration, simulate, prescript, postscript) => {
-      const { DownloadTask } = require("../download");
+      const { DownloadTask } = require("../download/download");
       const task = new DownloadTask({ url, arguments: args, metadataArguments: metadataArgs, configuration, prescript, postscript, executor: services.executor, metadataExecutor: services.ytdlp });
       services.queue.addDownload(task);
       return undefined;
@@ -20,8 +20,8 @@ module.exports = function downloadHandlers({ services }) {
     "ytdlp:version": (_event, ffmpegPath) => services.ytdlp.version(ffmpegPath),
     "ytdlp:formats": (_event, url, metadataArgs) => services.ytdlp.getFormats(url, metadataArgs),
     "ytdlp:preview": (_event, url, metadataArgs) => services.ytdlp.preview(url, metadataArgs),
-    "ytdlp:extractLinks": (_event, text) => require("../link-utils").classifyInput(text),
-    "ytdlp:classifyBatchUrls": (_event, text) => require("../link-utils").classifyBatchUrls(text),
+    "ytdlp:extractLinks": (_event, text) => require("../download/link-utils").classifyInput(text),
+    "ytdlp:classifyBatchUrls": (_event, text) => require("../download/link-utils").classifyBatchUrls(text),
     "ytdlp:playlistitems": (_event, url, metadataArgs) => services.ytdlp.getPlaylistItems(url, metadataArgs),
     "ytdlp:videourl": (_event, url, metadataArgs) => services.ytdlp.getVideoUrl(url, metadataArgs),
     "ytdlp:update": (_event, branch, tag) => {

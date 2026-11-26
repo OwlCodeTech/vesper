@@ -2,29 +2,34 @@
 
 const electron = require("electron");
 const { app, BrowserWindow, protocol, dialog, shell, session, Menu } = electron;
-const { installProcessSafety } = require("./process-safety");
-const { installSingleInstance } = require("./single-instance");
-const { runStartup } = require("./startup-guard");
+const { installProcessSafety } = require("./platform/process-safety");
+const { installSingleInstance } = require("./platform/single-instance");
+const { runStartup } = require("./platform/startup-guard");
 const path = require("path");
 const os = require("os");
-const { resolveDataHome } = require("./data-home");
-const { AppMenu } = require("./app-menu");
-const { installMainProcessFetchGuard, installSessionGuard, isBlockedUrl } = require("./network-guard");
-const { installWindowGuard } = require("./window-guard");
+const { resolveDataHome } = require("./storage/data-home");
+const { readDataDirEnv } = require("./env");
+const { AppMenu } = require("./platform/app-menu");
+const { installMainProcessFetchGuard, installSessionGuard, isBlockedUrl } = require("./platform/network-guard");
+const { installWindowGuard } = require("./platform/window-guard");
 const { createServices } = require("./bootstrap/services");
+const startupOriginMs = Date.now();
+const logStartup = (phase) => fileLogger?.write("info", ["startup:" + phase, { elapsedMs: Date.now() - startupOriginMs }]);
 
 installProcessSafety();
-const legacyDataEnv = process.env.STACHER_REVERSE_DATA;
-const customDataDir = Boolean(process.env.VESPER_DATA || legacyDataEnv);
-if (customDataDir) app.setPath("userData", process.env.VESPER_DATA || legacyDataEnv);
+const customDataValue = readDataDirEnv();
+const customDataDir = Boolean(customDataValue);
+if (customDataDir) app.setPath("userData", customDataValue);
 
 let mainWindow;
 let services = null;
 let fileLogger = null;
+let isQuitting = false;
 const singleInstance = installSingleInstance(app, () => mainWindow);
 
 function createWindow() {
   const bounds = services?.windowCache || {};
+  const useWinOverlay = process.platform === "win32";
   mainWindow = new BrowserWindow({
     x: bounds.get?.("x", undefined),
     y: bounds.get?.("y", undefined),
@@ -33,10 +38,11 @@ function createWindow() {
     minWidth: 900,
     minHeight: 600,
     autoHideMenuBar: true,
-    frame: false,
+    frame: useWinOverlay ? true : false,
     roundedCorners: true,
     titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "hidden",
-    backgroundColor: "#0f1115",
+    ...(useWinOverlay ? { titleBarOverlay: { color: "#FFFFFF", symbolColor: "#172033", height: 40 } } : {}),
+    backgroundColor: "#F6F7F9",
     title: "Vesper",
     icon: path.join(__dirname, "..", "assets", "app-icon.ico"),
     webPreferences: {
@@ -47,13 +53,19 @@ function createWindow() {
     },
   });
   mainWindow.loadFile(path.join(__dirname, "..", "renderer", "index.html"));
+  mainWindow.once("ready-to-show", () => {
+    logStartup("ready-to-show");
+    services?.startDeferredServices?.();
+  });
+  mainWindow.webContents.once("did-finish-load", () => logStartup("first-screen"));
   const persistBounds = () => {
     const cache = services?.windowCache;
     if (!cache || !mainWindow || mainWindow.isDestroyed()) return;
     const value = mainWindow.getBounds();
     for (const key of ["x", "y", "width", "height"]) cache.set(key, value[key]);
   };
-  for (const name of ["close", "resize", "move"]) mainWindow.on(name, persistBounds);
+  for (const name of ["resize", "move"]) mainWindow.on(name, persistBounds);
+  mainWindow.on("close", (event) => { persistBounds(); if (!isQuitting && services?.shouldCloseToTray?.()) { event.preventDefault(); try { services.tray?.create?.(); services.tray?.minToTray?.(); } catch {} } });
 }
 
 protocol.registerSchemesAsPrivileged([{ scheme: "local", privileges: { secure: true, standard: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
@@ -72,6 +84,7 @@ if (singleInstance.acquired) runStartup(() => app.whenReady().then(() => {
   const dataDir = resolveDataHome({ home: os.homedir(), env: process.env }).dir;
   services = createServices({ electron, dataDir, customDataDir, getMainWindow: () => mainWindow });
   fileLogger = services.logger;
+  logStartup("app-ready");
   const appMenu = new AppMenu({ Menu, clearFromQueueOnComplete: services.autoClear, currentLanguage: services.uiLanguage });
   createWindow();
   appMenu.build(mainWindow);
@@ -94,7 +107,7 @@ module.exports = {
 };
 
 app.on("before-quit", () => {
+  isQuitting = true;
   try { services?.shutdown(); } catch (error) { console.error("shutdown failed:", error); }
-  try { fileLogger?.write("info", ["logger stopped"]); } catch {}
-  try { fileLogger?.close?.(); } catch {}
+  try { fileLogger?.write("info", ["logger stopped"]); fileLogger?.close?.(); } catch {}
 });

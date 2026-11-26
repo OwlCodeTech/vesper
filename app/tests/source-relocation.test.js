@@ -4,8 +4,8 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { VesperDatabase } = require("../src/main/database");
-const { LibraryRepository } = require("../src/main/library-repository");
+const { VesperDatabase } = require("../src/main/library/database");
+const { LibraryRepository } = require("../src/main/library/library-repository");
 
 function openRepository() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stacher-source-"));

@@ -8,15 +8,15 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { EventEmitter } = require("events");
-const { DownloadTask } = require("../src/main/download");
-const { YtDlpExecutor } = require("../src/main/ytdlp");
+const { DownloadTask } = require("../src/main/download/download");
+const { YtDlpExecutor } = require("../src/main/download/ytdlp");
 const { registerIpc, createEventForwarder } = require("../src/main/ipc");
-const { ConfigStore } = require("../src/main/config-store");
-const { buildArgs } = require("../src/main/args");
-const { InstallService } = require("../src/main/installer");
-const { createLocalProtocolHandler, isInside, contentType } = require("../src/main/local-protocol");
-const { VesperDatabase, hasSqlite } = require("../src/main/database");
-const { LibraryRepository } = require("../src/main/library-repository");
+const { ConfigStore } = require("../src/main/config/config-store");
+const { buildArgs } = require("../src/main/download/args");
+const { InstallService } = require("../src/main/platform/installer");
+const { createLocalProtocolHandler, isInside, contentType } = require("../src/main/platform/local-protocol");
+const { VesperDatabase, hasSqlite } = require("../src/main/library/database");
+const { LibraryRepository } = require("../src/main/library/library-repository");
 
 const tmp = (prefix) => fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -231,7 +231,7 @@ test("installer explains GitHub failures and timeouts in Chinese", async () => {
 });
 
 test("renderer no longer calls prompt() and uses the in-app dialog", () => {
-  const app = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
+  const app = require("./helpers/renderer-source").rendererSource();
   assert.equal(/(^|[^\w.])prompt\(/m.test(app), false);
   assert.ok(app.includes("promptDialog({"));
   assert.match(app, /async function requeueHistory[\s\S]*?loadConfigQuiet\(name\)[\s\S]*?buildArgs\(config\)/);

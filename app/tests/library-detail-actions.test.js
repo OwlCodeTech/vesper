@@ -5,9 +5,9 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 
-const app = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
+const app = require("./helpers/renderer-source").rendererSource();
 const api = fs.readFileSync(path.join(__dirname, "..", "src", "preload", "api.js"), "utf8");
-const service = fs.readFileSync(path.join(__dirname, "..", "src", "main", "app-service.js"), "utf8");
+const service = fs.readFileSync(path.join(__dirname, "..", "src", "main", "platform", "app-service.js"), "utf8");
 
 test("library detail exposes technical metadata and file actions", () => {
   for (const label of ["分辨率", "视频编码", "音频编码", "码率", "容器"]) assert.ok(app.includes('"' + label + '"'));

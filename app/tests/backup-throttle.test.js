@@ -4,8 +4,8 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { VesperDatabase } = require("../src/main/database");
-const { BackupService } = require("../src/main/backup-service");
+const { VesperDatabase } = require("../src/main/library/database");
+const { BackupService } = require("../src/main/storage/backup-service");
 
 test("backup progress is throttled to 200ms like original", async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "stacher-throttle-"));

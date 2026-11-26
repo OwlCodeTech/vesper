@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const { EventEmitter } = require("events");
 const {
   YtDlpExecutor, DownloadError, FFmpegError, AccessError, NoCookiesError, FilePermissionError, FormatUnavailableError,
-} = require("../src/main/ytdlp");
+} = require("../src/main/download/ytdlp");
 
 function fakeChild(lines, code = 1) {
   const child = new EventEmitter();

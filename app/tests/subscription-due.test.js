@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { SubscriptionStore } = require("../src/main/subscriptions");
+const { SubscriptionStore } = require("../src/main/subscriptions/subscriptions");
 
 test("subscription due polling matches original 5-minute cadence semantics", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stacher-sub-due-"));
@@ -43,7 +43,7 @@ test("subscription import/export dialogs match original behavior", async () => {
   const fs = require("fs");
   const os = require("os");
   const path = require("path");
-  const { SubscriptionStore } = require("../src/main/subscriptions");
+  const { SubscriptionStore } = require("../src/main/subscriptions/subscriptions");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stacher-sub-dialog-"));
   const store = new SubscriptionStore(dir);
   store.add({ id: "s1", url: "https://example.com/a", name: "A", interval: 1, intervalUnit: "days", lastDownload: Date.now(), isPaused: false });

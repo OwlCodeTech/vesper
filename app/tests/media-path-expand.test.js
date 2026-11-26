@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { collectMediaFiles, isMediaFile } = require("../src/main/media-path-expand");
+const { collectMediaFiles, isMediaFile } = require("../src/main/library/media-path-expand");
 
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vesper-media-scan-"));

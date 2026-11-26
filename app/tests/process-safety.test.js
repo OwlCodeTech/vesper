@@ -3,7 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("events");
-const { isBrokenPipe, installPipeErrorHandlers, guardConsole } = require("../src/main/process-safety");
+const { isBrokenPipe, installPipeErrorHandlers, guardConsole } = require("../src/main/platform/process-safety");
 
 test("broken pipe errors are detected without hiding other failures", () => {
   assert.equal(isBrokenPipe(Object.assign(new Error("broken pipe"), { code: "EPIPE" })), true);

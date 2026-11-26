@@ -1,0 +1,145 @@
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg:            #F6F7F9;
+  --color-surface:       #FFFFFF;
+  --color-surface-2:     #F1F4F8;
+  --color-input-bg:      #FFFFFF;
+  --color-hover:         #E8EDF5;
+  --color-border:        #E2E8F0;
+  --color-border-strong: #CBD5E1;
+  --color-text:          #172033;
+  --color-text-muted:    #64748B;
+  --color-text-disabled: #94A3B8;
+  --color-accent:        #2563EB;
+  --color-accent-hover:  #1D4ED8;
+  --color-accent-soft:   #DBEAFE;
+  --color-accent-text:   #1E40AF;
+  --color-accent-border: #93C5FD;
+  --color-on-accent:     #FFFFFF;
+  --color-success:       #16A34A;
+  --color-success-soft:  #DCFCE7;
+  --color-success-border:#86EFAC;
+  --color-warning:       #D97706;
+  --color-warning-soft:  #FEF3C7;
+  --color-warning-border:#FCD34D;
+  --color-danger:        #DC2626;
+  --color-danger-soft:   #FEE2E2;
+  --color-danger-border: #FCA5A5;
+  --color-close-hover:   #C42B1C;
+  --color-media-bg:      #0F172A;
+  --color-media-placeholder: #94A3B8;
+  --color-media-badge-bg: rgba(15, 23, 42, .78);
+  --color-media-badge-text: #FFFFFF;
+  --color-star:          #94A3B8;
+  --color-star-active:   #D97706;
+  --color-mark-bg:       #DBEAFE;
+  --color-mark-text:     #1E3A8A;
+  --color-overlay:       rgba(15, 23, 42, .40);
+  --color-drop-overlay:  rgba(15, 23, 42, .55);
+  --shadow-1: 0 1px 2px rgba(15, 23, 42, .06);
+  --shadow-2: 0 4px 16px rgba(15, 23, 42, .10);
+  --shadow-3: 0 12px 32px rgba(15, 23, 42, .16);
+
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 22px;
+  --leading: 1.5;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 999px;
+
+  --control-h-sm: 28px;
+  --control-h: 36px;
+  --control-h-lg: 40px;
+  --sidebar-w: 200px;
+  --sidebar-w-compact: 64px;
+  --titlebar-h: 40px;
+
+  --ease: cubic-bezier(.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur: 160ms;
+  --dur-slow: 200ms;
+
+  --bg: var(--color-bg);
+  --panel: var(--color-surface);
+  --panel-2: var(--color-surface-2);
+  --line: var(--color-border);
+  --line-strong: var(--color-border-strong);
+  --text: var(--color-text);
+  --muted: var(--color-text-muted);
+  --accent: var(--color-accent);
+  --accent-2: var(--color-accent-hover);
+  --danger: var(--color-danger);
+  --warn: var(--color-warning);
+  --radius: var(--radius-xl);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg:            #111318;
+  --color-surface:       #181B20;
+  --color-surface-2:     #20242C;
+  --color-input-bg:      #12151B;
+  --color-hover:         #29303D;
+  --color-border:        #303641;
+  --color-border-strong: #3B4250;
+  --color-text:          #E5E7EB;
+  --color-text-muted:    #94A3B8;
+  --color-text-disabled: #64748B;
+  --color-accent:        #3B82F6;
+  --color-accent-hover:  #60A5FA;
+  --color-accent-soft:   rgba(59, 130, 246, .16);
+  --color-accent-text:   #BFDBFE;
+  --color-accent-border: #2C4A7A;
+  --color-on-accent:     #FFFFFF;
+  --color-success:       #22C55E;
+  --color-success-soft:  rgba(34, 197, 94, .12);
+  --color-success-border:#2E5A3E;
+  --color-warning:       #F59E0B;
+  --color-warning-soft:  rgba(245, 158, 11, .12);
+  --color-warning-border:#5B4A26;
+  --color-danger:        #F87171;
+  --color-danger-soft:   rgba(248, 113, 113, .14);
+  --color-danger-border: #7A3434;
+  --color-close-hover:   #C42B1C;
+  --color-media-bg:      #0C0E12;
+  --color-media-placeholder: #64748B;
+  --color-media-badge-bg: rgba(0, 0, 0, .75);
+  --color-media-badge-text: #F8FAFC;
+  --color-star:          #6B7690;
+  --color-star-active:   #F59E0B;
+  --color-mark-bg:       #2D4F8F;
+  --color-mark-text:     #EAF2FF;
+  --color-overlay:       rgba(0, 0, 0, .55);
+  --color-drop-overlay:  rgba(8, 11, 17, .78);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .30);
+  --shadow-2: 0 4px 16px rgba(0, 0, 0, .35);
+  --shadow-3: 0 12px 32px rgba(0, 0, 0, .45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur: 0ms;
+    --dur-slow: 0ms;
+  }
+}

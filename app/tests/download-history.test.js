@@ -5,8 +5,8 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { DownloadTask, DownloadQueue } = require("../src/main/download");
-const { DownloadHistoryStore, recordFromTask } = require("../src/main/download-history");
+const { DownloadTask, DownloadQueue } = require("../src/main/download/download");
+const { DownloadHistoryStore, recordFromTask } = require("../src/main/download/download-history");
 
 function tempFile() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stacher-history-"));

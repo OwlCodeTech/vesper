@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { AppMenu, LANGUAGES } = require("../src/main/app-menu");
+const { AppMenu, LANGUAGES } = require("../src/main/platform/app-menu");
 
 function fakeMenu() {
   const state = { template: null, appMenu: null };

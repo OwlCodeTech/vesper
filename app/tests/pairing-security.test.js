@@ -6,9 +6,9 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { createRateLimiter } = require("../src/main/rate-limit");
-const { LocalServerService } = require("../src/main/server");
-const { DeviceStore, PairingService } = require("../src/main/pairing");
+const { createRateLimiter } = require("../src/main/server/rate-limit");
+const { LocalServerService } = require("../src/main/server/server");
+const { DeviceStore, PairingService } = require("../src/main/server/pairing");
 
 test("rate limiter allows max hits per window per key", () => {
   let now = 0;
@@ -44,7 +44,7 @@ test("pairing endpoints return 429 after 10 requests a minute from one IP and re
 });
 
 test("desktop approval shows device details before approving", () => {
-  const app = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
+  const app = require("./helpers/renderer-source").rendererSource();
   const start = app.indexOf('getElementById("set-pair-approve").onclick');
   const block = app.slice(start, start + 1500);
   assert.match(block, /list_pending_pairings/);

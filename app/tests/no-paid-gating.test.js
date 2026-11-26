@@ -58,7 +58,13 @@ test("shipped source never references original author servers", () => {
 });
 
 test("media library modules contain no network egress", () => {
-  const modules = ["library-repository.js", "library-query.js", "database.js", "media-importer.js", "media-tools.js"];
+  const modules = [
+    "library/library-repository.js",
+    "library/library-query.js",
+    "library/database.js",
+    "library/media-importer.js",
+    "media/media-tools.js",
+  ];
   for (const name of modules) {
     const text = fs.readFileSync(path.join(SRC, "main", name), "utf8");
     assert.equal(/\bfetch\s*\(/.test(text), false, name + " must not call fetch");
@@ -67,7 +73,7 @@ test("media library modules contain no network egress", () => {
 });
 
 test("local library API uses device pairing auth instead of paid checks", () => {
-  const server = fs.readFileSync(path.join(SRC, "main", "server.js"), "utf8");
+  const server = fs.readFileSync(path.join(SRC, "main", "server", "server.js"), "utf8");
   assert.equal(server.includes("isPremium"), false);
   assert.equal(server.includes("402"), false);
   assert.match(server, /code: "UNAUTHORIZED"/);

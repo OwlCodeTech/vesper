@@ -1,46 +1,35 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { EventEmitter } = require("events");
 const path = require("path");
-const { UpdateService } = require("../src/main/update-service");
+const { createServer } = require("node:http");
+const { once } = require("node:events");
+const { UpdateService } = require("../src/main/platform/update-service");
 
-function fakeUpdater() {
-  const updater = new EventEmitter();
-  updater.feed = null;
-  updater.checks = 0;
-  updater.setFeedURL = ({ url }) => { updater.feed = url; };
-  updater.checkForUpdates = () => { updater.checks += 1; };
-  updater.quitAndInstall = () => { updater.installed = true; };
-  return updater;
-}
-
-test("update service matches original check cadence and event fan-out", async () => {
-  const updater = fakeUpdater();
-  const broadcasts = [];
-  const service = new UpdateService({
-    app: { isPackaged: true, on() {}, quit() {} },
-    autoUpdater: updater,
-    isPackaged: true,
-    version: "7.1.13",
-    updateUrl: "https://updates.example.invalid/" + process.platform + "/" + process.arch + "/7.1.13",
-    initialRecheckMs: 30,
-    checkIntervalMs: 100000,
-    onDownloaded: () => broadcasts.push("downloaded"),
+test("update service requests a release only on demand and returns the newer version and download page", async () => {
+  const requests = [];
+  const server = createServer((request, response) => {
+    requests.push(request.url);
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end(JSON.stringify({ version: "v0.10.0", downloadUrl: "./download" }));
   });
-  const result = service.init();
-  assert.equal(result.available, true);
-  assert.equal(updater.feed, "https://updates.example.invalid/" + process.platform + "/" + process.arch + "/7.1.13");
-  assert.equal(updater.checks, 1);
-  await new Promise((resolve) => setTimeout(resolve, 60));
-  assert.equal(updater.checks, 2);
-  updater.emit("update-available");
-  updater.emit("update-downloaded");
-  updater.emit("update-not-available");
-  assert.deepEqual(broadcasts, ["downloaded"]);
-  assert.deepEqual(service.quitAndInstall(), { ok: true });
-  assert.equal(updater.installed, true);
-  service.stop();
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  try {
+    const base = "http://127.0.0.1:" + server.address().port;
+    const service = new UpdateService({ app: { getVersion: () => "0.9.0" } });
+    assert.deepEqual(requests, []);
+    assert.deepEqual(await service.check(base + "/releases/latest.json"), {
+      status: "available",
+      version: "0.10.0",
+      currentVersion: "0.9.0",
+      downloadUrl: base + "/releases/download",
+    });
+    assert.deepEqual(requests, ["/releases/latest.json"]);
+  } finally {
+    server.close();
+    await once(server, "close");
+  }
 });
 
 test("squirrel install event creates shortcut and quits", () => {
@@ -64,10 +53,8 @@ test("squirrel install event creates shortcut and quits", () => {
   }
 });
 
-test("update service stays offline when no update source is configured", () => {
-  const updater = fakeUpdater();
-  const service = new UpdateService({ app: { isPackaged: true, on() {} }, autoUpdater: updater, isPackaged: true, version: "7.1.13" });
-  assert.deepEqual(service.init(), { available: false, reason: "no update source configured" });
-  assert.equal(updater.checks, 0);
-  assert.equal(updater.feed, null);
+test("update service stays offline when no update source is configured", async () => {
+  const service = new UpdateService({ version: "0.1.0" });
+  assert.deepEqual(await service.check(" "), { status: "unconfigured", currentVersion: "0.1.0" });
+  await assert.rejects(() => service.check("file:///releases/latest.json"), /HTTP 或 HTTPS/);
 });

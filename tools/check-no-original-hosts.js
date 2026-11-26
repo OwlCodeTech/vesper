@@ -6,8 +6,8 @@ const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
 const appRoot = path.join(ROOT, "app");
-// 当前构建目录可能早于本次改动；存在时一并扫描，重新打包后同样必须为 0。
-const roots = [path.join(appRoot, "src"), path.join(appRoot, "dist", "win-unpacked", "resources", "app"), path.join(appRoot, "dist-verify", "win-unpacked", "resources", "app")];
+const resources = ["dist", "dist-verify"].map((dir) => path.join(appRoot, dir, "win-unpacked", "resources"));
+const roots = [path.join(appRoot, "src"), ...resources.map((dir) => path.join(dir, "app"))];
 // 拆分拼接，避免检查脚本自身命中。
 const FORBIDDEN_HOSTS = ["stacher" + ".io", "patreon" + ".com"];
 const SKIP_DIRS = new Set(["node_modules", ".git", "renderer-original", "preload-original"]);
@@ -27,17 +27,32 @@ function walk(dir, out = []) {
 
 const findings = [];
 let scanned = 0;
+function scan(file, text) {
+  scanned += 1;
+  for (const host of FORBIDDEN_HOSTS) {
+    let index = text.indexOf(host);
+    while (index !== -1) {
+      const line = text.slice(0, index).split("\n").length;
+      findings.push({ file: path.relative(ROOT, file), line, host });
+      index = text.indexOf(host, index + 1);
+    }
+  }
+}
+
 for (const root of roots) {
   for (const file of walk(root)) {
-    scanned += 1;
-    const text = fs.readFileSync(file, "utf8");
-    for (const host of FORBIDDEN_HOSTS) {
-      let index = text.indexOf(host);
-      while (index !== -1) {
-        const line = text.slice(0, index).split("\n").length;
-        findings.push({ file: path.relative(ROOT, file), line, host });
-        index = text.indexOf(host, index + 1);
-      }
+    scan(file, fs.readFileSync(file, "utf8"));
+  }
+}
+for (const directory of resources) {
+  const archive = path.join(directory, "app.asar");
+  if (!fs.existsSync(archive)) continue;
+  const asar = require(require.resolve("@electron/asar", { paths: [appRoot] }));
+  for (const archived of asar.listPackage(archive)) {
+    const file = archived.slice(1);
+    if (file.split(path.sep).some((part) => SKIP_DIRS.has(part))) continue;
+    if (TEXT_EXT.has(path.extname(file).toLowerCase()) && typeof asar.statFile(archive, file).size === "number") {
+      scan(path.join(archive, file), asar.extractFile(archive, file).toString("utf8"));
     }
   }
 }

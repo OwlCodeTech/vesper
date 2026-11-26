@@ -5,8 +5,8 @@ const assert = require("assert");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { ConfigStore } = require("../src/main/config-store");
-const { DownloadQueue, DownloadTask } = require("../src/main/download");
+const { ConfigStore } = require("../src/main/config/config-store");
+const { DownloadQueue, DownloadTask } = require("../src/main/download/download");
 const { registerIpc } = require("../src/main/ipc");
 
 function fakeIpcMain() {

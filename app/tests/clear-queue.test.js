@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { DownloadQueue, DownloadTask } = require("../src/main/download");
+const { DownloadQueue, DownloadTask } = require("../src/main/download/download");
 
 function makeQueue() {
   return new DownloadQueue({ intervalMs: 60000, maxConcurrentDownloads: 4 });

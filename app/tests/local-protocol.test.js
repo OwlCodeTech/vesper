@@ -6,7 +6,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { pathToFileURL } = require("url");
-const { localUrlToPath, parseRange, contentType, createLocalFileResponse } = require("../src/main/local-protocol");
+const { localUrlToPath, parseRange, contentType, createLocalFileResponse } = require("../src/main/platform/local-protocol");
 
 test("range parsing handles bounded and invalid ranges", () => {
   assert.deepEqual(parseRange("bytes=10-19", 100), { start: 10, end: 19, length: 10, invalid: false });

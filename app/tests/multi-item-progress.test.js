@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("events");
-const { YtDlpExecutor } = require("../src/main/ytdlp");
+const { YtDlpExecutor } = require("../src/main/download/ytdlp");
 
 function fakeChild(lines, code = 0) {
   const child = new EventEmitter();

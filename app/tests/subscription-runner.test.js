@@ -4,8 +4,8 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { SubscriptionStore } = require("../src/main/subscriptions");
-const { SubscriptionRunner } = require("../src/main/subscription-runner");
+const { SubscriptionStore } = require("../src/main/subscriptions/subscriptions");
+const { SubscriptionRunner } = require("../src/main/subscriptions/subscription-runner");
 
 function makeRunner(options = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stacher-sub-run-"));
@@ -116,7 +116,7 @@ test("subscription outcome broadcast fires for live UI refresh", async () => {
 });
 
 test("subscription UI renders queued, complete and failed run states", () => {
-  const renderer = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
+  const renderer = require("./helpers/renderer-source").rendererSource();
   assert.match(renderer, /sub\.lastRun/);
   assert.match(renderer, /最近执行/);
   assert.match(renderer, /run\.state === "complete"/);

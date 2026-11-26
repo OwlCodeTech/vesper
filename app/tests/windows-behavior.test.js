@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("path");
-const { createAuxWindow, openPlayer, openLog } = require("../src/main/windows");
+const { createAuxWindow, openPlayer, openLog } = require("../src/main/platform/windows");
 
 class FakeWebContents {
   constructor() { this.loaded = null; }
@@ -26,8 +26,8 @@ test("openPlayer/openLog match original window options and query", () => {
   assert.equal(created.length, 2);
 
   const player = created[0];
-  assert.equal(player.options.width, 600);
-  assert.equal(player.options.height, 400);
+  assert.equal(player.options.width, 960);
+  assert.equal(player.options.height, 600);
   assert.equal(player.options.title, "Vesper Player");
   assert.equal(player.options.autoHideMenuBar, true);
   assert.equal(player.options.frame, false);
@@ -63,4 +63,22 @@ test("openPlayer forwards a subtitle start time", () => {
   assert.equal(created[0].webContents.loaded.options.query.start, "42.5");
   openPlayer(fake, "task-4", 0);
   assert.equal(created[1].webContents.loaded.options.query.start, undefined);
+});
+
+test("openPlayer restores and persists player window bounds when windowCache is provided", () => {
+  const listeners = {};
+  const store = { player_x: 120, player_y: 80, player_width: 1080, player_height: 700 };
+  const cache = { get: (k, d) => (k in store ? store[k] : d), set: (k, v) => { store[k] = v; } };
+  const created = [];
+  const fake = class extends FakeBrowserWindow {
+    constructor(o) { super(o); created.push(this); }
+    on(ev, fn) { listeners[ev] = fn; }
+    getBounds() { return { x: 200, y: 140, width: 1120, height: 680 }; }
+  };
+  openPlayer(fake, "task-5", 0, cache);
+  assert.equal(created[0].options.x, 120);
+  assert.equal(created[0].options.width, 1080);
+  listeners.close();
+  assert.equal(store.player_x, 200);
+  assert.equal(store.player_width, 1120);
 });

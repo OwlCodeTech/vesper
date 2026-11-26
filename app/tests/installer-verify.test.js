@@ -7,7 +7,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const crypto = require("crypto");
-const { InstallService, findChecksum } = require("../src/main/installer");
+const { InstallService, findChecksum } = require("../src/main/platform/installer");
 
 const sha = (data) => crypto.createHash("sha256").update(data).digest("hex");
 

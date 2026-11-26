@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { resolveDataHome, hasLibraryDatabase } = require("../src/main/data-home");
+const { resolveDataHome, hasLibraryDatabase } = require("../src/main/storage/data-home");
 
 function home() {
   return fs.mkdtempSync(path.join(os.tmpdir(), "vesper-home-"));
@@ -48,7 +48,7 @@ test("a Vesper database is preferred and new installs use Vesper home", () => {
 
 test("a populated legacy database beats an empty Vesper database", () => {
   const root = home();
-  const { VesperDatabase, hasSqlite } = require("../src/main/database");
+  const { VesperDatabase, hasSqlite } = require("../src/main/library/database");
   if (!hasSqlite) return;
   const vesperDir = path.join(root, ".vesper", "storage");
   const legacyDir = path.join(root, ".stacher", "storage");

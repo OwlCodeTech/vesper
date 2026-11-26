@@ -6,10 +6,10 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const zlib = require("zlib");
-const { ConfigStore } = require("../src/main/config-store");
-const { VesperDatabase } = require("../src/main/database");
-const { BUNDLE_KIND, validateBundle, exportBundle, applyBundle } = require("../src/main/bundle");
-const { backupDatabase, stageRestore, detectBackupKind, SQLITE_HEADER } = require("../src/main/backup");
+const { ConfigStore } = require("../src/main/config/config-store");
+const { VesperDatabase } = require("../src/main/library/database");
+const { BUNDLE_KIND, validateBundle, exportBundle, applyBundle } = require("../src/main/config/bundle");
+const { backupDatabase, stageRestore, detectBackupKind, SQLITE_HEADER } = require("../src/main/storage/backup");
 
 test("configuration bundle validates and round-trips", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stacher-bundle-"));
@@ -27,7 +27,7 @@ test("configuration bundle validates and round-trips", () => {
 });
 
 test("database backup is gzip and restore detects SQLite", { skip: !fs.existsSync(path.join(__dirname, "../node_modules/better-sqlite3/build/Release/better_sqlite3.node")) }, async () => {
-  const { VesperDatabase } = require("../src/main/database");
+  const { VesperDatabase } = require("../src/main/library/database");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stacher-backup-"));
   const db = new VesperDatabase({ dir });
   try {

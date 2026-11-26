@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { FileLogger, createLogger, defaultLogPath, MAX_BYTES } = require("../src/main/file-logger");
+const { FileLogger, createLogger, defaultLogPath, MAX_BYTES } = require("../src/main/diagnostics/file-logger");
 
 test("file logger appends timestamped levels and serializes errors", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vesper-logger-"));

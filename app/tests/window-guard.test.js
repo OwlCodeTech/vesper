@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { EventEmitter } = require("events");
-const { guardWebContents, isAppPage } = require("../src/main/window-guard");
+const { guardWebContents, isAppPage } = require("../src/main/platform/window-guard");
 
 function fakeContents() {
   const contents = new EventEmitter();

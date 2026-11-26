@@ -6,8 +6,8 @@ const fs = require("fs");
 const path = require("path");
 
 const html = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "index.html"), "utf8");
-const app = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
-const server = fs.readFileSync(path.join(__dirname, "..", "src", "main", "ffmpeg-tools.js"), "utf8");
+const app = require("./helpers/renderer-source").rendererSource();
+const server = fs.readFileSync(path.join(__dirname, "..", "src", "main", "media", "ffmpeg-tools.js"), "utf8");
 
 test("audio conversion tool is exposed with audio-only formats", () => {
   assert.ok(html.includes('data-tool="audio-convert"'));

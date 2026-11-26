@@ -4,9 +4,9 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { walkMediaFiles, scoreMatch, findBestMatch } = require("../src/main/relocation");
-const { VesperDatabase } = require("../src/main/database");
-const { LibraryRepository } = require("../src/main/library-repository");
+const { walkMediaFiles, scoreMatch, findBestMatch } = require("../src/main/library/relocation");
+const { VesperDatabase } = require("../src/main/library/database");
+const { LibraryRepository } = require("../src/main/library/library-repository");
 
 function tempDir() { return fs.mkdtempSync(path.join(os.tmpdir(), "stacher-relocate-")); }
 

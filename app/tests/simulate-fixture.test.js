@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { SimulatedDownload } = require("../src/main/simulator");
+const { SimulatedDownload } = require("../src/main/diagnostics/simulator");
 
 test("fixture dir loads json items sorted by playlist_index", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stacher-fixture-"));

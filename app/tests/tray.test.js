@@ -3,7 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("events");
-const { TrayController } = require("../src/main/tray");
+const { TrayController } = require("../src/main/platform/tray");
 
 class FakeTray extends EventEmitter {
   constructor(image) { super(); this.image = image; this.destroyed = false; }

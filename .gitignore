@@ -3,6 +3,7 @@ app/node_modules/
 app/dist/
 app/dist-verify/
 app/dist-old-running/
+app/test-results/
 faux-db/
 backend-backup/
 test-data-*/
@@ -16,3 +17,4 @@ analysis/extracted.json
 analysis/license.raw.js
 tools/edits-phase1-archive/
 tools/edits/
+reports/assets/20261125/

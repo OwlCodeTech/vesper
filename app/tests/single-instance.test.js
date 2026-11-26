@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { acquireSingleInstanceLock, focusPrimaryWindow, installSingleInstance } = require("../src/main/single-instance");
+const { acquireSingleInstanceLock, focusPrimaryWindow, installSingleInstance } = require("../src/main/platform/single-instance");
 
 test("single instance lock is requested and second launches focus the existing window", () => {
   const listeners = {};

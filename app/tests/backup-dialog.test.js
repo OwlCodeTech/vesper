@@ -5,9 +5,9 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const zlib = require("zlib");
-const { VesperDatabase } = require("../src/main/database");
-const { BackupService } = require("../src/main/backup-service");
-const { validateBackupSchema } = require("../src/main/backup");
+const { VesperDatabase } = require("../src/main/library/database");
+const { BackupService } = require("../src/main/storage/backup-service");
+const { validateBackupSchema } = require("../src/main/storage/backup");
 
 function makeLibrary(dir, marker) {
   const db = new VesperDatabase({ dir: path.join(dir, "storage") });
@@ -93,7 +93,7 @@ test("a SQLite file without Vesper tables is rejected before it replaces the lib
 });
 
 test("settings restore UI distinguishes a validation error from success", () => {
-  const renderer = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
+  const renderer = require("./helpers/renderer-source").rendererSource();
   assert.match(renderer, /恢复前会校验备份并保留当前库/);
   assert.match(renderer, /当前媒体库未更改/);
   assert.match(renderer, /result\.error/);

@@ -2,8 +2,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("events");
-const { extractUrls, classifyInput, classifyBatchUrls } = require("../src/main/link-utils");
-const { YtDlpMetadataService } = require("../src/main/ytdlp-service");
+const { extractUrls, classifyInput, classifyBatchUrls } = require("../src/main/download/link-utils");
+const { YtDlpMetadataService } = require("../src/main/download/ytdlp-service");
 
 function fakeChild(lines) {
   const child = new EventEmitter();

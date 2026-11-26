@@ -5,8 +5,8 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { EventEmitter } = require("node:events");
-const { DownloadTask } = require("../src/main/download");
-const { YtDlpExecutor } = require("../src/main/ytdlp");
+const { DownloadTask } = require("../src/main/download/download");
+const { YtDlpExecutor } = require("../src/main/download/ytdlp");
 
 const url = process.env.STACHER_E2E_URL || "https://download.samplelib.com/mp4/sample-5s.mp4";
 const binary = process.env.STACHER_YTDLP || "C:/Users/lenovo/.stacher/yt-dlp.exe";

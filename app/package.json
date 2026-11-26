@@ -7,9 +7,12 @@
   "scripts": {
     "start": "electron .",
     "start:isolated": "electron . --no-sandbox",
+    "agent": "node src/cli/vesper-agent.js",
+    "lint": "eslint src tests",
     "test": "node --test --test-force-exit tests/*.test.js",
+    "test:ui": "playwright test tests/ui",
     "test:e2e": "node tests/e2e-real-download.js && node tests/e2e-ffmpeg-tools.js && node tests/e2e-media-import.js && node tests/e2e-ipc.js",
-    "dist": "electron-builder --win portable",
+    "dist": "electron-builder --win --publish never",
     "check:no-original-hosts": "node ../tools/check-no-original-hosts.js",
     "verify:release": "node ../tools/verify-release.js"
   },
@@ -25,7 +28,11 @@
       "native/**/*",
       "!src/**/*bak*"
     ],
-    "asar": false,
+    "asar": true,
+    "asarUnpack": [
+      "native/**",
+      "**/*.node"
+    ],
     "npmRebuild": false,
     "compression": "maximum",
     "win": {
@@ -36,13 +43,21 @@
           "arch": [
             "x64"
           ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },
     "portable": {
       "artifactName": "Vesper-${version}-Portable.exe"
     },
-    "artifactName": "Vesper-${version}-Portable.exe",
+    "nsis": {
+      "artifactName": "Vesper-${version}-Setup.exe"
+    },
     "electronDist": "node_modules/electron/dist"
   },
   "dependencies": {
@@ -50,11 +65,15 @@
     "electron-store": "9.0.0",
     "extract-zip": "2.0.1",
     "mime-types": "^3.0.1",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "semver": "7.8.6"
   },
   "devDependencies": {
+    "@electron/asar": "3.4.1",
+    "@playwright/test": "1.56.1",
     "electron": "38.7.2",
     "electron-builder": "^26.18.0",
+    "eslint": "^10.15.0",
     "ws": "^8.18.0"
   },
   "author": "Vesper"

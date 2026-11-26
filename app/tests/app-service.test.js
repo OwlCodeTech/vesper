@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { AppService } = require("../src/main/app-service");
+const { AppService } = require("../src/main/platform/app-service");
 
 test("quit cancels downloads only after confirmation", async () => {
   let quit = false;

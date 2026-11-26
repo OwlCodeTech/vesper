@@ -1,92 +1,110 @@
 {
-  "generatedAt": "2026-11-11T09:27:00.791Z",
+  "generatedAt": "2026-11-26T14:08:32.498Z",
   "ok": true,
   "tests": {
-    "files": 100,
-    "total": 354,
-    "pass": 354,
+    "files": 125,
+    "total": 488,
+    "pass": 488,
     "fail": 0
   },
   "hostScan": {
-    "files": 199,
+    "files": 303,
     "findings": 0
   },
   "packaged": {
-    "files": 1085,
+    "files": 1138,
     "required": 6,
+    "nativeUnpacked": 3,
     "findings": 0
   },
   "packagedSource": {
-    "files": 95
+    "files": 148
   },
   "packagedSmoke": {
     "checks": 10,
-    "durationMs": 2725,
+    "durationMs": 3678,
     "report": "reports\\packaged-smoke.json"
   },
   "artifact": {
-    "path": "app/Vesper-0.1.0-Portable-latest.exe",
-    "sizeBytes": 98253383,
-    "sha256": "bf2c22636d2d939e879ca804c62f09cd4191520a9e688e50866755393228185d"
+    "version": "0.1.0",
+    "portable": {
+      "path": "app\\dist\\Vesper-0.1.0-Portable.exe",
+      "sizeBytes": 98386554,
+      "sha256": "accd8502a6a9942b3150bbec70cb6e64d640e4f38a2c70f91a18c36867de9f9e"
+    },
+    "installer": {
+      "path": "app\\dist\\Vesper-0.1.0-Setup.exe",
+      "sizeBytes": 107704206,
+      "sha256": "9e66ef8c1b91cf3de9d9c9b0abbbbc603b3fd9c41baae5d6c9a6366278eb990b"
+    }
   },
   "checks": [
     {
       "name": "automated-tests",
       "ok": true,
       "detail": {
-        "files": 100,
-        "total": 354,
-        "pass": 354,
+        "files": 125,
+        "total": 488,
+        "pass": 488,
         "fail": 0
       },
-      "ms": 1967
+      "ms": 5892
     },
     {
       "name": "original-host-scan",
       "ok": true,
       "detail": {
-        "files": 199,
+        "files": 303,
         "findings": 0
       },
-      "ms": 131
+      "ms": 183
     },
     {
       "name": "packaged-content",
       "ok": true,
       "detail": {
-        "files": 1085,
+        "files": 1138,
         "required": 6,
+        "nativeUnpacked": 3,
         "findings": 0
       },
-      "ms": 133
+      "ms": 199
     },
     {
       "name": "packaged-source-current",
       "ok": true,
       "detail": {
-        "files": 95
+        "files": 148
       },
-      "ms": 43
+      "ms": 97
     },
     {
       "name": "packaged-runtime-smoke",
       "ok": true,
       "detail": {
         "checks": 10,
-        "durationMs": 2725,
+        "durationMs": 3678,
         "report": "reports\\packaged-smoke.json"
       },
-      "ms": 4195
+      "ms": 5209
     },
     {
       "name": "artifact-integrity",
       "ok": true,
       "detail": {
-        "path": "app/Vesper-0.1.0-Portable-latest.exe",
-        "sizeBytes": 98253383,
-        "sha256": "bf2c22636d2d939e879ca804c62f09cd4191520a9e688e50866755393228185d"
+        "version": "0.1.0",
+        "portable": {
+          "path": "app\\dist\\Vesper-0.1.0-Portable.exe",
+          "sizeBytes": 98386554,
+          "sha256": "accd8502a6a9942b3150bbec70cb6e64d640e4f38a2c70f91a18c36867de9f9e"
+        },
+        "installer": {
+          "path": "app\\dist\\Vesper-0.1.0-Setup.exe",
+          "sizeBytes": 107704206,
+          "sha256": "9e66ef8c1b91cf3de9d9c9b0abbbbc603b3fd9c41baae5d6c9a6366278eb990b"
+        }
       },
-      "ms": 214
+      "ms": 284
     }
   ]
 }

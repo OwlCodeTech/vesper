@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { EventEmitter } = require("events");
-const { DownloadTask } = require("../src/main/download");
+const { DownloadTask } = require("../src/main/download/download");
 
 function fakeExecutor() {
   return { start: async () => ({ done: Promise.resolve({ metadata: {}, status: {} }) }), runCustom: async () => ({}) };

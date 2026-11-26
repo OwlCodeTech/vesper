@@ -6,8 +6,8 @@ const os = require("os");
 const path = require("path");
 const http = require("http");
 const { registerIpc } = require("../src/main/ipc");
-const { LocalServerService } = require("../src/main/server");
-const { DeviceStore, PairingService } = require("../src/main/pairing");
+const { LocalServerService } = require("../src/main/server/server");
+const { DeviceStore, PairingService } = require("../src/main/server/pairing");
 
 function fakeIpcMain() {
   const handlers = new Map();

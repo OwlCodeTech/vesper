@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { isValidUrl, ClipboardUrlWatcher, JsonCache, renameMediaFile } = require("../src/main/system");
+const { isValidUrl, ClipboardUrlWatcher, JsonCache, renameMediaFile } = require("../src/main/platform/system");
 
 test("clipboard watcher accepts only URLs", async () => {
   let clipboard = "not a url";

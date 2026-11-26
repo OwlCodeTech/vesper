@@ -6,7 +6,7 @@ const fs = require("fs");
 const path = require("path");
 
 const html = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "index.html"), "utf8");
-const app = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
+const app = require("./helpers/renderer-source").rendererSource();
 
 test("settings expose download configuration management", () => {
   for (const id of ["set-config-select", "set-config-new", "set-config-copy", "set-config-rename", "set-config-delete"]) {

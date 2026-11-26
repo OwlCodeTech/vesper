@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { atomicWriteFile, readJsonFile, writeJsonFile } = require("../src/main/atomic-file");
+const { atomicWriteFile, readJsonFile, writeJsonFile } = require("../src/main/storage/atomic-file");
 
 test("atomic writes leave no temporary files and preserve valid JSON", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vesper-atomic-"));

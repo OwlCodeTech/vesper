@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { classifyStartupError, runStartup } = require("../src/main/startup-guard");
+const { classifyStartupError, runStartup } = require("../src/main/platform/startup-guard");
 
 test("database lock errors become actionable messages", () => {
   const locked = classifyStartupError(new Error("SqliteError: database is locked"));

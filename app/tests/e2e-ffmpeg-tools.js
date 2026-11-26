@@ -8,11 +8,11 @@ process.env.PATH = toolsDir + path.delimiter + process.env.PATH;
 process.env.STACHER_FFMPEG = path.join(toolsDir, "ffmpeg.exe");
 process.env.STACHER_FFPROBE = path.join(toolsDir, "ffprobe.exe");
 
-const { VesperDatabase } = require("../src/main/database");
-const { LibraryRepository } = require("../src/main/library-repository");
-const { FFmpegManager, FFmpegCommand } = require("../src/main/ffmpeg");
-const { FfmpegTools } = require("../src/main/ffmpeg-tools");
-const { probeMedia } = require("../src/main/media-tools");
+const { VesperDatabase } = require("../src/main/library/database");
+const { LibraryRepository } = require("../src/main/library/library-repository");
+const { FFmpegManager, FFmpegCommand } = require("../src/main/media/ffmpeg");
+const { FfmpegTools } = require("../src/main/media/ffmpeg-tools");
+const { probeMedia } = require("../src/main/media/media-tools");
 
 (async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "stacher-ffmpeg-tools-"));

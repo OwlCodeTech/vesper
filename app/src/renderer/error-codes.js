@@ -8,7 +8,7 @@ const ERROR_RULES = [
   { code: "FFMPEG_MISSING", test: /ffmpeg (?:not found|is not installed)|ffprobe (?:and ffmpeg )?not found|ffmpeg-location .*does not exist/i },
   { code: "DISK_FULL", test: /no space left|enospc|disk (?:is )?full/i },
   { code: "PERMISSION", test: /operation not permitted|permission denied|eacces|eperm|access is denied/i },
-  { code: "LOGIN_REQUIRED", test: /sign in to confirm|login required|requires? (?:a )?login|members[- ]only|private video|--cookies|http error 401|http error 403/i },
+  { code: "LOGIN_REQUIRED", test: /sign in to confirm|login required|requires? (?:a )?login|members[- ]only|private video|--cookies|cookie database|http error 401|http error 403/i },
   { code: "GEO_BLOCKED", test: /available in your country|not available in your (?:region|location)|geo[- ]?restrict|geo[- ]?block/i },
   { code: "RATE_LIMITED", test: /http error 429|too many requests|rate[- ]?limit/i },
   { code: "NOT_FOUND", test: /http error 404|video unavailable|has been removed|does not exist|not found/i },

@@ -6,7 +6,7 @@ const fs = require("fs");
 const path = require("path");
 
 const html = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "index.html"), "utf8");
-const app = fs.readFileSync(path.join(__dirname, "..", "src", "renderer", "app.js"), "utf8");
+const app = require("./helpers/renderer-source").rendererSource();
 const api = fs.readFileSync(path.join(__dirname, "..", "src", "preload", "api.js"), "utf8");
 
 test("main window exposes minimize, maximize and close controls", () => {

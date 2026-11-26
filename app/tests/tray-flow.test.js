@@ -1,8 +1,8 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { TrayController } = require("../src/main/tray");
-const { TrayService } = require("../src/main/tray-service");
+const { TrayController } = require("../src/main/platform/tray");
+const { TrayService } = require("../src/main/platform/tray-service");
 
 class FakeWindow {
   constructor() { this.visible = true; this.focused = false; this.destroyed = false; }

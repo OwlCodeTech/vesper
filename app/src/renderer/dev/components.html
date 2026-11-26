@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vesper Components Dev</title>
+    <script src="../core/theme-boot.js"></script>
+    <link rel="stylesheet" href="../styles/tokens.css" />
+    <link rel="stylesheet" href="../styles/components.css" />
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body style="padding: 24px;">
+    <div class="view-head">
+      <h1>Vesper 组件演示</h1>
+      <select id="dev-theme" aria-label="切换主题">
+        <option value="light">浅色</option>
+        <option value="dark">深色</option>
+        <option value="system">跟随系统</option>
+      </select>
+    </div>
+    <div id="dev-root" class="list"></div>
+    <script src="../core/theme.js"></script>
+    <script src="../components/icon.js"></script>
+    <script src="../components/ui.js"></script>
+    <script src="./components.js"></script>
+  </body>
+</html>

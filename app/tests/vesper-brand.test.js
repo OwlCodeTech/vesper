@@ -8,8 +8,8 @@ const path = require("path");
 const APP = path.join(__dirname, "..");
 const pkg = JSON.parse(fs.readFileSync(path.join(APP, "package.json"), "utf8"));
 const html = fs.readFileSync(path.join(APP, "src", "renderer", "index.html"), "utf8");
-const tray = fs.readFileSync(path.join(APP, "src", "main", "tray.js"), "utf8");
-const server = fs.readFileSync(path.join(APP, "src", "main", "server.js"), "utf8");
+const tray = fs.readFileSync(path.join(APP, "src", "main", "platform", "tray.js"), "utf8");
+const server = fs.readFileSync(path.join(APP, "src", "main", "server", "server.js"), "utf8");
 const preload = fs.readFileSync(path.join(APP, "src", "preload", "api.js"), "utf8");
 const ipc = require("./helpers/ipc-source").ipcSource();
 

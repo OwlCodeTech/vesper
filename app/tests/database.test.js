@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { VesperDatabase, hasSqlite } = require("../src/main/database");
+const { VesperDatabase, hasSqlite } = require("../src/main/library/database");
 
 test("schema creates core tables and indexes", { skip: !hasSqlite }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stacher-db-"));

@@ -5,9 +5,9 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { registerIpc } = require("../src/main/ipc");
-const { ConfigStore } = require("../src/main/config-store");
-const { DownloadQueue } = require("../src/main/download");
-const { LocalStorage } = require("../src/main/storage");
+const { ConfigStore } = require("../src/main/config/config-store");
+const { DownloadQueue } = require("../src/main/download/download");
+const { LocalStorage } = require("../src/main/storage/storage");
 
 function universal() {
   const fn = function () { return proxy; };
@@ -72,7 +72,6 @@ function buildContext() {
       getSpriteSheet: () => null,
       getLibraryItem: () => null,
       getPlaybackQueue: () => [],
-      getLibraryItemByUrl: () => null,
       upsertLibraryItem: (item) => item,
       updateLibraryItem: () => null,
       removeItemByHash: () => true,
@@ -133,7 +132,7 @@ function buildContext() {
     tray: { create() {}, remove() {}, minToTray() {}, showApp() {} },
     clipboard: { start() {}, stop() {}, isRunning: () => false },
     system: { renameMediaFile: (source, name) => source, openFileWithApp: async () => ({}), exists: () => true },
-    updater: { quitAndInstall: () => ({ ok: true }), stop() {} },
+    updater: { check: () => ({ status: "unconfigured" }) },
     executor: { runCustom: async () => ({}), start: async () => ({ done: Promise.resolve({}) }) },
     server: { runTool: async () => ({}), stop: async () => {} },
     pairing: { listPending: () => [], approveByCode: () => ({}), rejectByCode: () => true },
@@ -163,6 +162,8 @@ const ARGS = {
   "config:delete": ["other-config"],
   "config:duplicate": ["default-configuration", "copy-x"],
   "config:rename": ["copy-x", "copy-y"],
+  "config:save": ["default-configuration", {}],
+  "vesper:setTitleBarTheme": ["dark"],
   "ytdlp:download": ["https://example.invalid/v", [], [], "default-configuration", false, [], []],
   "ytdlp:buildArgs": [{}],
   "ytdlp:version": [null],
@@ -263,7 +264,7 @@ for (const key of ["vesper:quit", "window:quit", "vesper:minimize", "vesper:maxi
 test("all registered IPC channels are callable without missing-service crashes", async () => {
   const ctx = buildContext();
   const channels = [...ctx.ipcMain.handlers.keys()].sort();
-  assert.equal(channels.length, 137);
+  assert.equal(channels.length, 141);
   const failures = [];
   const invoked = [];
   for (const channel of channels) {

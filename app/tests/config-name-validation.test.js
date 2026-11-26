@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { ConfigStore } = require("../src/main/config-store");
+const { ConfigStore } = require("../src/main/config/config-store");
 
 test("configuration names are validated before creating files", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vesper-config-name-"));

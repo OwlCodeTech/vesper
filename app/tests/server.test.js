@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { LocalServerService } = require("../src/main/server");
+const { LocalServerService } = require("../src/main/server/server");
 
 test("local server exposes health and registered routes", async () => {
   const server = new LocalServerService({ port: 0 });
@@ -51,7 +51,7 @@ test("library sharing respects the enableLocalSharing setting", async () => {
   const fs = require("fs");
   const os = require("os");
   const path = require("path");
-  const { DeviceStore, PairingService } = require("../src/main/pairing");
+  const { DeviceStore, PairingService } = require("../src/main/server/pairing");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stacher-sharing-"));
   const deviceStore = new DeviceStore(path.join(dir, "api_devices.json"));
   const pairing = new PairingService({ deviceStore });

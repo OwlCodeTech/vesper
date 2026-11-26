@@ -2,10 +2,10 @@
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { DownloadTask } = require("../src/main/download");
-const { YtDlpExecutor, PROGRESS_TEMPLATE } = require("../src/main/ytdlp");
-const { buildArgs } = require("../src/main/args");
-const { clone, DEFAULT_CONFIG } = require("../src/main/config");
+const { DownloadTask } = require("../src/main/download/download");
+const { YtDlpExecutor, PROGRESS_TEMPLATE } = require("../src/main/download/ytdlp");
+const { buildArgs } = require("../src/main/download/args");
+const { clone, DEFAULT_CONFIG } = require("../src/main/config/config");
 
 const binary = process.env.STACHER_YTDLP || "C:/Users/lenovo/.stacher/yt-dlp.exe";
 const url = "https://download.samplelib.com/mp4/sample-5s.mp4";
